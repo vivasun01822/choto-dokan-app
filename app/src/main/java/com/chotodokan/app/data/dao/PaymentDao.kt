@@ -5,6 +5,7 @@ import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import com.chotodokan.app.data.entity.CustomerPaymentEntity
+import com.chotodokan.app.data.entity.PaymentWithStatus
 import kotlinx.coroutines.flow.Flow
 
 /** Payments are never deleted or edited (rule 3): insert and read only. */
@@ -14,8 +15,24 @@ interface PaymentDao {
     @Insert(onConflict = OnConflictStrategy.ABORT)
     suspend fun insert(payment: CustomerPaymentEntity): Long
 
-    @Query("SELECT * FROM customer_payments WHERE customer_id = :customerId ORDER BY paid_at DESC, id DESC")
-    fun observeForCustomer(customerId: Long): Flow<List<CustomerPaymentEntity>>
+    /**
+     * A customer's payments, newest first. Payments made towards an invoice that was later
+     * cancelled are kept and marked [PaymentWithStatus.isVoided]; they no longer reduce the due (A9).
+     */
+    @Query(
+        """
+        SELECT p.*, (pi.status IS NOT NULL AND pi.status != 'ACTIVE') AS is_voided
+        FROM customer_payments p
+        LEFT JOIN invoices pi ON pi.id = p.invoice_id
+        WHERE p.customer_id = :customerId
+        ORDER BY p.paid_at DESC, p.id DESC
+        """,
+    )
+    fun observeForCustomer(customerId: Long): Flow<List<PaymentWithStatus>>
+
+    /** Sum of the payments made towards one invoice. */
+    @Query("SELECT COALESCE(SUM(amount_paisa), 0) FROM customer_payments WHERE invoice_id = :invoiceId")
+    suspend fun sumForInvoice(invoiceId: Long): Long
 
     @Query("SELECT * FROM customer_payments WHERE id = :id")
     suspend fun getById(id: Long): CustomerPaymentEntity?

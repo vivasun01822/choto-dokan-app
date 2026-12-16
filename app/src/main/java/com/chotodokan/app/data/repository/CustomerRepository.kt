@@ -8,6 +8,7 @@ import com.chotodokan.app.data.db.AppDatabase
 import com.chotodokan.app.data.entity.CustomerEntity
 import com.chotodokan.app.data.entity.CustomerPaymentEntity
 import com.chotodokan.app.data.entity.CustomerWithDue
+import com.chotodokan.app.data.entity.PaymentWithStatus
 import com.chotodokan.app.data.entity.InvoiceStatus
 import com.chotodokan.app.domain.BanglaDigits
 import com.chotodokan.app.domain.PhoneNumbers
@@ -40,7 +41,8 @@ class CustomerRepository(
     /** Total of all customers' dues, for the home screen. */
     fun observeTotalDue(): Flow<Long> = customerDao.observeTotalDue()
 
-    fun observePayments(customerId: Long): Flow<List<CustomerPaymentEntity>> =
+    /** Payments newest first; payments on a cancelled invoice are marked voided (A9). */
+    fun observePayments(customerId: Long): Flow<List<PaymentWithStatus>> =
         paymentDao.observeForCustomer(customerId)
 
     suspend fun getById(id: Long): CustomerEntity? = customerDao.getById(id)

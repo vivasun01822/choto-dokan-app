@@ -164,7 +164,29 @@ class DaoTest {
         val id = customers.insert(customer("রহিম"))
         payments.insert(CustomerPaymentEntity(customerId = id, amountPaisa = 100, paidAt = 10, createdAt = 10))
         payments.insert(CustomerPaymentEntity(customerId = id, amountPaisa = 200, paidAt = 20, createdAt = 20))
-        assertEquals(listOf(200L, 100L), payments.observeForCustomer(id).first().map { it.amountPaisa })
+        val read = payments.observeForCustomer(id).first()
+        assertEquals(listOf(200L, 100L), read.map { it.payment.amountPaisa })
+        assertEquals(listOf(false, false), read.map { it.isVoided })
+    }
+
+    @Test
+    fun paymentOnCancelledInvoice_isVoidedAndLeavesTheDue() = runTest {
+        val id = customers.insert(customer("রহিম"))
+        val kept = invoices.insertInvoice(invoice("2026-0001", customerId = id, total = 10_000))
+        val cancelled = invoices.insertInvoice(invoice("2026-0002", customerId = id, total = 6_000))
+        payments.insert(CustomerPaymentEntity(customerId = id, invoiceId = kept, amountPaisa = 1_000, paidAt = 10, createdAt = 10))
+        payments.insert(CustomerPaymentEntity(customerId = id, invoiceId = cancelled, amountPaisa = 2_000, paidAt = 20, createdAt = 20))
+        payments.insert(CustomerPaymentEntity(customerId = id, amountPaisa = 500, paidAt = 30, createdAt = 30))
+        assertEquals(10_000L + 6_000 - 1_000 - 2_000 - 500, customers.getDue(id))
+        assertEquals(2_000L, payments.sumForInvoice(cancelled))
+
+        invoices.cancel(cancelled, cancelledAt = 40, reason = null)
+
+        // Only the cancelled invoice and its own payment drop out; the row is kept.
+        assertEquals(10_000L - 1_000 - 500, customers.getDue(id))
+        assertEquals(3, db.countRows("customer_payments"))
+        val read = payments.observeForCustomer(id).first().associate { it.payment.amountPaisa to it.isVoided }
+        assertEquals(mapOf(500L to false, 2_000L to true, 1_000L to false), read)
     }
 
     // ---- foreign keys ----

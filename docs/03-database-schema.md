@@ -142,7 +142,7 @@ Indexes: `invoice_id`, `product_id`.
 |---|---|---|
 | id | INTEGER PK | |
 | customer_id | INTEGER NOT NULL FK → customers.id | `ON DELETE RESTRICT` |
-| invoice_id | INTEGER NULL FK → invoices.id | optional: payment against a specific invoice; `ON DELETE RESTRICT`; must be an `ACTIVE` invoice of the same customer |
+| invoice_id | INTEGER NULL FK → invoices.id | optional: payment against a specific invoice; `ON DELETE RESTRICT`; must be an `ACTIVE` invoice of the same customer. If that invoice is cancelled later, the payment becomes void (rule 5). |
 | amount_paisa | INTEGER NOT NULL | > 0 |
 | paid_at | INTEGER NOT NULL | |
 | note | TEXT NULL | |
@@ -161,10 +161,10 @@ Index: `created_at`. This is the only table the user may clear.
 ## 3.3 Business rules enforced in code
 1. **Create invoice** (`InvoiceRepository.createInvoice`) inside `withTransaction`:
    validate lines → compute totals with `InvoiceCalculator` → generate next number for the year (`SELECT MAX` of the numeric sequence within the transaction, so `2026-10000` follows `2026-9999`; the year comes from the invoice date in the phone's time zone) → insert invoice → insert items. Any failure rolls back everything; a failed invoice does not use up a number.
-2. **Cancel invoice**: inside `withTransaction`, only `ACTIVE` → `CANCELLED`, sets `cancelled_at` and reason. Items untouched.
+2. **Cancel invoice**: inside `withTransaction`, only `ACTIVE` → `CANCELLED`, sets `cancelled_at` and reason. Items and payments untouched. Returns the amount to hand back: `paid_paisa` at the sale + Σ payments linked to that invoice (A3, A9).
 3. **No deletes**: DAOs have no `@Delete` for invoices, items, customers, payments or products. Products and customers use `is_active`.
 4. **Snapshots**: names, units, sale and cost prices are copied into `invoice_items`; customer name/phone into `invoices`. Reports and PDFs read only snapshot columns.
-5. **Customer due** = Σ(total − paid) over the customer's `ACTIVE` invoices − Σ payments (`CustomerDao.DUE_EXPRESSION`). A payment must be > 0 and cannot exceed the current due; the due is read and the payment written in one transaction. See A9 in [01-requirements.md](01-requirements.md) for payments on an invoice that is later cancelled.
+5. **Customer due** = Σ(total − paid) over the customer's `ACTIVE` invoices − Σ payments that still count (`CustomerDao.DUE_EXPRESSION`). A payment counts when it has no `invoice_id` or its invoice is `ACTIVE`; a payment linked to a cancelled invoice is **void** (A9). Void is derived from the invoice's status, not stored, so it cannot disagree with it; `PaymentDao.observeForCustomer` returns it as `is_voided`. A payment must be > 0 and cannot exceed the current due; the due is read and the payment written in one transaction. Cancelling an invoice can still leave the due below zero when earlier unlinked payments covered it; M4/M5 show that as money owed to the customer.
 6. **Reports** consider only `ACTIVE` invoices. Profit = Σ (line_total − unit_cost × quantity) − discount (= total − cost, computed by `InvoiceCalculator`).
 7. Foreign keys are enabled (Room turns them on for databases with foreign keys) and checked in tests. All foreign keys use `RESTRICT` on delete and on update, so even raw SQL cannot remove a row that others point to.
 8. **Where rules are enforced.** SQLite `CHECK` constraints are not used (Room entities cannot declare them). Amount, quantity and text rules are enforced by `InvoiceCalculator` and the repositories before every write; the DAOs are used only through repositories.

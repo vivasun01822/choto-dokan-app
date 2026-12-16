@@ -54,12 +54,18 @@ interface CustomerDao {
     fun observeTotalDue(): Flow<Long>
 
     companion object {
-        /** Due of customer `c` in paisa (docs/03-database-schema.md §3.3 rule 5). */
+        /**
+         * Due of customer `c` in paisa (docs/03-database-schema.md §3.3 rule 5): what is unpaid on
+         * their ACTIVE invoices, minus their payments. A payment made towards an invoice that was
+         * later cancelled no longer counts (A9): the owner returns that money in person.
+         */
         const val DUE_EXPRESSION = """
             COALESCE((SELECT SUM(i.total_paisa - i.paid_paisa) FROM invoices i
                       WHERE i.customer_id = c.id AND i.status = 'ACTIVE'), 0)
             - COALESCE((SELECT SUM(p.amount_paisa) FROM customer_payments p
-                        WHERE p.customer_id = c.id), 0)
+                        LEFT JOIN invoices pi ON pi.id = p.invoice_id
+                        WHERE p.customer_id = c.id
+                          AND (p.invoice_id IS NULL OR pi.status = 'ACTIVE')), 0)
         """
     }
 }

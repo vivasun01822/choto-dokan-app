@@ -201,7 +201,9 @@ class InvoiceRepositoryTest {
         val saved = repository.createInvoice(NewInvoice(customerId, listOf(line()), paidPaisa = 4_000)).value()
         assertEquals(20_000L, customers.getDue(customerId))
 
-        repository.cancelInvoice(saved.id, "  ফেরত দিয়েছে ").value()
+        val cancelled = repository.cancelInvoice(saved.id, "  ফেরত দিয়েছে ").value()
+        assertEquals(saved.id, cancelled.id)
+        assertEquals(4_000L, cancelled.refundPaisa)
 
         val stored = repository.getWithItems(saved.id)!!
         assertEquals(InvoiceStatus.CANCELLED, stored.invoice.status)
@@ -217,7 +219,8 @@ class InvoiceRepositoryTest {
     @Test
     fun cancelTwice_isRejected() = runTest {
         val saved = repository.createInvoice(walkIn(line())).value()
-        repository.cancelInvoice(saved.id).value()
+        // A walk-in sale is paid in full, so all of it goes back.
+        assertEquals(24_000L, repository.cancelInvoice(saved.id).value().refundPaisa)
         assertEquals(WriteError.Invalid(InvalidReason.INVOICE_ALREADY_CANCELLED), failure(repository.cancelInvoice(saved.id, "আবার")))
         assertNull(repository.getWithItems(saved.id)!!.invoice.cancelReason)
     }

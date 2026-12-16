@@ -3,6 +3,7 @@ package com.chotodokan.app.data.repository
 import androidx.room.withTransaction
 import com.chotodokan.app.data.dao.CustomerDao
 import com.chotodokan.app.data.dao.InvoiceDao
+import com.chotodokan.app.data.dao.PaymentDao
 import com.chotodokan.app.data.db.AppDatabase
 import com.chotodokan.app.data.entity.InvoiceEntity
 import com.chotodokan.app.data.entity.InvoiceItemEntity
@@ -44,6 +45,12 @@ data class NewInvoice(
 data class SavedInvoice(val id: Long, val invoiceNumber: String)
 
 /**
+ * Result of cancelling an invoice. [refundPaisa] is the money the owner should hand back:
+ * what was paid at the sale plus later payments made towards this invoice (A3, A9).
+ */
+data class CancelledInvoice(val id: Long, val refundPaisa: Long)
+
+/**
  * Creates, cancels and reads invoices (docs/03-database-schema.md §3.3 rules 1-4).
  * Invoices are never deleted or edited; a mistake is fixed by cancelling and creating a new one (A4).
  */
@@ -51,6 +58,7 @@ class InvoiceRepository(
     private val database: AppDatabase,
     private val invoiceDao: InvoiceDao = database.invoiceDao(),
     private val customerDao: CustomerDao = database.customerDao(),
+    private val paymentDao: PaymentDao = database.paymentDao(),
     private val clock: () -> Long = System::currentTimeMillis,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) {
@@ -131,18 +139,20 @@ class InvoiceRepository(
     }
 
     /**
-     * Cancels an active invoice in one transaction (rule 2). The invoice and its lines stay
-     * in the database; it no longer counts in dues and reports.
+     * Cancels an active invoice in one transaction (rule 2). The invoice, its lines and any
+     * payments towards it stay in the database; from now on none of them count in dues and
+     * reports (A9). Returns the amount the owner should hand back.
      */
-    suspend fun cancelInvoice(id: Long, reason: String? = null): WriteResult<Unit> = safeWrite {
-        database.withTransaction<WriteResult<Unit>> {
+    suspend fun cancelInvoice(id: Long, reason: String? = null): WriteResult<CancelledInvoice> = safeWrite {
+        database.withTransaction<WriteResult<CancelledInvoice>> {
             val invoice = invoiceDao.getById(id) ?: return@withTransaction WriteResult.Failure(WriteError.NotFound)
             if (invoice.status != InvoiceStatus.ACTIVE ||
                 invoiceDao.cancel(id, clock(), reason.trimToNull()) != 1
             ) {
                 return@withTransaction invalid(InvalidReason.INVOICE_ALREADY_CANCELLED)
             }
-            WriteResult.Success(Unit)
+            val refund = Math.addExact(invoice.paidPaisa, paymentDao.sumForInvoice(id))
+            WriteResult.Success(CancelledInvoice(id, refund))
         }
     }
 

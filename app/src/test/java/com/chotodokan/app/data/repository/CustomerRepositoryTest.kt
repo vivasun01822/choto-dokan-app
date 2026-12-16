@@ -120,6 +120,30 @@ class CustomerRepositoryTest {
     }
 
     @Test
+    fun cancellingAnInvoice_voidsItsPayments() = runTest {
+        val id = repository.add("রহিম").value()
+        val kept = sale(id, total = 20_000, paid = 0)
+        val cancelled = sale(id, total = 10_000, paid = 2_000) // due 80
+        repository.recordPayment(id, 3_000, invoiceId = cancelled).value()
+        repository.recordPayment(id, 5_000, invoiceId = kept).value()
+        assertEquals(20_000L, repository.getDue(id))
+
+        val result = invoices.cancelInvoice(cancelled).value()
+
+        // The cancelled sale and the 30 taka paid towards it stop counting; the 20 taka paid at
+        // the sale and the 30 taka paid later are what the owner hands back.
+        assertEquals(5_000L, result.refundPaisa)
+        assertEquals(15_000L, repository.getDue(id))
+        assertEquals(15_000L, repository.observeTotalDue().first())
+        val payments = repository.observePayments(id).first()
+        assertEquals(2, payments.size)
+        assertEquals(listOf(cancelled), payments.filter { it.isVoided }.map { it.payment.invoiceId })
+        // The freed-up due can be paid again with a new payment.
+        repository.recordPayment(id, 15_000).value()
+        assertEquals(0L, repository.getDue(id))
+    }
+
+    @Test
     fun payment_aboveDue_isRejected() = runTest {
         val id = repository.add("রহিম").value()
         sale(id, total = 10_000, paid = 0)
@@ -164,7 +188,9 @@ class CustomerRepositoryTest {
         assertEquals(WriteError.NotFound, failure(repository.recordPayment(rahim, 100, invoiceId = 999)))
 
         val paymentId = repository.recordPayment(rahim, 4_000, paidAt = 5_000, invoiceId = rahimInvoice, note = " নগদ ").value()
-        val payment = repository.observePayments(rahim).first().single()
+        val listed = repository.observePayments(rahim).first().single()
+        assertEquals(false, listed.isVoided)
+        val payment = listed.payment
         assertEquals(paymentId, payment.id)
         assertEquals(rahimInvoice, payment.invoiceId)
         assertEquals(5_000, payment.paidAt)
