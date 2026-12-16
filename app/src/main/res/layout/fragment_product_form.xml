@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  পণ্য যোগ / সম্পাদনা. The fields scroll; "সংরক্ষণ করুন" stays at the bottom, above the keyboard
+  (MainActivity uses adjustResize). The voice button "বলে লিখুন" arrives in Milestone 7.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:id="@+id/formScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding">
+
+            <TextView
+                android:id="@+id/formHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Headline"
+                tools:targetApi="28"
+                tools:text="@string/product_form_heading_new" />
+
+            <TextView
+                android:id="@+id/archivedNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/product_form_archived_note"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+                android:visibility="gone" />
+
+            <!-- Photo -->
+            <ImageView
+                android:id="@+id/photoView"
+                android:layout_width="@dimen/product_photo_preview"
+                android:layout_height="@dimen/product_photo_preview"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/space_medium"
+                android:contentDescription="@string/product_no_photo_description"
+                android:scaleType="centerCrop"
+                android:src="@drawable/ic_product_placeholder" />
+
+            <TextView
+                android:id="@+id/photoMissingText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:gravity="center"
+                android:text="@string/product_photo_missing"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/photoBusyText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="center"
+                android:text="@string/product_photo_working"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/takePhotoButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:text="@string/product_take_photo_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pickPhotoButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/product_pick_photo_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/removePhotoButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/product_remove_photo_button"
+                android:visibility="gone" />
+
+            <!-- Fields -->
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/nameLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_large"
+                android:hint="@string/product_name_label">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/nameInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionNext"
+                    android:inputType="textCapSentences"
+                    android:maxLines="2"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_title" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/salePriceLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:hint="@string/product_sale_price_label"
+                app:prefixText="@string/currency_prefix">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/salePriceInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:digits="0123456789০১২৩৪৫৬৭৮৯.,"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_amount" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/costPriceLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:hint="@string/product_cost_price_label"
+                app:prefixText="@string/currency_prefix">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/costPriceInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:digits="0123456789০১২৩৪৫৬৭৮৯.,"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionDone"
+                    android:inputType="numberDecimal"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_amount" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <!-- Warning only: selling below cost is allowed. Shown as text, not colour alone. -->
+            <TextView
+                android:id="@+id/belowCostWarning"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/product_warning_below_cost"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/priceChangeNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/product_price_change_note"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                android:visibility="gone" />
+
+            <TextView
+                android:id="@+id/unitLabel"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:text="@string/product_unit_label"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/unitGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                app:chipSpacingHorizontal="@dimen/space_small"
+                app:selectionRequired="true"
+                app:singleSelection="true" />
+
+            <TextView
+                android:id="@+id/unitError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/archiveButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_large"
+                android:text="@string/product_archive_button"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/restoreButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_large"
+                android:text="@string/product_restore_button"
+                android:visibility="gone" />
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/saveButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_padding"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_marginEnd="@dimen/screen_padding"
+        android:layout_marginBottom="@dimen/space_medium"
+        android:text="@string/product_save_button" />
+</LinearLayout>

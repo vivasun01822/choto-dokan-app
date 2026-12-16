@@ -2,6 +2,7 @@ package com.chotodokan.app.data.repository
 
 import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteFullException
+import com.chotodokan.app.domain.NameRules
 import com.chotodokan.app.domain.invoice.InvoiceError
 import kotlinx.coroutines.CancellationException
 
@@ -74,4 +75,4 @@ internal fun escapeLike(text: String): String = buildString(text.length) {
 internal fun String?.trimToNull(): String? = this?.trim()?.ifEmpty { null }
 
 /** Max length of product and customer names (docs/03-database-schema.md §3.2). */
-internal const val MAX_NAME_LENGTH = 100
+internal const val MAX_NAME_LENGTH = NameRules.MAX_LENGTH

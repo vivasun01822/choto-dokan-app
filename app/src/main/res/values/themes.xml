@@ -64,6 +64,21 @@
         <item name="android:textStyle">bold</item>
     </style>
 
+    <!-- Money amounts: at least 24sp (docs/04-navigation-and-ui.md 4.3). -->
+    <style name="TextAppearance.ChotoDokan.Amount" parent="TextAppearance.ChotoDokan.Title">
+        <item name="android:textSize">@dimen/text_amount</item>
+        <item name="android:textColor">@color/brand_primary</item>
+    </style>
+
+    <!-- Large selectable chip for choosing a unit (56dp touch target, 20sp text). -->
+    <style name="Widget.ChotoDokan.Chip.Choice" parent="Widget.Material3.Chip.Filter">
+        <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="chipMinHeight">@dimen/touch_target_min</item>
+        <item name="chipMinTouchTargetSize">@dimen/touch_target_min</item>
+        <item name="chipStrokeWidth">2dp</item>
+        <item name="chipStrokeColor">@color/brand_primary</item>
+    </style>
+
     <style name="TextAppearance.ChotoDokan.Button" parent="TextAppearance.Material3.LabelLarge">
         <item name="android:textSize">@dimen/text_button</item>
         <item name="android:fontFamily">@font/noto_sans_bengali</item>

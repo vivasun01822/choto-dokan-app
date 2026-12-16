@@ -20,7 +20,7 @@ flowchart TD
 
 **ADR-02 MVVM with StateFlow.** Each screen has one ViewModel exposing a `StateFlow<UiState>` and one-off events (messages, navigation) via a `Channel`. Fragments only render state and forward clicks.
 
-**ADR-03 Manual dependency injection.** `ChotoDokanApp : Application` owns an `AppContainer` (database, repositories, `ImageStore`, `SettingsStore`). ViewModels are created with a small `viewModelFactory { }` helper. Rationale: Hilt adds annotation processing, build time and concepts with no benefit for ~10 screens.
+**ADR-03 Manual dependency injection.** `ChotoDokanApp : Application` owns an `AppContainer` (database, repositories, `ImageStore`, `SettingsStore`). ViewModels are created with a small `viewModelFactory { }` helper, or `savedStateViewModelFactory { handle -> }` when a screen keeps state across process death (product screens, M3). Rationale: Hilt adds annotation processing, build time and concepts with no benefit for ~10 screens.
 
 **ADR-04 Business logic placement.** Pure calculations and parsing live in `domain/` as plain Kotlin with no Android imports (JVM unit-testable). Repositories own transactions and file I/O. Nothing in Fragments beyond UI.
 
@@ -30,9 +30,9 @@ flowchart TD
 
 **ADR-07 Bengali number formatting.** Digits are stored and computed in ASCII; displayed with Bengali digits (০-৯) and South Asian grouping (১,২৩,৪৫৬). Input fields accept both Bengali and ASCII digits.
 
-**ADR-08 Images on disk.** `ImageStore` saves `filesDir/product_images/<uuid>.jpg`, downscaled to max 1024 px edge, JPEG quality 80, EXIF orientation applied. The DB stores only the file name. Missing or unreadable files show a placeholder. Old file is deleted when a product photo is replaced.
+**ADR-08 Images on disk.** `ImageStore` saves `filesDir/product_images/<uuid>.jpg`, downscaled to max 1024 px edge, JPEG quality 80, EXIF orientation applied. The DB stores only the file name. Missing or unreadable files show a placeholder. Old file is deleted when a product photo is replaced. Since M3: a new photo is saved as soon as it is taken or picked (so it can be previewed); `ProductRepository.update` deletes the replaced or removed file only after the row is saved, and the form deletes photos that were never saved (replaced again, removed, or form closed). Files are written to a temporary name and renamed when complete. A cached preview is used only while its file exists.
 
-**ADR-09 Camera via system intent.** `ActivityResultContracts.TakePicture` into a `FileProvider` cache URI, then processed by `ImageStore`. The app does **not** declare `CAMERA` permission (declaring it would force a runtime request). Gallery pick via `GetContent` as an alternative.
+**ADR-09 Camera via system intent.** `ActivityResultContracts.TakePicture` into a `FileProvider` cache URI (`cacheDir/camera/`, authority `${applicationId}.fileprovider`), then processed by `ImageStore`. The capture URI is kept in `SavedStateHandle`, and the file is read even when the camera app reports "cancelled" (risk R5). The app does **not** declare `CAMERA` permission (declaring it would force a runtime request). Gallery pick via `GetContent` as an alternative.
 
 **ADR-10 PDF with platform APIs.** `android.graphics.pdf.PdfDocument` (API 19+), text laid out with `StaticLayout` using a bundled **Noto Sans Bengali** font (SIL OFL) in `res/font`. A4 page; multi-page if needed. Saved to `cacheDir/invoices/` and shared with `ACTION_SEND` through `FileProvider`. Printing via `PrintManager` with the same document.
 
@@ -50,10 +50,10 @@ flowchart TD
 
 **ADR-17 Edge-to-edge.** Android 15 forces edge-to-edge for `targetSdk 35`. The theme sets `android:windowOptOutEdgeToEdgeEnforcement` so layout and keyboard behaviour match API 26. This opt-out stops working at `targetSdk 36`; insets must be handled before raising targetSdk (risk R16).
 
-**ADR-18 Continuous integration.** GitHub Actions (`.github/workflows/android.yml`) runs `testDebugUnitTest`, checks the committed Room schema matches the generated one, runs `lintDebug`, `assembleDebug`, checks the APK has no `INTERNET` permission, then installs the APK on API 26 and API 35 emulators and runs the login flow (`.github/scripts/emulator-smoke.sh`). CI tooling is not an app dependency.
+**ADR-18 Continuous integration.** GitHub Actions (`.github/workflows/android.yml`) runs `testDebugUnitTest`, checks the committed Room schema matches the generated one, runs `lintDebug`, `assembleDebug`, checks the APK has no `INTERNET` permission, then installs the APK on API 26 and API 35 emulators and runs the login flow and, since M3, adds a product and checks it after a restart (`.github/scripts/emulator-smoke.sh`). CI tooling is not an app dependency.
 
 ## 2.3 Build configuration
-- Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`), JDK 17, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.21. Versions are pinned in the catalog; libraries are added to the catalog only in the milestone that first uses them (Room and KSP arrived in M2; exifinterface comes in M3, room-testing with the first migration).
+- Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`), JDK 17, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.21. Versions are pinned in the catalog; libraries are added to the catalog only in the milestone that first uses them (Room and KSP arrived in M2; recyclerview, exifinterface and lifecycle-viewmodel-savedstate in M3; room-testing comes with the first migration).
 - `minSdk 26`, `targetSdk 35`, `compileSdk 35`, ViewBinding on, KSP for Room.
 - Release: R8 minify + resource shrink; signing configured locally (not committed).
 
@@ -63,7 +63,7 @@ flowchart TD
 | Core | androidx.core-ktx, appcompat, activity-ktx, fragment-ktx, constraintlayout, recyclerview |
 | UI | com.google.android.material |
 | Navigation | androidx.navigation fragment-ktx, ui-ktx |
-| Lifecycle | lifecycle viewmodel-ktx, runtime-ktx |
+| Lifecycle | lifecycle viewmodel-ktx, runtime-ktx, viewmodel-savedstate (declared directly since M3; it already came with fragment-ktx) |
 | Database | room-runtime, room-ktx, room-compiler (KSP) |
 | Async | kotlinx-coroutines-android |
 | Image EXIF | androidx.exifinterface |
@@ -81,7 +81,7 @@ com.chotodokan.app
 │   ├── dao       one DAO per aggregate
 │   ├── repository ProductRepository, CustomerRepository, InvoiceRepository, CalculationRepository, WriteResult (M2); ReportRepository (M8), BackupRepository (M10)
 │   └── local     ImageStore, SettingsStore
-├── domain        BanglaDigits, PhoneNumbers, money/ (MoneyFormatter, MoneyParser), invoice/ (InvoiceCalculator, InvoiceNumbers), auth/; later BanglaNumberParser, VoiceProductParser, CalculatorEngine
+├── domain        BanglaDigits, PhoneNumbers, NameRules, money/ (MoneyFormatter, MoneyParser), invoice/ (InvoiceCalculator, InvoiceNumbers), product/ (ProductFormValidator, ProductUnits), image/ (ImageSizing), auth/; later BanglaNumberParser, VoiceProductParser, CalculatorEngine
 ├── ui            auth, home, product, invoice, customer, report, calculator, backup, settings, common
 └── pdf           InvoicePdfRenderer
 ```
@@ -90,4 +90,4 @@ com.chotodokan.app
 - Repositories return `WriteResult<T>` for writes (`data/repository/WriteResult.kt`): `Success(value)` or `Failure(WriteError)`, where `WriteError` is `StorageFull`, `NotFound`, `Invalid(InvalidReason)`, `InvalidInvoice(InvoiceError)` or `Database(cause)`. ViewModels map failures to Bengali messages (e.g. "সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন"). Reads return `Flow` or nullable values.
 - `SQLiteFullException` → `StorageFull` → "ফোনে জায়গা নেই" message.
 - Coroutine cancellation is never turned into a failure.
-- Images and PDFs: failures never block saving the record itself.
+- Images and PDFs: failures never block saving the record itself. `ImageStore.importPhoto` returns `Saved(fileName)` or `Failed(ImageImportError)` (`UNREADABLE`, `STORAGE_FULL`, `TOO_LARGE`, `WRITE_FAILED`) and never throws; the form shows a Bengali message and keeps the rest of its input.

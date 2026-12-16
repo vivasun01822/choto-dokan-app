@@ -15,6 +15,17 @@ fun inMemoryDatabase(): AppDatabase =
         .allowMainThreadQueries()
         .build()
 
+/**
+ * In-memory database whose queries run on the calling thread, so ViewModel tests can run
+ * repository calls without waiting for Room's background threads. Not for transaction tests.
+ */
+fun directInMemoryDatabase(): AppDatabase =
+    Room.inMemoryDatabaseBuilder(ApplicationProvider.getApplicationContext(), AppDatabase::class.java)
+        .allowMainThreadQueries()
+        .setQueryExecutor { it.run() }
+        .setTransactionExecutor { it.run() }
+        .build()
+
 /** Midnight UTC of the given date, in epoch milliseconds. */
 fun utcMillis(year: Int, month: Int, day: Int): Long =
     LocalDate.of(year, month, day).atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()

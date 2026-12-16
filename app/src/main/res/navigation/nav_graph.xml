@@ -31,7 +31,43 @@
         android:id="@+id/productListFragment"
         android:name="com.chotodokan.app.ui.product.ProductListFragment"
         android:label="@string/title_products"
-        tools:layout="@layout/fragment_placeholder" />
+        tools:layout="@layout/fragment_product_list">
+        <argument
+            android:name="archived"
+            android:defaultValue="false"
+            app:argType="boolean" />
+        <action
+            android:id="@+id/action_products_to_archived"
+            app:destination="@id/archivedProductsFragment" />
+    </fragment>
+
+    <!-- Same screen as the পণ্য tab, listing products removed from the list (secondary screen). -->
+    <fragment
+        android:id="@+id/archivedProductsFragment"
+        android:name="com.chotodokan.app.ui.product.ProductListFragment"
+        android:label="@string/title_archived_products"
+        tools:layout="@layout/fragment_product_list">
+        <argument
+            android:name="archived"
+            android:defaultValue="true"
+            app:argType="boolean" />
+    </fragment>
+
+    <!-- Add (productId = 0) or edit a product. -->
+    <fragment
+        android:id="@+id/productFormFragment"
+        android:name="com.chotodokan.app.ui.product.ProductFormFragment"
+        android:label="@string/title_product_form"
+        tools:layout="@layout/fragment_product_form">
+        <argument
+            android:name="productId"
+            android:defaultValue="0L"
+            app:argType="long" />
+    </fragment>
+
+    <action
+        android:id="@+id/action_global_product_form"
+        app:destination="@id/productFormFragment" />
 
     <fragment
         android:id="@+id/invoiceListFragment"
