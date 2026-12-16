@@ -31,6 +31,25 @@ has_id() { dump_ui; grep -q "resource-id=\"$PKG:id/$1\"" "$OUT/ui.xml"; }
 
 has_text() { dump_ui; grep -q "text=\"$1\"" "$OUT/ui.xml"; }
 
+# Emulators can be slow, especially on first start: poll for up to 30 seconds.
+wait_id() {
+  local i
+  for i in $(seq 1 15); do
+    has_id "$1" && return 0
+    sleep 2
+  done
+  return 1
+}
+
+wait_text() {
+  local i
+  for i in $(seq 1 15); do
+    has_text "$1" && return 0
+    sleep 2
+  done
+  return 1
+}
+
 tap_id() {
   dump_ui
   local bounds
@@ -47,7 +66,7 @@ screenshot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 start_app() {
   adb shell am force-stop "$PKG"
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
-  sleep 4
+  sleep 2
 }
 
 type_login() {
@@ -70,39 +89,41 @@ fi
 
 log "First start shows login"
 start_app
-has_id loginButton || fail "login screen not shown on first start"
+wait_id loginButton || fail "login screen not shown on first start"
 screenshot 01-login
 
 log "Wrong password shows Bengali error"
 type_login "wrong-password"
-has_text "ইউজারনেম বা পাসওয়ার্ড ভুল হয়েছে" || fail "Bengali error message not shown"
+wait_text "ইউজারনেম বা পাসওয়ার্ড ভুল হয়েছে" || fail "Bengali error message not shown"
 has_id loginButton || fail "left the login screen after a wrong password"
 screenshot 02-wrong-password
 
 log "Correct login opens home"
 start_app
 type_login "$PASSWORD"
-has_id bottomNav || fail "home with bottom tabs not shown after login"
+wait_id bottomNav || fail "home with bottom tabs not shown after login"
 has_id loginButton && fail "login screen still shown after correct login"
 screenshot 03-home
 
 log "Session survives restart"
 start_app
-has_id bottomNav || fail "home not shown after restart"
+wait_id bottomNav || fail "home not shown after restart"
 has_id loginButton && fail "login screen shown after restart"
 
 log "Logout returns to login"
 tap_id "$PKG:id/settingsButton"
+wait_id logoutButton || fail "settings screen not shown"
 tap_id "$PKG:id/logoutButton"
+wait_text "হ্যাঁ, লগ আউট করুন" || fail "logout confirmation not shown"
 screenshot 04-logout-dialog
 tap_id "android:id/button1"
 sleep 2
-has_id loginButton || fail "login screen not shown after logout"
+wait_id loginButton || fail "login screen not shown after logout"
 screenshot 05-after-logout
 
 log "Logged-out state survives restart"
 start_app
-has_id loginButton || fail "login screen not shown after logout and restart"
+wait_id loginButton || fail "login screen not shown after logout and restart"
 
 if adb logcat -d -b crash 2>/dev/null | grep -q "$PKG"; then
   adb logcat -d -b crash > "$OUT/crash.txt"

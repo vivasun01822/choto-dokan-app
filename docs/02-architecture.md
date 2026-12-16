@@ -44,7 +44,7 @@ flowchart TD
 
 **ADR-14 Backup format.** One `.zip` written/read through the Storage Access Framework. See [07-backup-restore.md](07-backup-restore.md). No storage permissions.
 
-**ADR-15 No network.** The manifest declares no `INTERNET` permission. `android:allowBackup="false"` so Android's automatic cloud backup never copies shop data; the app's own backup (ADR-14) is the only backup path.
+**ADR-15 No network.** The manifest declares no `INTERNET` permission. Android's automatic cloud backup never copies shop data: `android:allowBackup="false"` (API 26-30) and `data_extraction_rules.xml` excluding every domain from cloud backup (API 31+). Phone-to-phone transfer on API 31+ stays allowed, since it never leaves the owner's devices. The app's own backup (ADR-14) is the main backup path.
 
 **ADR-16 Navigation start.** The nav graph always starts on হোম so the bottom tabs keep হোম as their root. Without a session, `MainActivity` replaces it with the login screen on a fresh start (`action_global_login`, which clears the back stack). Login → হোম pops the login screen; logout uses the same global action. Secondary screens (e.g. সেটিংস) hide the tabs and show a labelled "← ফিরে যান" button.
 
