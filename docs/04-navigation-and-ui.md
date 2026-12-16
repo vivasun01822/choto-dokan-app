@@ -26,6 +26,8 @@ flowchart TD
   NI --> ID
   ID --> PDF[PDF শেয়ার / প্রিন্ট]
   ID --> X[ইনভয়েস বাতিল]
+  ID --> PAY2[টাকা জমা]
+  SC --> CF2[নতুন কাস্টমার]
   C --> CF[কাস্টমার যোগ / সম্পাদনা]
   C --> CD[কাস্টমার বিস্তারিত]
   CD --> PAY[টাকা জমা]
@@ -36,9 +38,12 @@ flowchart TD
 - Bottom navigation has exactly four tabs, each with icon **and** text: হোম, পণ্য, ইনভয়েস, কাস্টমার.
 - Secondary screens open full-screen with a labelled back button ("← ফিরে যান") in the toolbar; system back works everywhere.
 - Login is shown only when not logged in; after login it is removed from the back stack.
-- Until the dashboard milestone, হোম is a placeholder with one "সেটিংস" button, and সেটিংস holds only "লগ আউট" (with confirmation). Since M3 the পণ্য tab works and since M4 the কাস্টমার tab; ইনভয়েস still shows a short "শীঘ্রই আসছে"-style message.
+- Until the dashboard milestone, হোম is a placeholder with "নতুন ইনভয়েস" (since M5) and "সেটিংস" buttons, and সেটিংস holds only "লগ আউট" (with confirmation). Since M3 the পণ্য tab works, since M4 the কাস্টমার tab and since M5 the ইনভয়েস tab.
 - পণ্য (M3): list → পণ্য যোগ / সম্পাদনা (a secondary screen, tabs hidden). "সরানো পণ্য দেখুন" opens the archived list (same screen, no search); tapping a row there opens the form with "আবার তালিকায় আনুন".
-- কাস্টমার (M4): list → কাস্টমারের হিসাব (detail) → "তথ্য বদলান" (form) or "টাকা জমা" (payment); "নতুন কাস্টমার" opens the form directly. All three are secondary screens (tabs hidden). "সরানো কাস্টমার দেখুন" opens the archived list (same screen, no search); tapping a row there opens the detail, and "তথ্য বদলান" → "আবার তালিকায় আনুন" brings them back. "টাকা জমা" is shown only while the customer owes something. The payment screen takes an optional invoice (used from ইনভয়েস বিস্তারিত in M5). The link from a customer's invoice row to ইনভয়েস বিস্তারিত comes with that screen in M5.
+- কাস্টমার (M4): list → কাস্টমারের হিসাব (detail) → "তথ্য বদলান" (form) or "টাকা জমা" (payment); "নতুন কাস্টমার" opens the form directly. All three are secondary screens (tabs hidden). "সরানো কাস্টমার দেখুন" opens the archived list (same screen, no search); tapping a row there opens the detail, and "তথ্য বদলান" → "আবার তালিকায় আনুন" brings them back. "টাকা জমা" is shown only while the customer owes something. The payment screen takes an optional invoice (used from ইনভয়েস বিস্তারিত). Since M5, tapping an invoice row on কাস্টমারের হিসাব opens ইনভয়েস বিস্তারিত.
+- ইনভয়েস (M5): list (আজ / এই মাস / সব, default আজ, kept across process death) → ইনভয়েস বিস্তারিত → "ইনভয়েস বাতিল করুন" (cancel screen) or "টাকা জমা" (payment towards this invoice, shown only while something is left on it). "নতুন ইনভয়েস" (list or হোম) opens the new invoice screen, which opens পণ্য বাছাই and কাস্টমার বাছাই (both reuse the search lists; কাস্টমার বাছাই also has "সাধারণ ক্রেতা (নাম ছাড়া)" and "নতুন কাস্টমার"). After saving, the new invoice's details open and Back goes to the list, not the finished form. Leaving a started new invoice (Back or "← ফিরে যান") asks "ইনভয়েসটি এখনো তৈরি হয়নি। বাদ দিয়ে বের হতে চান?". All of these are secondary screens (tabs hidden).
+- New invoice details: the customer starts as সাধারণ ক্রেতা (walk-in), who must pay the full total, so জমা is hidden for them. For a saved customer জমা must be typed (০ allowed), with a "পুরো টাকা জমা" shortcut. Picking a product twice adds one to its quantity. The quantity button opens a number dialog (১ to ৯৯,৯৯৯); "দাম বদলান" changes the price for this invoice only and warns when it is below the cost price. Field errors appear after the first "ইনভয়েস তৈরি করুন". The draft survives process death.
+- Cancel: the screen shows the total and the cash to hand back (A9), needs a reason (up to ২০০ characters), then asks "হ্যাঁ, বাতিল করুন" / "না". A cancelled invoice stays in the list and on its detail screen in red with "বাতিল", the date, the reason and the amount to hand back.
 
 ## 4.2 Screens
 | Screen | Content | Primary action |
@@ -46,9 +51,11 @@ flowchart TD
 | হোম | Cards: আজকের বিক্রি, আজকের লাভ, মোট বাকি. Big buttons below | নতুন ইনভয়েস |
 | পণ্য list | Search box, list rows with photo (or placeholder), name, "৳১২০ / পিস"; "সরানো পণ্য দেখুন" | নতুন পণ্য |
 | পণ্য form | Photo, "ছবি তুলুন", "গ্যালারি থেকে ছবি নিন", "ছবি সরান"; name, বিক্রি দাম, কেনা দাম, unit buttons; "তালিকা থেকে সরান" (with confirmation) or "আবার তালিকায় আনুন"; "বলে লিখুন" comes in M7 | সংরক্ষণ করুন |
-| ইনভয়েস list | Date filter (আজ / এই মাস / সব), rows: number, customer, total, status | নতুন ইনভয়েস |
-| নতুন ইনভয়েস | Customer line, items list with − / + quantity, subtotal, ছাড়, মোট, জমা, বাকি | ইনভয়েস তৈরি করুন |
-| ইনভয়েস বিস্তারিত | Full invoice view; বাতিল badge if cancelled | PDF শেয়ার |
+| ইনভয়েস list | Date filter (আজ / এই মাস / সব), rows: number and date, customer (or সাধারণ ক্রেতা), total, "বাতিল" in red | নতুন ইনভয়েস |
+| নতুন ইনভয়েস | Customer line ("কাস্টমার বাছাই করুন"), items with দাম / unit, "দাম বদলান", − quantity +, line total, "সরান"; ছাড়, জমা, "পুরো টাকা জমা"; উপমোট, ছাড়, মোট, জমা, বাকি | ইনভয়েস তৈরি করুন |
+| পণ্য বাছাই / কাস্টমার বাছাই | Search list; for customers also "সাধারণ ক্রেতা (নাম ছাড়া)" and "নতুন কাস্টমার" | tap a row |
+| ইনভয়েস বিস্তারিত | Number, date, customer and phone as sold, lines (name, quantity × price, total), উপমোট, ছাড়, মোট, জমা, বিক্রির সময় বাকি, later payments towards it; বাতিল box (date, reason, amount to hand back) | টাকা জমা; ইনভয়েস বাতিল করুন; PDF শেয়ার in M6 |
+| ইনভয়েস বাতিল | Total, cash to hand back, reason | ইনভয়েস বাতিল করুন (then confirm) |
 | কাস্টমার list | Search (name or phone), rows with name, phone and "বাকি ৳…" / "বাকি নেই" / "কাস্টমার পাবেন ৳…"; "সরানো কাস্টমার দেখুন" | নতুন কাস্টমার |
 | কাস্টমার বিস্তারিত | Name, phone, address, due; invoices (number, date, total, বাকি ছিল, "বাতিল"); payments (date, amount, note, invoice, a line when a cancelled invoice voids it); "তথ্য বদলান" | টাকা জমা |
 | কাস্টমার form | Name, মোবাইল নম্বর, ঠিকানা; "তালিকা থেকে সরান" (with confirmation) or "আবার তালিকায় আনুন" | সংরক্ষণ করুন |

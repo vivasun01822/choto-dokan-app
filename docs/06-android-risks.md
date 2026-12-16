@@ -10,7 +10,7 @@
 | R6 | EXIF orientation ignored by some cameras | Sideways photos | Apply rotation via `androidx.exifinterface` before saving. **M3:** done for all 8 EXIF orientations (`ImageSizing.orientationFix`); tests check 90° and 270° pictures come out upright |
 | R7 | Scoped storage (API 29+) vs API 26 storage model | Backup can't be written | Use SAF (`CreateDocument`/`OpenDocument`) on all versions; no storage permissions |
 | R8 | Restore replaces an open database | Corruption / crash | Validate in temp dir; close Room; replace files including `-wal`/`-shm`; restart app; automatic safety backup before restore |
-| R9 | Process death mid-flow (new invoice in progress) | Lost unsaved invoice | Keep draft in `SavedStateHandle`; DB writes are atomic so no half-saved invoices |
+| R9 | Process death mid-flow (new invoice in progress) | Lost unsaved invoice | Keep draft in `SavedStateHandle`; DB writes are atomic so no half-saved invoices. **M5:** done; the customer, lines (with their price and cost snapshots), ছাড় and জমা are kept as plain arrays in `SavedStateHandle` and restored by `NewInvoiceViewModelTest`. A product renamed or repriced while the draft is open keeps the draft's copy |
 | R10 | Large system font scale / small screens (480×800) | Clipped text | Wrap-content layouts, scrollable forms, test at 1.3× font scale on small emulator |
 | R11 | Bengali digits from keyboard input | Parse errors | `MoneyParser` accepts both ASCII and Bengali digits |
 | R12 | Accidental data loss (phone lost/reset) | All records gone | Home screen reminder if last backup > 7 days; backup to SD card or Drive app via SAF |

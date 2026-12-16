@@ -91,7 +91,8 @@ class InvoiceFlowTest {
         waitUntil { activity.rows(R.id.lineList).single().text(R.id.quantityButton) == "২" }
         activity.rows(R.id.lineList).single().findViewById<View>(R.id.plusButton).performClick()
         idle()
-        assertEquals("৩", activity.rows(R.id.lineList).single().text(R.id.quantityButton))
+        // The line list is a ListAdapter, which works out changes off the main thread.
+        waitUntil { activity.rows(R.id.lineList).single().text(R.id.quantityButton) == "৩" }
         assertEquals("মোট: ৳৩৬০", activity.text(R.id.totalText))
 
         // জমা is required for a saved customer.
@@ -165,8 +166,8 @@ class InvoiceFlowTest {
         dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
         idle()
 
+        waitUntil { activity.rows(R.id.lineList).single().text(R.id.linePrice) == "দাম ৳৮০ / পিস" }
         val line = activity.rows(R.id.lineList).single()
-        assertEquals("দাম ৳৮০ / পিস", line.text(R.id.linePrice))
         assertEquals("কেনা দাম ৳৯০, এর চেয়ে কম দামে বিক্রি হচ্ছে", line.text(R.id.belowCostWarning))
         assertEquals(12_000, runBlocking { container.productRepository.getById(productId)!!.salePricePaisa })
     }
