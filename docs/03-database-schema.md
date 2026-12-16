@@ -87,7 +87,7 @@ erDiagram
 | sale_price_paisa | INTEGER NOT NULL | ≥ 0 |
 | cost_price_paisa | INTEGER NOT NULL | ≥ 0 |
 | unit | TEXT NOT NULL | default "পিস" (পিস, ডজন, সেট, জোড়া, কেজি) |
-| image_file | TEXT NULL | file name inside `product_images/` |
+| image_file | TEXT NULL | file name inside `product_images/` (`<uuid>.jpg`); the file is deleted when the photo is replaced or removed, never when the product is archived |
 | is_active | INTEGER NOT NULL | 1 = visible; 0 = archived (never deleted once used) |
 | created_at, updated_at | INTEGER NOT NULL | |
 Indexes: `name`, `is_active`.

@@ -36,14 +36,15 @@ flowchart TD
 - Bottom navigation has exactly four tabs, each with icon **and** text: হোম, পণ্য, ইনভয়েস, কাস্টমার.
 - Secondary screens open full-screen with a labelled back button ("← ফিরে যান") in the toolbar; system back works everywhere.
 - Login is shown only when not logged in; after login it is removed from the back stack.
-- Until the dashboard milestone, হোম is a placeholder with one "সেটিংস" button, and সেটিংস holds only "লগ আউট" (with confirmation). The other tabs show a short "শীঘ্রই আসছে"-style message.
+- Until the dashboard milestone, হোম is a placeholder with one "সেটিংস" button, and সেটিংস holds only "লগ আউট" (with confirmation). Since M3 the পণ্য tab works; ইনভয়েস and কাস্টমার still show a short "শীঘ্রই আসছে"-style message.
+- পণ্য (M3): list → পণ্য যোগ / সম্পাদনা (a secondary screen, tabs hidden). "সরানো পণ্য দেখুন" opens the archived list (same screen, no search); tapping a row there opens the form with "আবার তালিকায় আনুন".
 
 ## 4.2 Screens
 | Screen | Content | Primary action |
 |---|---|---|
 | হোম | Cards: আজকের বিক্রি, আজকের লাভ, মোট বাকি. Big buttons below | নতুন ইনভয়েস |
-| পণ্য list | Search box, list rows with photo, name, price | নতুন পণ্য |
-| পণ্য form | Photo, name, বিক্রি দাম, কেনা দাম, unit; buttons "ছবি তুলুন", "বলে লিখুন" | সংরক্ষণ করুন |
+| পণ্য list | Search box, list rows with photo (or placeholder), name, "৳১২০ / পিস"; "সরানো পণ্য দেখুন" | নতুন পণ্য |
+| পণ্য form | Photo, "ছবি তুলুন", "গ্যালারি থেকে ছবি নিন", "ছবি সরান"; name, বিক্রি দাম, কেনা দাম, unit buttons; "তালিকা থেকে সরান" (with confirmation) or "আবার তালিকায় আনুন"; "বলে লিখুন" comes in M7 | সংরক্ষণ করুন |
 | ইনভয়েস list | Date filter (আজ / এই মাস / সব), rows: number, customer, total, status | নতুন ইনভয়েস |
 | নতুন ইনভয়েস | Customer line, items list with − / + quantity, subtotal, ছাড়, মোট, জমা, বাকি | ইনভয়েস তৈরি করুন |
 | ইনভয়েস বিস্তারিত | Full invoice view; বাতিল badge if cancelled | PDF শেয়ার |

@@ -7,12 +7,14 @@ import androidx.exifinterface.media.ExifInterface
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chotodokan.app.testutil.TestImages
+import com.chotodokan.app.testutil.resetFileProviderCache
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -27,6 +29,9 @@ class ImageStoreTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val store = ImageStore(context)
     private val photoDir = File(context.filesDir, ImageStore.DIRECTORY)
+
+    @Before
+    fun setUp() = resetFileProviderCache()
 
     private suspend fun import(uri: Uri): String {
         val result = store.importPhoto(uri)

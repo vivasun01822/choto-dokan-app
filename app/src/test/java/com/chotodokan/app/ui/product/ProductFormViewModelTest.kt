@@ -15,6 +15,7 @@ import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.repository.ProductRepository
 import com.chotodokan.app.data.value
 import com.chotodokan.app.testutil.TestImages
+import com.chotodokan.app.testutil.resetFileProviderCache
 import com.chotodokan.app.ui.common.viewModelFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -59,6 +60,7 @@ class ProductFormViewModelTest {
     @Before
     fun setUp() {
         Dispatchers.setMain(dispatcher)
+        resetFileProviderCache()
         db = directInMemoryDatabase()
         images = ImageStore(context, dispatcher)
         repository = ProductRepository(db.productDao(), images)
