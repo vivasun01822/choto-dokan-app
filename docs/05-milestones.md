@@ -1,0 +1,61 @@
+# 5. Milestones
+
+Each milestone follows: read requirements → review code → plan → list risks → implement → unit tests → run tests → review → fix → update docs.
+A milestone is done only when all its acceptance criteria pass. The next one does not start before that.
+
+## M0 — Documentation and architecture ✅
+Requirements, architecture, schema, navigation, milestones, risks, backup design (this folder).
+
+## M1 — Project skeleton and login
+Tasks: Gradle project (Kotlin DSL, version catalog, minSdk 26), theme with large type scale, Noto Sans Bengali font, `strings.xml` in Bengali, `ChotoDokanApp` + `AppContainer`, `MainActivity` with nav graph and 4-tab bottom navigation (placeholder screens), login screen, `SettingsStore` session flag, CI-friendly `./gradlew test`.
+Acceptance: app builds and installs on API 26 and API 35; wrong login shows Bengali error; correct login opens হোম and survives restart; logout returns to login; no INTERNET permission in merged manifest.
+Tests: `AuthValidator` unit tests.
+
+## M2 — Data layer and domain utilities
+Tasks: all entities, DAOs, `AppDatabase` v1 with schema export, repositories (no UI), `MoneyFormatter`, `MoneyParser`, `BanglaDigits`, `InvoiceCalculator`.
+Acceptance: schema JSON committed; invoice create/cancel are transactional; no delete methods on protected tables.
+Tests: Robolectric DAO tests (insert/query, FK enforcement), transaction rollback test, money/digit formatting tests, calculator edge cases (zero, large amounts, discount > subtotal rejected).
+
+## M3 — Products
+Tasks: list with search, add/edit form, archive, `ImageStore` (downscale, EXIF, delete old), camera and gallery pick through `FileProvider`, placeholder for missing images.
+Acceptance: product with photo saved and shown after restart; editing price does not change existing data; deleting the image file manually shows placeholder without crash; works on API 26.
+Tests: `ProductFormValidator`, `ImageStore` sizing logic, repository tests.
+
+## M4 — Customers and dues
+Tasks: list with search and due, add/edit/archive, detail with invoice and payment history, record payment.
+Acceptance: due shown correctly; payment above due is rejected with message; archived customers hidden from list but visible on old invoices.
+Tests: due calculation, payment validation.
+
+## M5 — Invoices
+Tasks: new invoice flow (customer or walk-in, product picker with search, quantity − / +, editable line price, discount, paid amount), save in one transaction, list with filters, detail view, cancel with reason and confirmation.
+Acceptance: totals correct to the paisa; changing a product price later leaves old invoices unchanged; cancelled invoices remain visible and are excluded from due; walk-in invoice must be fully paid; invoice numbers unique and sequential per year.
+Tests: `InvoiceCalculator`, number generation, snapshot integrity, cancel rules.
+
+## M6 — Invoice PDF
+Tasks: `InvoicePdfRenderer` (A4, shop header, items table, totals, due, cancelled watermark), share via `FileProvider`, print via `PrintManager`.
+Acceptance: Bengali conjuncts render correctly in PDF on API 26 and latest; 50-line invoice paginates; PDF opens in common viewers and WhatsApp.
+Tests: pagination/row-layout logic unit tests; manual visual check documented.
+
+## M7 — Voice product entry
+Tasks: "বলে লিখুন" button, `RecognizerIntent` (bn-BD, prefer offline), `BanglaNumberParser` (digits and words up to lakhs, e.g. "একশো বিশ", "দেড়শো", "সাড়ে তিনশো"), `VoiceProductParser` (name + price, optional টাকা/পয়সা), graceful fallback.
+Acceptance: common phrases fill the form correctly; user always confirms; no crash when no recognizer exists.
+Tests: table-driven parser tests (≥ 40 phrases).
+
+## M8 — Reports
+Tasks: today / this month / custom range; invoices count, sales, discount, cost, profit, dues created, dues collected; dashboard cards.
+Acceptance: numbers match a hand-calculated fixture; cancelled invoices excluded; 5,000 invoices load in < 1 s.
+Tests: report DAO queries with fixture data.
+
+## M9 — Calculator and history
+Tasks: `CalculatorEngine` (left-to-right with × ÷ precedence, decimal, divide-by-zero message), big-key UI, save on "=", history list, clear history with confirmation.
+Acceptance: results correct; history persists; Bengali digits shown.
+Tests: engine unit tests.
+
+## M10 — Backup and restore
+Tasks: as specified in [07-backup-restore.md](07-backup-restore.md).
+Acceptance: backup → uninstall → reinstall → restore brings back all data and photos; corrupted/foreign file is rejected with a clear message and current data untouched; older-version backup migrates.
+Tests: zip/manifest validation, round-trip test with Robolectric.
+
+## M11 — Settings, polish and release
+Tasks: shop info settings used by PDF, about/version, accessibility pass (font scale 1.3, TalkBack labels), API 26 emulator pass of every flow, R8 release build, release checklist.
+Acceptance: all flows pass on API 26 and API 35; release APK < 10 MB; no lint errors.

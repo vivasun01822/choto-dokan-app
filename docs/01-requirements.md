@@ -1,0 +1,64 @@
+# 1. Requirements analysis
+
+## 1.1 Purpose
+Choto Dokan helps one shop owner (about 60 years old) record products, make invoices, track customer dues and see sales and profit, without the internet and without complex screens.
+
+## 1.2 User profile and design consequences
+| User trait | Consequence |
+|---|---|
+| ~60 years old, limited smartphone experience | Large text, large buttons, every button labelled with words, at most one decision per screen |
+| Reads Bengali | All UI, messages, numbers (৳১,২৫০) and PDFs in Bengali |
+| Single user, own phone | Simple fixed login, stays logged in until logout |
+| May type slowly | Voice entry for products, search instead of scrolling |
+| Older/cheap phone | minSdk 26, small APK, low memory use, no background work |
+
+## 1.3 Confirmed decisions
+| Topic | Decision |
+|---|---|
+| Platform | Android native, Kotlin, XML Views, minSdk 26 |
+| Architecture | MVVM, Room, Coroutines |
+| Backend | None. Fully offline |
+| Login | Fixed username and password, single user |
+| Stock | Not tracked |
+| Prices | Each product has a cost price (কেনা দাম) and a sale price (বিক্রি দাম) |
+| Dues | Tracked. An invoice can be part-paid; later payments are recorded per customer |
+| Calculation History | A big-button calculator; each finished calculation is saved and listed by date |
+| Invoice output | In-app view and PDF (share/print) |
+| Voice | Bengali speech recognition to fill product name and price |
+| Camera | One photo per product |
+
+## 1.4 Modules
+1. **Authentication (লগইন)**: Fixed username/password. Wrong entry shows a clear Bengali message. Session persists until "লগ আউট".
+2. **Dashboard (হোম)**: Today's sale, today's profit, total dues; large shortcut buttons: নতুন ইনভয়েস, রিপোর্ট, হিসাব, ব্যাকআপ, সেটিংস.
+3. **Product management (পণ্য)**: Add, edit, search, archive (hide) products. Fields: name, sale price, cost price, unit, optional photo. Archived products remain in old invoices.
+4. **Voice product entry**: A "বলে লিখুন" button on the product form. Spoken text such as "লাল বালতি একশো বিশ টাকা" fills name and price. The user always reviews before saving. Typing remains available.
+5. **Invoice management (ইনভয়েস)**: Create (choose customer or walk-in, add products with quantity, optional discount, amount paid), list, view, share PDF, cancel with reason. Prices and names are snapshotted. No hard delete.
+6. **Customer management (কাস্টমার)**: Add, edit, search, archive customers. Show due balance, invoice history, payment history; record a payment (টাকা জমা).
+7. **Sales and profit reports (রিপোর্ট)**: Today, this month, custom date range: number of invoices, sales, discount, cost, profit, dues collected. Active invoices only.
+8. **Calculation history (হিসাব)**: Simple calculator (+ − × ÷, clear, backspace, =). Each "=" result is saved with time; history list with "সব মুছুন" (calculator history only).
+9. **Backup and restore (ব্যাকআপ)**: Save everything (database + photos) as one file chosen by the user (phone storage, SD card, Drive app). Restore from such a file with confirmation.
+10. **Settings (সেটিংস)**: Shop name, address and phone (for invoice header), logout, app version.
+
+## 1.5 Out of scope (version 1)
+Stock/inventory, multiple users or roles, cloud sync, any server or REST API, online payments, barcode scanning, GST/VAT tax rules, SMS sending, multiple shops, English UI.
+
+## 1.6 Non-functional requirements
+- Works fully offline; no INTERNET permission.
+- Runs on Android 8.0+ phones with 2 GB RAM.
+- Cold start < 2 s on a mid-range device; lists stay smooth with 5,000 invoices.
+- No data loss on crash: every save is a single database transaction.
+- Bengali renders correctly in UI and PDF (including conjuncts).
+
+## 1.7 Ambiguities and proposed defaults
+These do not block Milestone 1. Each proposed default is used unless the owner says otherwise.
+
+| # | Question | Proposed default |
+|---|---|---|
+| A1 | Can the password be changed? | Fixed in v1 (as required). Can be added to Settings later without schema change. |
+| A2 | Fractional quantities (e.g. 1.5 kg)? | Whole numbers only. Plastic goods are sold by piece, dozen or set. |
+| A3 | Cancelling an invoice that was (part-)paid | Invoice is excluded from reports and dues; the paid amount is shown as "ফেরত দিতে হবে/ফেরত" on the cancelled invoice. No automatic refund record. |
+| A4 | Can an invoice be edited after saving? | No. Cancel and create a new one (keeps history honest). |
+| A5 | Walk-in customers and dues | Walk-in (সাধারণ ক্রেতা) invoices must be fully paid; dues need a saved customer. |
+| A6 | Invoice number format | `YYYY-NNNN`, restarting each year, shown with Bengali digits. |
+| A7 | Selling below cost | Allowed, with a warning colour on the line. |
+| A8 | Sale price changes in the invoice | The sale price can be changed per line (bargaining); cost is copied from the product. |
