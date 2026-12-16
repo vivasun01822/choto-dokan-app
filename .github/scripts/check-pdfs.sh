@@ -27,9 +27,13 @@ print_png() {
 for pdf in "$DIR"/*.pdf; do
   name="$(basename "$pdf" .pdf)"
   echo "==== $name"
-  qpdf --check "$pdf" || err "$name: qpdf found problems"
+  # qpdf exit 3 = warnings only. Android 8's PDF writer repeats /Type in font dictionaries,
+  # which qpdf warns about and every viewer ignores; exit 2 is a real error.
+  rc=0; qpdf --check "$pdf" || rc=$?
+  [ "$rc" = 0 ] || [ "$rc" = 3 ] || err "$name: qpdf found problems"
   pdfinfo "$pdf" || err "$name: Poppler cannot read it"
-  mutool draw -q -o /dev/null "$pdf" || err "$name: MuPDF cannot draw it"
+  mutool draw -q -F png -o "$PICS/$name-mupdf-%d.png" -r 30 "$pdf" || err "$name: MuPDF cannot draw it"
+  rm -f "$PICS/$name"-mupdf-*.png
   pdffonts "$pdf" | tee "$PICS/$name-fonts.txt"
   if awk 'NR > 2 && $(NF-4) != "yes"' "$PICS/$name-fonts.txt" | grep -q .; then
     err "$name: a font is not embedded"

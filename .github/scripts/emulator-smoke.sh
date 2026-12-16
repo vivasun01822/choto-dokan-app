@@ -132,7 +132,28 @@ share_pdf() {
 # The device's year, for invoice numbers (YYYY-NNNN) and PDF names.
 YEAR="$(adb shell date +%Y | tr -d '\r')"
 
+# A freshly booted emulator sometimes shows "<app> isn't responding" for the launcher (API 35).
+# Press its "Wait" button (or Back) so it does not cover the app.
+dismiss_anr() {
+  local i bounds
+  for i in 1 2 3; do
+    focused_window | grep -q "Not Responding" || return 0
+    dump_ui
+    bounds=$(grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' "$OUT/ui.xml" \
+      | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ') || true
+    if [ -n "$bounds" ]; then
+      set -- $bounds
+      adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+    else
+      adb shell input keyevent 4
+    fi
+    echo "dismissed a 'not responding' dialog"
+    sleep 3
+  done
+}
+
 start_app() {
+  dismiss_anr
   adb shell am force-stop "$PKG"
   adb shell am start -W -n "$PKG/.MainActivity" >/dev/null
   sleep 2
@@ -162,6 +183,7 @@ start_app
 if ! wait_id loginButton; then
   echo "login not shown yet; focus: $(focused_window); packages on screen:" \
     "$(grep -o 'package="[^"]*"' "$OUT/ui.xml" | sort -u | tr '\n' ' ')"
+  sleep 10
   start_app
   wait_id loginButton || fail "login screen not shown on first start"
 fi
