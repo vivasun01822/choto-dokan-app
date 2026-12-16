@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Device check: install, wrong login, correct login, restart (Milestone 1),
 # add a product and see it after a restart (Milestone 3), add a customer (Milestone 4),
-# sell to them, see the due, cancel the invoice (Milestone 5), logout.
+# sell to them, see the due, cancel the invoice (Milestone 5), share and print invoice PDFs,
+# including a 50-line invoice added straight to the database (Milestone 6), logout.
+# The PDFs are copied to <output-dir>/pdf/ for check-pdfs.sh.
 # Usage: emulator-smoke.sh <apk> <output-dir>
 set -euo pipefail
 
@@ -83,6 +85,52 @@ hide_keyboard() {
 }
 
 screenshot() { adb exec-out screencap -p > "$OUT/$1.png"; }
+
+# The window that has focus, e.g. "com.android.intentresolver/...ChooserActivity".
+focused_window() { adb shell dumpsys window | grep -m1 "mCurrentFocus" | tr -d '\r'; }
+
+# Polls (30 s) until the focused window matches the extended regular expression $1.
+wait_focus() {
+  local i
+  for i in $(seq 1 15); do
+    focused_window | grep -Eq "$1" && return 0
+    sleep 2
+  done
+  echo "focused window: $(focused_window)"
+  return 1
+}
+
+# Back from another app's screen (share sheet, print preview) to ইনভয়েস বিস্তারিত.
+back_to_invoice() {
+  local i
+  for i in 1 2 3; do
+    has_id numberText && return 0
+    adb shell input keyevent 4
+    sleep 2
+  done
+  wait_id numberText || fail "did not return to the invoice details"
+}
+
+# Copies cache/invoices/$1 out of the app (debug build, so run-as works) to $OUT/pdf/$2.pdf.
+pull_pdf() {
+  mkdir -p "$OUT/pdf"
+  adb exec-out run-as "$PKG" cat "cache/invoices/$1" > "$OUT/pdf/$2.pdf"
+  head -c 5 "$OUT/pdf/$2.pdf" | grep -q '%PDF-' || fail "cache/invoices/$1 is not a PDF"
+  echo "pulled $1 -> pdf/$2.pdf ($(wc -c < "$OUT/pdf/$2.pdf") bytes)"
+}
+
+# Taps "PDF শেয়ার করুন", checks the share sheet opens, closes it and copies the PDF.
+share_pdf() {
+  local file="$1" label="$2"
+  tap_id "$PKG:id/shareButton"
+  wait_focus 'Chooser|Resolver|intentresolver' || fail "share sheet not shown"
+  screenshot "share-$label"
+  back_to_invoice
+  pull_pdf "$file" "$label"
+}
+
+# The device's year, for invoice numbers (YYYY-NNNN) and PDF names.
+YEAR="$(adb shell date +%Y | tr -d '\r')"
 
 start_app() {
   adb shell am force-stop "$PKG"
@@ -224,6 +272,10 @@ tap_id_scrolling "$PKG:id/createButton"
 wait_id numberText || fail "invoice details not shown after saving"
 wait_text "কাস্টমার: Rahim" || fail "customer not shown on the invoice details"
 screenshot 12-invoice-detail
+
+log "Share the invoice PDF"
+wait_id shareButton || fail "PDF share button not shown"
+share_pdf "invoice-$YEAR-0001.pdf" active-invoice
 adb shell input keyevent 4
 sleep 1
 wait_id newInvoiceButton || fail "Back did not return to the invoice list"
@@ -252,6 +304,7 @@ tap_id "android:id/button1"
 wait_id cancelledBox || fail "invoice not shown as cancelled"
 wait_text "কারণ: wrong" || fail "cancel reason not shown"
 screenshot 15-cancelled
+share_pdf "invoice-$YEAR-0001.pdf" cancelled-invoice
 adb shell input keyevent 4
 sleep 1
 wait_id newInvoiceButton || fail "Back did not return to the invoice list"
@@ -264,16 +317,55 @@ screenshot 16-customer-after-cancel
 tap_id "$PKG:id/homeFragment"
 wait_id settingsButton || fail "home not shown"
 
+log "Add a 50-line invoice to the database"
+# adb cannot type Bengali, and 50 products through the form would take too long, so the invoice
+# goes straight into the app's database: copy it out, add the rows with sqlite3, copy it back.
+DB=choto_dokan.db
+mkdir -p "$OUT/db"
+adb shell am force-stop "$PKG"
+sleep 1
+for f in "$DB" "$DB-wal" "$DB-shm"; do
+  adb exec-out run-as "$PKG" cat "databases/$f" > "$OUT/db/$f" 2>/dev/null || true
+  [ -s "$OUT/db/$f" ] || rm -f "$OUT/db/$f"
+done
+[ -s "$OUT/db/$DB" ] || fail "could not copy the database out of the app"
+python3 .github/scripts/seed_invoice_sql.py "$YEAR-0900" "$(date +%s%3N)" | sqlite3 "$OUT/db/$DB" \
+  || fail "could not add the 50-line invoice"
+rm -f "$OUT/db/$DB-wal" "$OUT/db/$DB-shm"
+adb shell run-as "$PKG" rm -f "databases/$DB-wal" "databases/$DB-shm"
+adb exec-in "run-as $PKG sh -c 'cat > databases/$DB'" < "$OUT/db/$DB"
+DEVICE_SIZE="$(adb shell run-as "$PKG" wc -c "databases/$DB" | tr -d '\r' | awk '{print $1}')"
+[ "$DEVICE_SIZE" = "$(wc -c < "$OUT/db/$DB")" ] || fail "database copy back failed ($DEVICE_SIZE bytes on the device)"
+
+log "Open, print and share the 50-line invoice"
+start_app
+wait_id bottomNav || fail "home not shown after adding the invoice"
+tap_id "$PKG:id/invoiceListFragment"
+wait_text "সাধারণ ক্রেতা" || fail "50-line invoice not in today's list"
+tap_id "$PKG:id/invoiceRow"
+wait_text "কাস্টমার: সাধারণ ক্রেতা" || fail "50-line invoice details not shown"
+screenshot 17-long-invoice
+tap_id "$PKG:id/printButton"
+wait_focus 'printspooler' || fail "print screen not shown"
+sleep 4   # let the preview render the pages
+screenshot 18-print-preview
+back_to_invoice
+share_pdf "invoice-$YEAR-0900.pdf" fifty-lines
+adb shell input keyevent 4
+sleep 1
+tap_id "$PKG:id/homeFragment"
+wait_id settingsButton || fail "home not shown"
+
 log "Logout returns to login"
 tap_id "$PKG:id/settingsButton"
 wait_id logoutButton || fail "settings screen not shown"
 tap_id "$PKG:id/logoutButton"
 wait_text "হ্যাঁ, লগ আউট করুন" || fail "logout confirmation not shown"
-screenshot 17-logout-dialog
+screenshot 19-logout-dialog
 tap_id "android:id/button1"
 sleep 2
 wait_id loginButton || fail "login screen not shown after logout"
-screenshot 18-after-logout
+screenshot 20-after-logout
 
 log "Logged-out state survives restart"
 start_app

@@ -11,13 +11,23 @@ import com.chotodokan.app.data.repository.InvoiceRepository
 import com.chotodokan.app.domain.BanglaDates
 import com.chotodokan.app.domain.BanglaDigits
 import com.chotodokan.app.domain.money.MoneyFormatter
+import com.chotodokan.app.pdf.InvoicePdfMaker
+import com.chotodokan.app.pdf.PdfError
+import com.chotodokan.app.pdf.PdfResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.io.File
 import java.time.ZoneId
 
 /** One line of a saved invoice, from its snapshot columns. */
@@ -56,7 +66,19 @@ data class InvoiceDetailUiState(
     val isLoading: Boolean = true,
     val content: InvoiceDetailContent? = null,
     @StringRes val message: Int? = null,
+    /** True while the PDF is being made; the share and print buttons are disabled meanwhile. */
+    val isMakingPdf: Boolean = false,
 )
+
+/** What the PDF is for (M6). */
+enum class PdfPurpose { SHARE, PRINT }
+
+/** One-off actions for the screen to carry out. */
+sealed interface InvoiceDetailEvent {
+    data class SharePdf(val file: File, val title: String) : InvoiceDetailEvent
+    data class PrintPdf(val file: File, val title: String, val pageCount: Int) : InvoiceDetailEvent
+    data class ShowMessage(@StringRes val message: Int) : InvoiceDetailEvent
+}
 
 /**
  * ইনভয়েস বিস্তারিত (Milestone 5). Everything shown comes from the invoice's own snapshot
@@ -67,13 +89,20 @@ data class InvoiceDetailUiState(
 class InvoiceDetailViewModel(
     private val invoiceRepository: InvoiceRepository,
     private val customerRepository: CustomerRepository,
+    private val pdfMaker: InvoicePdfMaker,
     savedState: SavedStateHandle,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : ViewModel() {
 
     val invoiceId: Long = savedState[ARG_INVOICE_ID] ?: 0L
 
-    val uiState: StateFlow<InvoiceDetailUiState> = invoiceRepository.observeDetail(invoiceId)
+    private val makingPdf = MutableStateFlow(false)
+    private val events = Channel<InvoiceDetailEvent>(Channel.BUFFERED)
+
+    /** Share sheet, print and messages, delivered once each. */
+    val eventFlow: Flow<InvoiceDetailEvent> = events.receiveAsFlow()
+
+    private val detailState: Flow<InvoiceDetailUiState> = invoiceRepository.observeDetail(invoiceId)
         .mapLatest { detail ->
             if (detail == null) {
                 InvoiceDetailUiState(isLoading = false, message = R.string.invoice_not_found)
@@ -82,7 +111,39 @@ class InvoiceDetailViewModel(
             }
         }
         .catch { emit(InvoiceDetailUiState(isLoading = false, message = R.string.error_list_failed)) }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), InvoiceDetailUiState())
+
+    val uiState: StateFlow<InvoiceDetailUiState> = combine(detailState, makingPdf) { state, making ->
+        state.copy(isMakingPdf = making)
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS), InvoiceDetailUiState())
+
+    /**
+     * Makes the invoice PDF, then asks the screen to share or print it. A second tap while the
+     * first PDF is still being made is ignored.
+     */
+    fun onPdfRequested(purpose: PdfPurpose) {
+        if (makingPdf.value) return
+        makingPdf.value = true
+        viewModelScope.launch {
+            val event = try {
+                when (val result = pdfMaker.make(invoiceId)) {
+                    is PdfResult.Ready -> when (purpose) {
+                        PdfPurpose.SHARE -> InvoiceDetailEvent.SharePdf(result.file, result.title)
+                        PdfPurpose.PRINT -> InvoiceDetailEvent.PrintPdf(result.file, result.title, result.pageCount)
+                    }
+                    is PdfResult.Failed -> InvoiceDetailEvent.ShowMessage(messageFor(result.error))
+                }
+            } finally {
+                makingPdf.value = false
+            }
+            events.send(event)
+        }
+    }
+
+    private fun messageFor(error: PdfError): Int = when (error) {
+        PdfError.NOT_FOUND -> R.string.invoice_not_found
+        PdfError.STORAGE_FULL -> R.string.error_storage_full
+        PdfError.FAILED -> R.string.pdf_error_failed
+    }
 
     /** "টাকা জমা" only for an active invoice of a saved customer, while something is still owed on it. */
     private suspend fun canPay(detail: InvoiceDetail): Boolean {

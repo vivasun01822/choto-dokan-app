@@ -9,6 +9,8 @@ import com.chotodokan.app.data.repository.CustomerRepository
 import com.chotodokan.app.data.repository.InvoiceRepository
 import com.chotodokan.app.data.repository.ProductRepository
 import com.chotodokan.app.domain.auth.AuthValidator
+import com.chotodokan.app.pdf.InvoicePdfExporter
+import com.chotodokan.app.pdf.InvoicePdfMaker
 
 /**
  * Holds the app's long-lived objects. Created once in [ChotoDokanApp] (ADR-03).
@@ -33,4 +35,24 @@ class AppContainer(context: Context) {
     val invoiceRepository: InvoiceRepository by lazy { InvoiceRepository(database) }
 
     val calculationRepository: CalculationRepository by lazy { CalculationRepository(database.calculationDao()) }
+
+    /** Invoice PDFs for sharing and printing (M6). A `var` so screen tests can swap in a fake renderer. */
+    var invoicePdfMaker: InvoicePdfMaker by LazyVar { InvoicePdfExporter(appContext, invoiceRepository, settingsStore) }
+}
+
+/** A lazily created value that can be replaced, for test doubles. */
+private class LazyVar<T>(private val create: () -> T) {
+    private var value: Any? = UNSET
+
+    @Suppress("UNCHECKED_CAST")
+    operator fun getValue(thisRef: Any?, property: kotlin.reflect.KProperty<*>): T {
+        if (value === UNSET) value = create()
+        return value as T
+    }
+
+    operator fun setValue(thisRef: Any?, property: kotlin.reflect.KProperty<*>, newValue: T) {
+        value = newValue
+    }
+
+    private object UNSET
 }

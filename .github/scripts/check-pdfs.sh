@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Checks the invoice PDFs that emulator-smoke.sh copied off the device (Milestone 6):
+# - each opens without errors in three independent PDF engines (qpdf, Poppler, MuPDF);
+# - every font is embedded, so other phones and printers show the same Bengali glyphs;
+# - the one-line invoices have 1 page and the 50-line invoice has at least 2;
+# - page pictures are printed into the log as base64 PNG for a visual check of the Bengali
+#   conjuncts (decode the text between the BEGIN/END lines with `base64 -d`).
+# Usage: check-pdfs.sh <smoke-output-dir>
+set -euo pipefail
+
+DIR="$1/pdf"
+PICS="$1/pdf-pages"
+mkdir -p "$PICS"
+status=0
+
+err() { echo "::error::$*"; status=1; }
+
+pages_of() { pdfinfo "$1" | awk '/^Pages:/ {print $2}'; }
+
+print_png() {
+  echo "=== BEGIN PNG $(basename "$1")"
+  base64 -w 0 "$1"
+  echo
+  echo "=== END PNG $(basename "$1")"
+}
+
+for pdf in "$DIR"/*.pdf; do
+  name="$(basename "$pdf" .pdf)"
+  echo "==== $name"
+  qpdf --check "$pdf" || err "$name: qpdf found problems"
+  pdfinfo "$pdf" || err "$name: Poppler cannot read it"
+  mutool draw -q -o /dev/null "$pdf" || err "$name: MuPDF cannot draw it"
+  pdffonts "$pdf" | tee "$PICS/$name-fonts.txt"
+  if awk 'NR > 2 && $(NF-4) != "yes"' "$PICS/$name-fonts.txt" | grep -q .; then
+    err "$name: a font is not embedded"
+  fi
+  echo "-- text (pdftotext)"
+  pdftotext -layout "$pdf" - | head -80 || true
+done
+
+[ "$(pages_of "$DIR/active-invoice.pdf")" = "1" ] || err "one-line invoice should have 1 page"
+[ "$(pages_of "$DIR/cancelled-invoice.pdf")" = "1" ] || err "cancelled one-line invoice should have 1 page"
+long_pages="$(pages_of "$DIR/fifty-lines.pdf")"
+echo "50-line invoice: $long_pages pages"
+[ "$long_pages" -ge 2 ] || err "50-line invoice did not paginate"
+
+# Page pictures: grey, small enough for the log.
+pdftoppm -gray -png -r 60 -f 1 -l 1 "$DIR/active-invoice.pdf" "$PICS/active"
+pdftoppm -gray -png -r 60 -f 1 -l 1 "$DIR/cancelled-invoice.pdf" "$PICS/cancelled"
+pdftoppm -gray -png -r 60 "$DIR/fifty-lines.pdf" "$PICS/fifty"
+# Close-ups of the item table at 130 dpi, where conjuncts can be checked.
+pdftoppm -gray -png -r 130 -f 1 -l 1 -x 0 -y 250 -W 1075 -H 560 "$DIR/fifty-lines.pdf" "$PICS/fifty-closeup-a"
+pdftoppm -gray -png -r 130 -f 1 -l 1 -x 0 -y 800 -W 1075 -H 560 "$DIR/fifty-lines.pdf" "$PICS/fifty-closeup-b"
+pdftoppm -gray -png -r 130 -f 2 -l 2 -x 0 -y 60 -W 1075 -H 700 "$DIR/fifty-lines.pdf" "$PICS/fifty-closeup-c"
+pdftoppm -gray -png -r 130 -f 1 -l 1 -x 0 -y 0 -W 1075 -H 560 "$DIR/cancelled-invoice.pdf" "$PICS/cancelled-closeup"
+for png in "$PICS"/*.png; do print_png "$png"; done
+
+# Screens from the smoke test, shrunk, for a look at the buttons, share sheet and print preview.
+for shot in "$1"/12-invoice-detail.png "$1"/share-*.png "$1"/18-print-preview.png; do
+  [ -f "$shot" ] || continue
+  small="$PICS/screen-$(basename "$shot")"
+  convert "$shot" -resize 30% -colorspace Gray "$small"
+  print_png "$small"
+done
+
+exit $status

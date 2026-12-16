@@ -275,6 +275,38 @@
     <string name="invoice_detail_later_payments">পরে এই ইনভয়েসের জন্য জমা</string>
     <string name="invoice_cancel_button">ইনভয়েস বাতিল করুন</string>
 
+    <!-- Invoice PDF (M6) -->
+    <string name="pdf_share_button">PDF শেয়ার করুন</string>
+    <string name="pdf_print_button">প্রিন্ট করুন</string>
+    <string name="pdf_making">PDF তৈরি হচ্ছে…</string>
+    <string name="pdf_share_chooser">ইনভয়েস পাঠান</string>
+    <string name="pdf_error_failed">PDF তৈরি করা যায়নি, আবার চেষ্টা করুন</string>
+    <string name="pdf_error_no_share_app">PDF পাঠানোর মতো কোনো অ্যাপ এই ফোনে নেই</string>
+    <string name="pdf_error_no_print">এই ফোনে প্রিন্ট করা যায় না</string>
+    <!-- Text inside the PDF -->
+    <string name="pdf_title">ইনভয়েস</string>
+    <string name="pdf_cancelled_title">বাতিল ইনভয়েস</string>
+    <!-- %1$s: invoice number -->
+    <string name="pdf_invoice_number">ইনভয়েস নং: %1$s</string>
+    <!-- %1$s: shop phone -->
+    <string name="pdf_shop_phone">মোবাইল: %1$s</string>
+    <string name="pdf_column_serial">ক্রম</string>
+    <string name="pdf_column_item">পণ্য</string>
+    <string name="pdf_column_quantity">পরিমাণ</string>
+    <string name="pdf_column_price">দাম</string>
+    <string name="pdf_column_total">মোট</string>
+    <!-- %1$s: quantity, %2$s: unit -->
+    <string name="pdf_quantity">%1$s %2$s</string>
+    <string name="pdf_later_payments">পরে জমা</string>
+    <string name="pdf_due_now">এখন বাকি</string>
+    <string name="pdf_cancelled_note">এই ইনভয়েস বাতিল করা হয়েছে। এটি বিক্রি বা বাকির হিসাবে গোনা হয় না।</string>
+    <!-- %1$s: amount -->
+    <string name="pdf_refund">ফেরতের টাকা: %1$s</string>
+    <string name="pdf_watermark">বাতিল</string>
+    <string name="pdf_thanks">কেনাকাটার জন্য ধন্যবাদ</string>
+    <!-- %1$s: page number, %2$s: page count -->
+    <string name="pdf_page">পৃষ্ঠা %1$s / %2$s</string>
+
     <!-- Cancel invoice (M5) -->
     <!-- %1$s: invoice number -->
     <string name="cancel_heading">ইনভয়েস %1$s বাতিল</string>
