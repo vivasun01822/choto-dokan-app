@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One customer row: name, phone and due. The whole row is one large touch target. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/customerRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:minHeight="@dimen/product_row_min_height"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_padding"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/screen_padding"
+    android:paddingBottom="@dimen/space_small">
+
+    <TextView
+        android:id="@+id/customerName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+        tools:text="রহিম মিয়া" />
+
+    <TextView
+        android:id="@+id/customerPhone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        tools:text="০১৭১১২২৩৩৪৪" />
+
+    <TextView
+        android:id="@+id/customerDue"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Amount"
+        tools:text="বাকি ৳১,২৫০" />
+</LinearLayout>

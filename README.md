@@ -16,6 +16,7 @@ Built for a single, older user: Bengali UI, large text, large buttons, few steps
 - Milestone 1 (project skeleton and login): implemented on branch `m1-skeleton-login`, awaiting review.
 - Milestone 2 (data layer and domain utilities): implemented on branch `m2-data-layer` (built on `m1-skeleton-login`), awaiting review.
 - Milestone 3 (products): implemented on branch `m3-products` (built on `m2-data-layer`), awaiting review.
+- Milestone 4 (customers and dues): implemented on branch `m4-customers` (built on `m3-products`), awaiting review.
 
 ## Documentation
 1. [Requirements](docs/01-requirements.md)

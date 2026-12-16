@@ -36,6 +36,9 @@ class CustomerRepository(
         return customerDao.observeActiveWithDue(escapeLike(trimmed), escapeLike(phoneDigits))
     }
 
+    /** Archived customers with their due, for the "সরানো কাস্টমার" list. */
+    fun observeArchivedWithDue(): Flow<List<CustomerWithDue>> = customerDao.observeArchivedWithDue()
+
     fun observeWithDue(id: Long): Flow<CustomerWithDue?> = customerDao.observeWithDue(id)
 
     /** Total of all customers' dues, for the home screen. */
@@ -49,6 +52,20 @@ class CustomerRepository(
 
     /** Current due in paisa, or null if the customer does not exist. */
     suspend fun getDue(id: Long): Long? = customerDao.getDue(id)
+
+    /**
+     * The most that may be paid now (Milestone 4): the customer's due, and for a payment towards
+     * [invoiceId] also no more than is left on that invoice (its total − paid at the sale − earlier
+     * payments towards it). Null when the customer or invoice does not exist; 0 or less means
+     * nothing can be paid (for example a cancelled invoice).
+     */
+    suspend fun paymentLimit(customerId: Long, invoiceId: Long? = null): Long? {
+        val due = customerDao.getDue(customerId) ?: return null
+        if (invoiceId == null) return due
+        val invoice = invoiceDao.getById(invoiceId) ?: return null
+        if (invoice.customerId != customerId || invoice.status != InvoiceStatus.ACTIVE) return 0
+        return minOf(due, invoiceRemaining(invoice.id, invoice.totalPaisa, invoice.paidPaisa))
+    }
 
     /** Saves a new customer and returns their id. */
     suspend fun add(name: String, phone: String? = null, address: String? = null): WriteResult<Long> = safeWrite {
@@ -111,6 +128,9 @@ class CustomerRepository(
                 if (invoice.status == InvoiceStatus.CANCELLED) {
                     return@withTransaction invalid(InvalidReason.PAYMENT_INVOICE_CANCELLED)
                 }
+                if (amountPaisa > invoiceRemaining(invoice.id, invoice.totalPaisa, invoice.paidPaisa)) {
+                    return@withTransaction invalid(InvalidReason.PAYMENT_EXCEEDS_INVOICE_DUE)
+                }
             }
             val due = customerDao.getDue(customerId) ?: 0L
             if (amountPaisa > due) return@withTransaction invalid(InvalidReason.PAYMENT_EXCEEDS_DUE)
@@ -127,6 +147,10 @@ class CustomerRepository(
             WriteResult.Success(id)
         }
     }
+
+    /** What is still unpaid on one invoice: total − paid at the sale − payments towards it. */
+    private suspend fun invoiceRemaining(invoiceId: Long, totalPaisa: Long, paidPaisa: Long): Long =
+        totalPaisa - paidPaisa - paymentDao.sumForInvoice(invoiceId)
 
     private fun validateName(name: String): InvalidReason? = when {
         name.isBlank() -> InvalidReason.NAME_EMPTY

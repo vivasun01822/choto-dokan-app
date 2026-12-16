@@ -79,7 +79,77 @@
         android:id="@+id/customerListFragment"
         android:name="com.chotodokan.app.ui.customer.CustomerListFragment"
         android:label="@string/title_customers"
-        tools:layout="@layout/fragment_placeholder" />
+        tools:layout="@layout/fragment_customer_list">
+        <argument
+            android:name="archived"
+            android:defaultValue="false"
+            app:argType="boolean" />
+        <action
+            android:id="@+id/action_customers_to_archived"
+            app:destination="@id/archivedCustomersFragment" />
+    </fragment>
+
+    <!-- Same screen as the কাস্টমার tab, listing customers removed from the list (secondary screen). -->
+    <fragment
+        android:id="@+id/archivedCustomersFragment"
+        android:name="com.chotodokan.app.ui.customer.CustomerListFragment"
+        android:label="@string/title_archived_customers"
+        tools:layout="@layout/fragment_customer_list">
+        <argument
+            android:name="archived"
+            android:defaultValue="true"
+            app:argType="boolean" />
+    </fragment>
+
+    <!-- Add (customerId = 0) or edit a customer; archive or restore them. -->
+    <fragment
+        android:id="@+id/customerFormFragment"
+        android:name="com.chotodokan.app.ui.customer.CustomerFormFragment"
+        android:label="@string/title_customer_form"
+        tools:layout="@layout/fragment_customer_form">
+        <argument
+            android:name="customerId"
+            android:defaultValue="0L"
+            app:argType="long" />
+    </fragment>
+
+    <action
+        android:id="@+id/action_global_customer_form"
+        app:destination="@id/customerFormFragment" />
+
+    <!-- One customer's due, invoices and payments. -->
+    <fragment
+        android:id="@+id/customerDetailFragment"
+        android:name="com.chotodokan.app.ui.customer.CustomerDetailFragment"
+        android:label="@string/title_customer_detail"
+        tools:layout="@layout/fragment_customer_detail">
+        <argument
+            android:name="customerId"
+            app:argType="long" />
+    </fragment>
+
+    <action
+        android:id="@+id/action_global_customer_detail"
+        app:destination="@id/customerDetailFragment" />
+
+    <!-- টাকা জমা for one customer; invoiceId = 0 means towards the due in general. -->
+    <fragment
+        android:id="@+id/paymentFragment"
+        android:name="com.chotodokan.app.ui.customer.PaymentFragment"
+        android:label="@string/title_payment"
+        tools:layout="@layout/fragment_payment">
+        <argument
+            android:name="customerId"
+            app:argType="long" />
+        <argument
+            android:name="invoiceId"
+            android:defaultValue="0L"
+            app:argType="long" />
+    </fragment>
+
+    <action
+        android:id="@+id/action_global_payment"
+        app:destination="@id/paymentFragment" />
 
     <fragment
         android:id="@+id/settingsFragment"

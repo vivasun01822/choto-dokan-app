@@ -38,6 +38,8 @@ enum class InvalidReason {
     PHONE_INVALID,
     PAYMENT_NOT_POSITIVE,
     PAYMENT_EXCEEDS_DUE,
+    /** A payment towards one invoice is more than is left unpaid on that invoice (M4). */
+    PAYMENT_EXCEEDS_INVOICE_DUE,
     PAYMENT_INVOICE_OF_OTHER_CUSTOMER,
     PAYMENT_INVOICE_CANCELLED,
     LINE_NAME_EMPTY,
