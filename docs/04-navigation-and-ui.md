@@ -36,6 +36,7 @@ flowchart TD
 - Bottom navigation has exactly four tabs, each with icon **and** text: হোম, পণ্য, ইনভয়েস, কাস্টমার.
 - Secondary screens open full-screen with a labelled back button ("← ফিরে যান") in the toolbar; system back works everywhere.
 - Login is shown only when not logged in; after login it is removed from the back stack.
+- Until the dashboard milestone, হোম is a placeholder with one "সেটিংস" button, and সেটিংস holds only "লগ আউট" (with confirmation). The other tabs show a short "শীঘ্রই আসছে"-style message.
 
 ## 4.2 Screens
 | Screen | Content | Primary action |
