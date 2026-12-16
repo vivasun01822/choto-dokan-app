@@ -148,24 +148,23 @@ class InvoicePdfFlowTest {
     @Test
     fun failure_showsABengaliMessage_andOpensNothing() {
         sale(null)
-        container.invoicePdfMaker = failingMaker(PdfError.STORAGE_FULL)
+        var error = PdfError.STORAGE_FULL
+        container.invoicePdfMaker = object : InvoicePdfMaker {
+            override suspend fun make(invoiceId: Long): PdfResult = PdfResult.Failed(error)
+        }
         val activity = openOnlyInvoice()
         activity.click(R.id.shareButton)
         waitUntil { ShadowToast.getTextOfLatestToast() != null }
         assertEquals(context.getString(R.string.error_storage_full), ShadowToast.getTextOfLatestToast())
         assertEquals(null, shadowOf(activity).peekNextStartedActivity())
 
-        container.invoicePdfMaker = failingMaker(PdfError.FAILED)
+        error = PdfError.FAILED
         activity.click(R.id.printButton)
         waitUntil { ShadowToast.getTextOfLatestToast() == context.getString(R.string.pdf_error_failed) }
         assertNotEquals(R.id.invoiceListFragment, activity.destination())
     }
 
     // --- helpers -----------------------------------------------------------------------------
-
-    private fun failingMaker(error: PdfError) = object : InvoicePdfMaker {
-        override suspend fun make(invoiceId: Long): PdfResult = PdfResult.Failed(error)
-    }
 
     private fun addCustomer(name: String): Long = runBlocking { container.customerRepository.add(name, phone = "01711000000").value() }
 
