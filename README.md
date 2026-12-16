@@ -14,6 +14,7 @@ Built for a single, older user: Bengali UI, large text, large buttons, few steps
 ## Status
 - Milestone 0 (documentation and architecture): done.
 - Milestone 1 (project skeleton and login): implemented on branch `m1-skeleton-login`, awaiting review.
+- Milestone 2 (data layer and domain utilities): implemented on branch `m2-data-layer` (built on `m1-skeleton-login`), awaiting review.
 
 ## Documentation
 1. [Requirements](docs/01-requirements.md)
@@ -32,6 +33,9 @@ Requires JDK 17 and the Android SDK (platform 35).
 ./gradlew lintDebug
 ```
 Every push runs the same commands on GitHub Actions, plus an install-and-login check on Android 8.0 (API 26) and Android 15 (API 35) emulators. See `.github/workflows/android.yml`.
+
+## Database schema
+Room exports the schema to `app/schemas/`. After changing an entity, bump the database version, add a migration, build once and commit the new JSON file; CI fails if the committed schema is out of date.
 
 ## Login
 Version 1 has one fixed login (ADR-12). Development default: username `dokan`, password `123456`.

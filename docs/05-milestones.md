@@ -13,10 +13,13 @@ Tests: `AuthValidator` unit tests.
 Verification (done): `AuthValidatorTest`, `SettingsStoreTest`, `LoginViewModelTest`, and Robolectric `MainActivityFlowTest` on API 26 and 35 (wrong login, login → হোম, restart, tabs, logout, no INTERNET permission). On GitHub Actions: lint, debug APK, `aapt2` permission check, and an install-and-login smoke test on API 26 and API 35 emulators (`.github/scripts/emulator-smoke.sh`).
 Not yet checked: a real low-end API 26 phone, font scale 1.3 (planned for M11), release (R8) build.
 
-## M2 — Data layer and domain utilities
+## M2 — Data layer and domain utilities ✅ (awaiting owner review)
 Tasks: all entities, DAOs, `AppDatabase` v1 with schema export, repositories (no UI), `MoneyFormatter`, `MoneyParser`, `BanglaDigits`, `InvoiceCalculator`.
 Acceptance: schema JSON committed; invoice create/cancel are transactional; no delete methods on protected tables.
 Tests: Robolectric DAO tests (insert/query, FK enforcement), transaction rollback test, money/digit formatting tests, calculator edge cases (zero, large amounts, discount > subtotal rejected).
+Built: 6 entities, 5 DAOs (`ProductDao`, `CustomerDao`, `InvoiceDao`, `PaymentDao`, `CalculationDao`), `AppDatabase` v1, repositories for products, customers (due and payments), invoices and calculator history, `WriteResult` error type, and domain helpers `BanglaDigits`, `MoneyFormatter`, `MoneyParser`, `InvoiceCalculator`, `InvoiceNumbers`, `PhoneNumbers`. `ReportRepository` and `BackupRepository` are left to M8 and M10, where their rules are defined.
+Verification (done): plain-JVM tests for every domain helper; Robolectric tests on API 26 and 35 for every DAO, foreign keys (including `RESTRICT` against raw SQL deletes), invoice create/cancel rollback (simulated failure mid-transaction), storage-full mapping, snapshots after a product price change, invoice numbering per year, dues and payment limits; `SchemaTest` compares the committed schema JSON with the live database; `NoDeleteMethodsTest` checks protected DAOs. On GitHub Actions: all unit tests, schema-up-to-date check, lint, debug APK, permission check, install-and-login on API 26 and 35 emulators.
+Not yet checked: queries on a real Android 8.0 SQLite (risk R18; the emulator check does not open the database yet), performance with 5,000 invoices (M8).
 
 ## M3 — Products
 Tasks: list with search, add/edit form, archive, `ImageStore` (downscale, EXIF, delete old), camera and gallery pick through `FileProvider`, placeholder for missing images.
@@ -29,6 +32,7 @@ Acceptance: due shown correctly; payment above due is rejected with message; arc
 Tests: due calculation, payment validation.
 
 ## M5 — Invoices
+Note: `InvoiceCalculator`, invoice numbering and the transactional create/cancel already exist from M2; M5 adds the screens and the A9 warning.
 Tasks: new invoice flow (customer or walk-in, product picker with search, quantity − / +, editable line price, discount, paid amount), save in one transaction, list with filters, detail view, cancel with reason and confirmation.
 Acceptance: totals correct to the paisa; changing a product price later leaves old invoices unchanged; cancelled invoices remain visible and are excluded from due; walk-in invoice must be fully paid; invoice numbers unique and sequential per year.
 Tests: `InvoiceCalculator`, number generation, snapshot integrity, cancel rules.

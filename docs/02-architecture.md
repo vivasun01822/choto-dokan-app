@@ -24,7 +24,7 @@ flowchart TD
 
 **ADR-04 Business logic placement.** Pure calculations and parsing live in `domain/` as plain Kotlin with no Android imports (JVM unit-testable). Repositories own transactions and file I/O. Nothing in Fragments beyond UI.
 
-**ADR-05 Room + Coroutines.** DAOs return `Flow` for lists and `suspend` functions for writes. Multi-table writes use `database.withTransaction { }`. `exportSchema = true`; schemas committed under `app/schemas/`.
+**ADR-05 Room + Coroutines.** DAOs return `Flow` for lists and `suspend` functions for writes. Multi-table writes use `database.withTransaction { }`. `exportSchema = true`; schemas committed under `app/schemas/` (KSP argument `room.schemaLocation`). DAOs are interfaces, entities are used directly as data models (no separate domain models), and `InvoiceStatus` is stored as text through Room's built-in enum support. Room 2.6.1 with KSP 2.0.21-1.0.28.
 
 **ADR-06 Money as Long paisa.** All amounts are `Long` paisa (`৳১২.৫০` = `1250`). Conversion happens only in `MoneyFormatter` (format) and `MoneyParser` (input). Line total = `unitPricePaisa * quantity`, no rounding needed.
 
@@ -50,10 +50,10 @@ flowchart TD
 
 **ADR-17 Edge-to-edge.** Android 15 forces edge-to-edge for `targetSdk 35`. The theme sets `android:windowOptOutEdgeToEdgeEnforcement` so layout and keyboard behaviour match API 26. This opt-out stops working at `targetSdk 36`; insets must be handled before raising targetSdk (risk R16).
 
-**ADR-18 Continuous integration.** GitHub Actions (`.github/workflows/android.yml`) runs `testDebugUnitTest`, `lintDebug`, `assembleDebug`, checks the APK has no `INTERNET` permission, then installs the APK on API 26 and API 35 emulators and runs the login flow (`.github/scripts/emulator-smoke.sh`). CI tooling is not an app dependency.
+**ADR-18 Continuous integration.** GitHub Actions (`.github/workflows/android.yml`) runs `testDebugUnitTest`, checks the committed Room schema matches the generated one, runs `lintDebug`, `assembleDebug`, checks the APK has no `INTERNET` permission, then installs the APK on API 26 and API 35 emulators and runs the login flow (`.github/scripts/emulator-smoke.sh`). CI tooling is not an app dependency.
 
 ## 2.3 Build configuration
-- Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`), JDK 17, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.21. Versions are pinned in the catalog; libraries are added to the catalog only in the milestone that first uses them (Room, KSP and exifinterface arrive in M2/M3).
+- Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`), JDK 17, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.21. Versions are pinned in the catalog; libraries are added to the catalog only in the milestone that first uses them (Room and KSP arrived in M2; exifinterface comes in M3, room-testing with the first migration).
 - `minSdk 26`, `targetSdk 35`, `compileSdk 35`, ViewBinding on, KSP for Room.
 - Release: R8 minify + resource shrink; signing configured locally (not committed).
 
@@ -76,17 +76,18 @@ Not used: Hilt, Compose, Retrofit, Glide/Coil, PDF libraries, DataStore, Firebas
 com.chotodokan.app
 ├── ChotoDokanApp.kt, AppContainer.kt
 ├── data
-│   ├── db        AppDatabase, migrations, converters
+│   ├── db        AppDatabase, Migrations.kt (no type converters needed so far)
 │   ├── entity    ProductEntity, CustomerEntity, InvoiceEntity, InvoiceItemEntity, CustomerPaymentEntity, CalculationEntity
 │   ├── dao       one DAO per aggregate
-│   ├── repository ProductRepository, CustomerRepository, InvoiceRepository, ReportRepository, CalculationRepository, BackupRepository
+│   ├── repository ProductRepository, CustomerRepository, InvoiceRepository, CalculationRepository, WriteResult (M2); ReportRepository (M8), BackupRepository (M10)
 │   └── local     ImageStore, SettingsStore
-├── domain        InvoiceCalculator, MoneyFormatter, MoneyParser, BanglaDigits, BanglaNumberParser, VoiceProductParser, CalculatorEngine
+├── domain        BanglaDigits, PhoneNumbers, money/ (MoneyFormatter, MoneyParser), invoice/ (InvoiceCalculator, InvoiceNumbers), auth/; later BanglaNumberParser, VoiceProductParser, CalculatorEngine
 ├── ui            auth, home, product, invoice, customer, report, calculator, backup, settings, common
 └── pdf           InvoicePdfRenderer
 ```
 
 ## 2.6 Error handling
-- Repositories return `Result`-style outcomes for writes; ViewModels map failures to Bengali messages (e.g. "সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন").
-- `SQLiteFullException` → "ফোনে জায়গা নেই" message.
+- Repositories return `WriteResult<T>` for writes (`data/repository/WriteResult.kt`): `Success(value)` or `Failure(WriteError)`, where `WriteError` is `StorageFull`, `NotFound`, `Invalid(InvalidReason)`, `InvalidInvoice(InvoiceError)` or `Database(cause)`. ViewModels map failures to Bengali messages (e.g. "সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন"). Reads return `Flow` or nullable values.
+- `SQLiteFullException` → `StorageFull` → "ফোনে জায়গা নেই" message.
+- Coroutine cancellation is never turned into a failure.
 - Images and PDFs: failures never block saving the record itself.

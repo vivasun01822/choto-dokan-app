@@ -11,8 +11,10 @@ import org.junit.runner.RunWith
 import java.io.File
 
 /**
- * Checks that the schema JSON committed under `app/schemas/` is the schema the code builds
+ * Checks the schema JSON under `app/schemas/` against the database the code builds
  * (acceptance criterion of Milestone 2). Migrations and their tests rely on these files.
+ * KSP rewrites the file on every build, so CI also checks that the committed copy has no
+ * changes (`.github/workflows/android.yml`).
  */
 @RunWith(AndroidJUnit4::class)
 class SchemaTest {

@@ -62,3 +62,4 @@ These do not block Milestone 1. Each proposed default is used unless the owner s
 | A6 | Invoice number format | `YYYY-NNNN`, restarting each year, shown with Bengali digits. |
 | A7 | Selling below cost | Allowed, with a warning colour on the line. |
 | A8 | Sale price changes in the invoice | The sale price can be changed per line (bargaining); cost is copied from the product. |
+| A9 | A later payment (টাকা জমা) was recorded against an invoice, and that invoice is then cancelled | The payment stays and still reduces the customer's due, which can then go below zero (the shop owes the customer). The cancel screen (M5) warns before cancelling such an invoice. Raised in M2; needs the owner's confirmation. |
