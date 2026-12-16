@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- All user-facing text is Bengali (CLAUDE.md). Wording follows docs/04-navigation-and-ui.md. -->
+<resources>
+    <string name="app_name">ছোট দোকান</string>
+
+    <!-- Screen titles -->
+    <string name="title_login">লগইন</string>
+    <string name="title_home">হোম</string>
+    <string name="title_products">পণ্য</string>
+    <string name="title_invoices">ইনভয়েস</string>
+    <string name="title_customers">কাস্টমার</string>
+    <string name="title_settings">সেটিংস</string>
+
+    <!-- Bottom navigation -->
+    <string name="tab_home">হোম</string>
+    <string name="tab_products">পণ্য</string>
+    <string name="tab_invoices">ইনভয়েস</string>
+    <string name="tab_customers">কাস্টমার</string>
+
+    <!-- Common -->
+    <string name="button_back">← ফিরে যান</string>
+    <string name="dialog_no">না</string>
+    <string name="error_save_failed">সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন</string>
+
+    <!-- Login -->
+    <string name="login_heading">ছোট দোকানে স্বাগতম</string>
+    <string name="login_subheading">ইউজারনেম ও পাসওয়ার্ড লিখে লগইন করুন</string>
+    <string name="login_username_label">ইউজারনেম</string>
+    <string name="login_password_label">পাসওয়ার্ড</string>
+    <string name="login_button">লগইন করুন</string>
+    <string name="login_error_invalid">ইউজারনেম বা পাসওয়ার্ড ভুল হয়েছে</string>
+    <string name="login_error_username_empty">ইউজারনেম লিখুন</string>
+    <string name="login_error_password_empty">পাসওয়ার্ড লিখুন</string>
+
+    <!-- Home (placeholder until the dashboard milestone) -->
+    <string name="home_welcome">স্বাগতম! আজকের হিসাব এখানে দেখাবে।</string>
+    <string name="home_settings_button">সেটিংস</string>
+
+    <!-- Placeholder tabs -->
+    <string name="placeholder_products">পণ্যের তালিকা শীঘ্রই এখানে আসবে।</string>
+    <string name="placeholder_invoices">ইনভয়েসের তালিকা শীঘ্রই এখানে আসবে।</string>
+    <string name="placeholder_customers">কাস্টমারের তালিকা শীঘ্রই এখানে আসবে।</string>
+
+    <!-- Settings -->
+    <string name="settings_logout_hint">ফোন অন্য কাউকে দেওয়ার আগে লগ আউট করুন।</string>
+    <string name="logout_button">লগ আউট</string>
+    <string name="logout_confirm_message">আপনি কি লগ আউট করতে চান?</string>
+    <string name="logout_confirm_yes">হ্যাঁ, লগ আউট করুন</string>
+</resources>

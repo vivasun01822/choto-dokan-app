@@ -12,7 +12,8 @@ Built for a single, older user: Bengali UI, large text, large buttons, few steps
 | Network | None. No backend, no cloud |
 
 ## Status
-Milestone 0 (documentation and architecture) is complete. No application code yet.
+- Milestone 0 (documentation and architecture): done.
+- Milestone 1 (project skeleton and login): implemented on branch `m1-skeleton-login`, awaiting review.
 
 ## Documentation
 1. [Requirements](docs/01-requirements.md)
@@ -24,8 +25,17 @@ Milestone 0 (documentation and architecture) is complete. No application code ye
 7. [Backup and restore](docs/07-backup-restore.md)
 
 ## Building
-Starts in Milestone 1. Requires JDK 17 and the Android SDK (platform 35, build-tools 35).
+Requires JDK 17 and the Android SDK (platform 35).
 ```
 ./gradlew assembleDebug
 ./gradlew testDebugUnitTest
+./gradlew lintDebug
 ```
+Every push runs the same commands on GitHub Actions, plus an install-and-login check on Android 8.0 (API 26) and Android 15 (API 35) emulators. See `.github/workflows/android.yml`.
+
+## Login
+Version 1 has one fixed login (ADR-12). Development default: username `dokan`, password `123456`.
+Set the owner's real password before handing over the phone: put its SHA-256 in `app/src/main/java/com/chotodokan/app/domain/auth/AuthCredentials.kt` and update the password in `MainActivityFlowTest` and `.github/scripts/emulator-smoke.sh`.
+
+## Third-party
+Noto Sans Bengali font, SIL Open Font License 1.1 (`third_party/noto-sans-bengali/OFL.txt`).

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Item ids match the navigation destinations so NavigationUI can switch tabs. -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/homeFragment"
+        android:icon="@drawable/ic_nav_home"
+        android:title="@string/tab_home" />
+    <item
+        android:id="@+id/productListFragment"
+        android:icon="@drawable/ic_nav_products"
+        android:title="@string/tab_products" />
+    <item
+        android:id="@+id/invoiceListFragment"
+        android:icon="@drawable/ic_nav_invoices"
+        android:title="@string/tab_invoices" />
+    <item
+        android:id="@+id/customerListFragment"
+        android:icon="@drawable/ic_nav_customers"
+        android:title="@string/tab_customers" />
+</menu>

@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Light theme only: one consistent, high-contrast look for an older user. -->
+    <style name="Theme.ChotoDokan" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/brand_primary</item>
+        <item name="colorOnPrimary">@color/brand_on_primary</item>
+        <item name="colorPrimaryContainer">@color/brand_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/brand_on_primary_container</item>
+        <item name="colorError">@color/error_red</item>
+        <item name="colorOutline">@color/outline</item>
+        <item name="colorSurface">@color/screen_background</item>
+        <item name="colorOnSurface">@color/text_primary</item>
+        <item name="colorOnSurfaceVariant">@color/text_secondary</item>
+        <item name="android:colorBackground">@color/screen_background</item>
+        <item name="android:statusBarColor">@color/brand_primary</item>
+        <!--
+          Android 15 forces edge-to-edge for targetSdk 35. Opt out so the toolbar, bottom tabs
+          and keyboard behave the same on API 26 and API 35 (see docs/06-android-risks.md R16).
+        -->
+        <item name="android:windowOptOutEdgeToEdgeEnforcement" tools:targetApi="35">true</item>
+
+        <!-- Bundled Bengali font everywhere. -->
+        <item name="android:fontFamily">@font/noto_sans_bengali</item>
+        <item name="fontFamily">@font/noto_sans_bengali</item>
+
+        <!-- Large type scale: body >= 18sp, titles >= 22sp, headings >= 26sp. -->
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.ChotoDokan.Body</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.ChotoDokan.Body</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.ChotoDokan.Body</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.ChotoDokan.Title</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.ChotoDokan.Title</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.ChotoDokan.Headline</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.ChotoDokan.Button</item>
+
+        <item name="materialButtonStyle">@style/Widget.ChotoDokan.Button</item>
+        <item name="textInputStyle">@style/Widget.ChotoDokan.TextInputLayout</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.ChotoDokan.Dialog</item>
+    </style>
+
+    <!-- Text appearances -->
+    <style name="TextAppearance.ChotoDokan.Body" parent="TextAppearance.Material3.BodyLarge">
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:fontFamily">@font/noto_sans_bengali</item>
+        <item name="fontFamily">@font/noto_sans_bengali</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="TextAppearance.ChotoDokan.Error" parent="TextAppearance.ChotoDokan.Body">
+        <item name="android:textColor">@color/error_red</item>
+    </style>
+
+    <style name="TextAppearance.ChotoDokan.Title" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:fontFamily">@font/noto_sans_bengali</item>
+        <item name="fontFamily">@font/noto_sans_bengali</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.ChotoDokan.Headline" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="android:textSize">@dimen/text_headline</item>
+        <item name="android:fontFamily">@font/noto_sans_bengali</item>
+        <item name="fontFamily">@font/noto_sans_bengali</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.ChotoDokan.Button" parent="TextAppearance.Material3.LabelLarge">
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:fontFamily">@font/noto_sans_bengali</item>
+        <item name="fontFamily">@font/noto_sans_bengali</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.ChotoDokan.NavLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="android:textSize">@dimen/text_nav_label</item>
+        <item name="android:fontFamily">@font/noto_sans_bengali</item>
+        <item name="fontFamily">@font/noto_sans_bengali</item>
+    </style>
+
+    <!-- Widgets -->
+    <!-- Primary action: full width, 64dp high, text label. -->
+    <style name="Widget.ChotoDokan.Button" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/button_primary_height</item>
+        <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
+    <!-- Secondary action: outlined, still at least 56dp high. -->
+    <style name="Widget.ChotoDokan.Button.Outlined" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="strokeWidth">2dp</item>
+        <item name="strokeColor">@color/brand_primary</item>
+    </style>
+
+    <!-- Labelled back button in the toolbar ("← ফিরে যান"). -->
+    <style name="Widget.ChotoDokan.Button.Back" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="android:textColor">@color/brand_on_primary</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+    </style>
+
+    <style name="Widget.ChotoDokan.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="hintTextAppearance">@style/TextAppearance.ChotoDokan.Body</item>
+        <item name="errorTextAppearance">@style/TextAppearance.ChotoDokan.Error</item>
+        <item name="errorTextColor">@color/error_red</item>
+        <item name="boxStrokeWidth">2dp</item>
+    </style>
+
+    <style name="Widget.ChotoDokan.BottomNav" parent="Widget.Material3.BottomNavigationView">
+        <item name="itemTextAppearanceActive">@style/TextAppearance.ChotoDokan.NavLabel</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.ChotoDokan.NavLabel</item>
+        <item name="itemIconSize">@dimen/bottom_nav_icon</item>
+        <item name="itemIconTint">@color/bottom_nav_item</item>
+        <item name="itemTextColor">@color/bottom_nav_item</item>
+        <item name="labelVisibilityMode">labeled</item>
+        <item name="android:minHeight">@dimen/bottom_nav_height</item>
+    </style>
+
+    <!-- Dialogs: large message and button text. -->
+    <style name="ThemeOverlay.ChotoDokan.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="materialAlertDialogBodyTextStyle">@style/TextAppearance.ChotoDokan.Dialog.Body</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.ChotoDokan.DialogButton</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.ChotoDokan.DialogButton</item>
+    </style>
+
+    <style name="TextAppearance.ChotoDokan.Dialog.Body" parent="MaterialAlertDialog.Material3.Body.Text">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:fontFamily">@font/noto_sans_bengali</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <style name="Widget.ChotoDokan.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+    </style>
+</resources>

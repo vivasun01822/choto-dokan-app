@@ -38,16 +38,22 @@ flowchart TD
 
 **ADR-11 Voice via RecognizerIntent.** `RecognizerIntent.ACTION_RECOGNIZE_SPEECH` with `EXTRA_LANGUAGE = "bn-BD"` and `EXTRA_PREFER_OFFLINE = true`. Using the intent (not `SpeechRecognizer`) avoids the `RECORD_AUDIO` permission and shows the system's familiar UI. `VoiceProductParser` extracts name and price (Bengali/ASCII digits and number words such as "একশো বিশ"). If no recognizer is available, the button shows a message and typing is used.
 
-**ADR-12 Authentication.** Username and a SHA-256 hash of the password are constants in code. Successful login sets a flag in `SharedPreferences`; logout clears it. This is a convenience lock, not strong security, and is documented as such.
+**ADR-12 Authentication.** Username and a SHA-256 hash of the password are constants in `domain/auth/AuthCredentials.kt`; `AuthValidator` checks them. The username is trimmed and compared without case (phone keyboards capitalise and add spaces); the password is compared exactly. Successful login sets a flag in `SharedPreferences` (written with `commit()` on the IO dispatcher so it survives an immediate kill); logout clears it. This is a convenience lock, not strong security, and is documented as such.
 
 **ADR-13 Settings storage.** `SharedPreferences` wrapped in `SettingsStore` (shop name, address, phone, session flag). DataStore is not used, to avoid an extra dependency.
 
 **ADR-14 Backup format.** One `.zip` written/read through the Storage Access Framework. See [07-backup-restore.md](07-backup-restore.md). No storage permissions.
 
-**ADR-15 No network.** The manifest declares no `INTERNET` permission.
+**ADR-15 No network.** The manifest declares no `INTERNET` permission. Android's automatic cloud backup never copies shop data: `android:allowBackup="false"` (API 26-30) and `data_extraction_rules.xml` excluding every domain from cloud backup (API 31+). Phone-to-phone transfer on API 31+ stays allowed, since it never leaves the owner's devices. The app's own backup (ADR-14) is the main backup path.
+
+**ADR-16 Navigation start.** The nav graph always starts on হোম so the bottom tabs keep হোম as their root. Without a session, `MainActivity` replaces it with the login screen on a fresh start (`action_global_login`, which clears the back stack). Login → হোম pops the login screen; logout uses the same global action. Secondary screens (e.g. সেটিংস) hide the tabs and show a labelled "← ফিরে যান" button.
+
+**ADR-17 Edge-to-edge.** Android 15 forces edge-to-edge for `targetSdk 35`. The theme sets `android:windowOptOutEdgeToEdgeEnforcement` so layout and keyboard behaviour match API 26. This opt-out stops working at `targetSdk 36`; insets must be handled before raising targetSdk (risk R16).
+
+**ADR-18 Continuous integration.** GitHub Actions (`.github/workflows/android.yml`) runs `testDebugUnitTest`, `lintDebug`, `assembleDebug`, checks the APK has no `INTERNET` permission, then installs the APK on API 26 and API 35 emulators and runs the login flow (`.github/scripts/emulator-smoke.sh`). CI tooling is not an app dependency.
 
 ## 2.3 Build configuration
-- Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`), JDK 17.
+- Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`), JDK 17, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.21. Versions are pinned in the catalog; libraries are added to the catalog only in the milestone that first uses them (Room, KSP and exifinterface arrive in M2/M3).
 - `minSdk 26`, `targetSdk 35`, `compileSdk 35`, ViewBinding on, KSP for Room.
 - Release: R8 minify + resource shrink; signing configured locally (not committed).
 

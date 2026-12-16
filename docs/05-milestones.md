@@ -6,10 +6,12 @@ A milestone is done only when all its acceptance criteria pass. The next one doe
 ## M0 — Documentation and architecture ✅
 Requirements, architecture, schema, navigation, milestones, risks, backup design (this folder).
 
-## M1 — Project skeleton and login
+## M1 — Project skeleton and login ✅ (awaiting owner review)
 Tasks: Gradle project (Kotlin DSL, version catalog, minSdk 26), theme with large type scale, Noto Sans Bengali font, `strings.xml` in Bengali, `ChotoDokanApp` + `AppContainer`, `MainActivity` with nav graph and 4-tab bottom navigation (placeholder screens), login screen, `SettingsStore` session flag, CI-friendly `./gradlew test`.
 Acceptance: app builds and installs on API 26 and API 35; wrong login shows Bengali error; correct login opens হোম and survives restart; logout returns to login; no INTERNET permission in merged manifest.
 Tests: `AuthValidator` unit tests.
+Verification (done): `AuthValidatorTest`, `SettingsStoreTest`, `LoginViewModelTest`, and Robolectric `MainActivityFlowTest` on API 26 and 35 (wrong login, login → হোম, restart, tabs, logout, no INTERNET permission). On GitHub Actions: lint, debug APK, `aapt2` permission check, and an install-and-login smoke test on API 26 and API 35 emulators (`.github/scripts/emulator-smoke.sh`).
+Not yet checked: a real low-end API 26 phone, font scale 1.3 (planned for M11), release (R8) build.
 
 ## M2 — Data layer and domain utilities
 Tasks: all entities, DAOs, `AppDatabase` v1 with schema export, repositories (no UI), `MoneyFormatter`, `MoneyParser`, `BanglaDigits`, `InvoiceCalculator`.
