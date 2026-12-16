@@ -59,6 +59,16 @@ interface InvoiceDao {
     @Query("SELECT * FROM invoices ORDER BY invoice_date DESC, id DESC")
     fun observeAll(): Flow<List<InvoiceEntity>>
 
+    /** Invoices dated in [fromInclusive, toExclusive), newest first (the আজ / এই মাস filters, M5). */
+    @Query(
+        """
+        SELECT * FROM invoices
+        WHERE invoice_date >= :fromInclusive AND invoice_date < :toExclusive
+        ORDER BY invoice_date DESC, id DESC
+        """,
+    )
+    fun observeInRange(fromInclusive: Long, toExclusive: Long): Flow<List<InvoiceEntity>>
+
     @Query("SELECT * FROM invoices WHERE customer_id = :customerId ORDER BY invoice_date DESC, id DESC")
     fun observeForCustomer(customerId: Long): Flow<List<InvoiceEntity>>
 

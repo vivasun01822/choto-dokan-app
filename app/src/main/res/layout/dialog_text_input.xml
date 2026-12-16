@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Body of the quantity and price dialogs on নতুন ইনভয়েস: an optional note and one field. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_padding"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/screen_padding">
+
+    <TextView
+        android:id="@+id/dialogNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_small"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        android:visibility="gone" />
+
+    <com.google.android.material.textfield.TextInputLayout
+        android:id="@+id/dialogInputLayout"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <com.google.android.material.textfield.TextInputEditText
+            android:id="@+id/dialogInput"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:digits="0123456789০১২৩৪৫৬৭৮৯.,"
+            android:importantForAutofill="no"
+            android:imeOptions="actionDone"
+            android:inputType="numberDecimal"
+            android:maxLines="1"
+            android:minHeight="@dimen/touch_target_min"
+            android:textSize="@dimen/text_amount" />
+    </com.google.android.material.textfield.TextInputLayout>
+</LinearLayout>

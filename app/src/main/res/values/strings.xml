@@ -16,6 +16,11 @@
     <string name="title_customer_detail">কাস্টমারের হিসাব</string>
     <string name="title_archived_customers">সরানো কাস্টমার</string>
     <string name="title_payment">টাকা জমা</string>
+    <string name="title_new_invoice">নতুন ইনভয়েস</string>
+    <string name="title_invoice_detail">ইনভয়েস বিস্তারিত</string>
+    <string name="title_pick_product">পণ্য বাছাই</string>
+    <string name="title_pick_customer">কাস্টমার বাছাই</string>
+    <string name="title_invoice_cancel">ইনভয়েস বাতিল</string>
 
     <!-- Bottom navigation -->
     <string name="tab_home">হোম</string>
@@ -26,6 +31,8 @@
     <!-- Common -->
     <string name="button_back">← ফিরে যান</string>
     <string name="dialog_no">না</string>
+    <string name="dialog_ok">ঠিক আছে</string>
+    <string name="dialog_cancel">বাদ দিন</string>
     <string name="error_save_failed">সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন</string>
     <string name="error_storage_full">ফোনে জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করুন।</string>
     <string name="error_list_failed">তালিকা দেখানো যায়নি, অ্যাপটি বন্ধ করে আবার খুলুন</string>
@@ -43,9 +50,7 @@
     <!-- Home (placeholder until the dashboard milestone) -->
     <string name="home_welcome">স্বাগতম! আজকের হিসাব এখানে দেখাবে।</string>
     <string name="home_settings_button">সেটিংস</string>
-
-    <!-- Placeholder tabs -->
-    <string name="placeholder_invoices">ইনভয়েসের তালিকা শীঘ্রই এখানে আসবে।</string>
+    <string name="home_new_invoice_button">নতুন ইনভয়েস</string>
 
     <!-- Product list (M3) -->
     <string name="product_search_hint">খুঁজুন (পণ্যের নাম)</string>
@@ -175,6 +180,118 @@
     <string name="payment_error_no_due">এই কাস্টমারের কোনো বাকি নেই, জমা নেওয়ার দরকার নেই</string>
     <!-- %1$s: the most that can be paid now -->
     <string name="payment_error_exceeds_due">বাকি %1$s এর বেশি জমা নেওয়া যাবে না</string>
+
+    <!-- Invoice list (M5) -->
+    <string name="invoice_filter_today">আজ</string>
+    <string name="invoice_filter_month">এই মাস</string>
+    <string name="invoice_filter_all">সব</string>
+    <string name="invoice_new_button">নতুন ইনভয়েস</string>
+    <string name="invoice_list_empty">এখনো কোনো ইনভয়েস নেই। নিচের বোতাম চাপুন।</string>
+    <string name="invoice_list_empty_today">আজ কোনো ইনভয়েস হয়নি। আগের ইনভয়েস দেখতে উপরে "সব" চাপুন।</string>
+    <string name="invoice_list_empty_month">এই মাসে কোনো ইনভয়েস হয়নি। আগের ইনভয়েস দেখতে উপরে "সব" চাপুন।</string>
+    <!-- %1$s: total -->
+    <string name="invoice_row_total">মোট %1$s</string>
+
+    <!-- New invoice (M5) -->
+    <string name="invoice_customer_heading">কাস্টমার</string>
+    <string name="invoice_walk_in">সাধারণ ক্রেতা</string>
+    <string name="invoice_choose_customer_button">কাস্টমার বাছাই করুন</string>
+    <string name="invoice_change_customer_button">কাস্টমার বদলান</string>
+    <string name="invoice_walk_in_note">সাধারণ ক্রেতাকে পুরো টাকা দিতে হবে। বাকি রাখতে হলে কাস্টমার বাছাই করুন।</string>
+    <string name="invoice_items_heading">পণ্য</string>
+    <string name="invoice_add_product_button">পণ্য যোগ করুন</string>
+    <string name="invoice_no_lines">এখনো কোনো পণ্য যোগ হয়নি। "পণ্য যোগ করুন" চাপুন।</string>
+    <!-- %1$s: price such as ৳১২০, %2$s: unit such as পিস -->
+    <string name="invoice_line_unit_price">দাম %1$s / %2$s</string>
+    <string name="invoice_line_change_price">দাম বদলান</string>
+    <string name="invoice_line_minus">−</string>
+    <string name="invoice_line_plus">+</string>
+    <string name="invoice_line_minus_description">পরিমাণ এক কমান</string>
+    <string name="invoice_line_plus_description">পরিমাণ এক বাড়ান</string>
+    <!-- %1$s: quantity such as ২ -->
+    <string name="invoice_line_quantity_description">পরিমাণ %1$s, লিখে বদলাতে চাপুন</string>
+    <!-- %1$s: line total -->
+    <string name="invoice_line_total">মোট %1$s</string>
+    <string name="invoice_line_remove">সরান</string>
+    <!-- %1$s: cost price -->
+    <string name="invoice_line_below_cost">কেনা দাম %1$s, এর চেয়ে কম দামে বিক্রি হচ্ছে</string>
+    <string name="invoice_quantity_dialog_title">পরিমাণ লিখুন</string>
+    <string name="invoice_quantity_label">পরিমাণ</string>
+    <string name="invoice_price_dialog_title">এই ইনভয়েসের দাম লিখুন</string>
+    <string name="invoice_price_dialog_note">পণ্যের তালিকার দাম বদলাবে না।</string>
+    <string name="invoice_price_label">দাম (টাকা)</string>
+    <string name="invoice_quantity_invalid">সঠিক পরিমাণ লিখুন, যেমন ৫</string>
+    <string name="invoice_quantity_out_of_range">পরিমাণ ১ থেকে ৯৯,৯৯৯ এর মধ্যে লিখুন</string>
+    <string name="invoice_price_empty">দাম লিখুন</string>
+    <string name="summary_subtotal">উপমোট</string>
+    <string name="summary_discount">ছাড়</string>
+    <string name="summary_total">মোট</string>
+    <string name="summary_paid">জমা</string>
+    <string name="summary_due">বাকি</string>
+    <!-- %1$s: label such as মোট, %2$s: amount -->
+    <string name="summary_row">%1$s: %2$s</string>
+    <string name="invoice_discount_label">ছাড় (টাকা, না থাকলে খালি রাখুন)</string>
+    <string name="invoice_paid_label">জমা (টাকা, কিছু না দিলে ০ লিখুন)</string>
+    <string name="invoice_full_paid_button">পুরো টাকা জমা</string>
+    <string name="invoice_create_button">ইনভয়েস তৈরি করুন</string>
+    <string name="invoice_saved">ইনভয়েস তৈরি হয়েছে</string>
+    <string name="invoice_error_no_lines">অন্তত একটি পণ্য যোগ করুন</string>
+    <string name="invoice_error_paid_empty">জমার পরিমাণ লিখুন (কিছু না দিলে ০ লিখুন)</string>
+    <string name="invoice_error_amount_invalid">সঠিক পরিমাণ লিখুন, যেমন ৫০০ বা ৫০০.৫০</string>
+    <string name="invoice_error_amount_too_large">টাকার পরিমাণ অনেক বেশি হয়ে গেছে</string>
+    <string name="invoice_error_discount_exceeds">ছাড় উপমোটের চেয়ে বেশি হতে পারে না</string>
+    <string name="invoice_error_paid_exceeds">জমা মোটের চেয়ে বেশি হতে পারে না</string>
+    <string name="invoice_error_too_large">হিসাব অনেক বড় হয়ে গেছে, পরিমাণ বা দাম কমান</string>
+    <string name="invoice_discard_message">ইনভয়েসটি এখনো তৈরি হয়নি। বাদ দিয়ে বের হতে চান?</string>
+    <string name="invoice_discard_yes">হ্যাঁ, বাদ দিন</string>
+    <string name="invoice_discard_no">না, থাকুন</string>
+
+    <!-- Pickers (M5) -->
+    <string name="pick_product_hint">যে পণ্য বিক্রি হচ্ছে সেটিতে চাপুন</string>
+    <string name="pick_product_empty">এখনো কোনো পণ্য নেই। আগে "পণ্য" ট্যাবে পণ্য যোগ করুন।</string>
+    <string name="pick_customer_hint">কাস্টমারের নামে চাপুন</string>
+    <string name="pick_walk_in_button">সাধারণ ক্রেতা (নাম ছাড়া)</string>
+
+    <!-- Invoice detail (M5) -->
+    <string name="invoice_not_found">ইনভয়েস পাওয়া যায়নি</string>
+    <!-- %1$s: invoice number -->
+    <string name="invoice_detail_number">ইনভয়েস %1$s</string>
+    <!-- %1$s: date and time -->
+    <string name="invoice_detail_date">তারিখ: %1$s</string>
+    <!-- %1$s: customer name -->
+    <string name="invoice_detail_customer">কাস্টমার: %1$s</string>
+    <!-- %1$s: phone -->
+    <string name="invoice_detail_phone">মোবাইল: %1$s</string>
+    <string name="invoice_detail_cancelled_banner">এই ইনভয়েস বাতিল। বিক্রি ও বাকির হিসাবে এটি আর গোনা হয় না।</string>
+    <!-- %1$s: date and time -->
+    <string name="invoice_detail_cancelled_at">বাতিলের তারিখ: %1$s</string>
+    <!-- %1$s: reason -->
+    <string name="invoice_detail_cancel_reason">কারণ: %1$s</string>
+    <!-- %1$s: amount -->
+    <string name="invoice_detail_refund">কাস্টমারকে ফেরত দেওয়ার টাকা: %1$s</string>
+    <!-- %1$s: quantity, %2$s: unit, %3$s: price -->
+    <string name="invoice_detail_line_quantity">%1$s %2$s × %3$s</string>
+    <string name="invoice_detail_unpaid_at_sale">বিক্রির সময় বাকি</string>
+    <string name="invoice_detail_later_payments">পরে এই ইনভয়েসের জন্য জমা</string>
+    <string name="invoice_cancel_button">ইনভয়েস বাতিল করুন</string>
+
+    <!-- Cancel invoice (M5) -->
+    <!-- %1$s: invoice number -->
+    <string name="cancel_heading">ইনভয়েস %1$s বাতিল</string>
+    <string name="cancel_explain">বাতিল করলে এই ইনভয়েস বিক্রি ও বাকির হিসাবে আর গোনা হবে না। ইনভয়েসটি মুছবে না, তালিকায় "বাতিল" লেখা নিয়ে থেকে যাবে।</string>
+    <!-- %1$s: amount -->
+    <string name="cancel_refund">কাস্টমারকে ফেরত দিতে হবে: %1$s</string>
+    <string name="cancel_no_refund">কোনো টাকা ফেরত দিতে হবে না।</string>
+    <string name="cancel_reason_label">বাতিলের কারণ</string>
+    <string name="cancel_reason_empty">বাতিলের কারণ লিখুন</string>
+    <string name="cancel_reason_too_long">কারণ ২০০ অক্ষরের মধ্যে লিখুন</string>
+    <!-- %1$s: invoice number -->
+    <string name="cancel_confirm_message">ইনভয়েস %1$s বাতিল করবেন? বাতিল করা ইনভয়েস আর চালু করা যাবে না।</string>
+    <string name="cancel_confirm_yes">হ্যাঁ, বাতিল করুন</string>
+    <string name="cancel_done">ইনভয়েস বাতিল হয়েছে</string>
+    <!-- %1$s: amount -->
+    <string name="cancel_done_refund">ইনভয়েস বাতিল হয়েছে। কাস্টমারকে %1$s ফেরত দিন।</string>
+    <string name="cancel_already">এই ইনভয়েস আগেই বাতিল হয়েছে</string>
 
     <!-- Settings -->
     <string name="settings_logout_hint">ফোন অন্য কাউকে দেওয়ার আগে লগ আউট করুন।</string>

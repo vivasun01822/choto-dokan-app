@@ -38,7 +38,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.bottomNav.setupWithNavController(navController)
-        binding.backButton.setOnClickListener { navController.navigateUp() }
+        // Same path as the system back key, so a screen can ask first (নতুন ইনভয়েস with unsaved lines).
+        binding.backButton.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         observeDestinations(navController)
     }
 

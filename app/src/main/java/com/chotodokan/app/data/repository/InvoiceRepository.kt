@@ -13,7 +13,9 @@ import com.chotodokan.app.domain.invoice.InvoiceCalculation
 import com.chotodokan.app.domain.invoice.InvoiceCalculator
 import com.chotodokan.app.domain.invoice.InvoiceLineInput
 import com.chotodokan.app.domain.invoice.InvoiceNumbers
+import com.chotodokan.app.domain.invoice.DateRange
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import java.time.Instant
 import java.time.ZoneId
@@ -51,6 +53,28 @@ data class SavedInvoice(val id: Long, val invoiceNumber: String)
 data class CancelledInvoice(val id: Long, val refundPaisa: Long)
 
 /**
+ * An invoice with its lines and the payments made towards it after the sale (ইনভয়েস বিস্তারিত, M5).
+ * All amounts are paisa and come from the invoice's own snapshot columns.
+ */
+data class InvoiceDetail(
+    val invoice: InvoiceEntity,
+    val items: List<InvoiceItemEntity>,
+    /** Σ later payments (টাকা জমা) linked to this invoice. Void once the invoice is cancelled (A9). */
+    val laterPaymentsPaisa: Long,
+) {
+    val isCancelled: Boolean get() = invoice.status == InvoiceStatus.CANCELLED
+
+    /** What was left unpaid when the invoice was made: total − paid at the sale. */
+    val unpaidAtSalePaisa: Long get() = invoice.totalPaisa - invoice.paidPaisa
+
+    /**
+     * Money to hand back when this invoice is (or was) cancelled: paid at the sale plus later
+     * payments towards it (rule 2, A3, A9). The same amount [InvoiceRepository.cancelInvoice] returns.
+     */
+    val refundPaisa: Long get() = invoice.paidPaisa + laterPaymentsPaisa
+}
+
+/**
  * Creates, cancels and reads invoices (docs/03-database-schema.md §3.3 rules 1-4).
  * Invoices are never deleted or edited; a mistake is fixed by cancelling and creating a new one (A4).
  */
@@ -65,7 +89,17 @@ class InvoiceRepository(
 
     fun observeAll(): Flow<List<InvoiceEntity>> = invoiceDao.observeAll()
 
+    /** Invoices dated within [range], newest first; all invoices when [range] is null. */
+    fun observeInRange(range: DateRange?): Flow<List<InvoiceEntity>> =
+        if (range == null) invoiceDao.observeAll() else invoiceDao.observeInRange(range.fromInclusive, range.toExclusive)
+
     fun observeForCustomer(customerId: Long): Flow<List<InvoiceEntity>> = invoiceDao.observeForCustomer(customerId)
+
+    /** One invoice with its lines and later payments; null when it does not exist. Updates live. */
+    fun observeDetail(id: Long): Flow<InvoiceDetail?> =
+        combine(observeWithItems(id), paymentDao.observeSumForInvoice(id)) { withItems, later ->
+            withItems?.let { InvoiceDetail(it.invoice, it.items, later) }
+        }
 
     fun observeWithItems(id: Long): Flow<InvoiceWithItems?> = invoiceDao.observeWithItems(id).map { it?.sortedItems() }
 

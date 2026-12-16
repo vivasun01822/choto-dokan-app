@@ -81,8 +81,9 @@ com.chotodokan.app
 │   ├── dao       one DAO per aggregate
 │   ├── repository ProductRepository, CustomerRepository, InvoiceRepository, CalculationRepository, WriteResult (M2); ReportRepository (M8), BackupRepository (M10)
 │   └── local     ImageStore, SettingsStore
-├── domain        BanglaDigits, BanglaDates, PhoneNumbers, NameRules, money/ (MoneyFormatter, MoneyParser), invoice/ (InvoiceCalculator, InvoiceNumbers), product/ (ProductFormValidator, ProductUnits), customer/ (CustomerFormValidator, PaymentInputValidator, DueStatus), image/ (ImageSizing), auth/; later BanglaNumberParser, VoiceProductParser, CalculatorEngine
+├── domain        BanglaDigits, BanglaDates, PhoneNumbers, NameRules, money/ (MoneyFormatter, MoneyParser), invoice/ (InvoiceCalculator, InvoiceNumbers, InvoiceDraft, InvoiceFormValidator, QuantityInput, CancelReason, InvoiceDateFilter), product/ (ProductFormValidator, ProductUnits), customer/ (CustomerFormValidator, PaymentInputValidator, DueStatus), image/ (ImageSizing), auth/; later BanglaNumberParser, VoiceProductParser, CalculatorEngine
 ├── ui            auth, home, product, invoice, customer, report, calculator, backup, settings, common
+│                 invoice/ (M5): InvoiceList, NewInvoice, InvoiceProductPicker, InvoiceCustomerPicker, InvoiceDetail, InvoiceCancel (fragment + ViewModel each; the pickers reuse the product and customer list ViewModels and return the pick through the new invoice screen's SavedStateHandle)
 └── pdf           InvoicePdfRenderer
 ```
 
