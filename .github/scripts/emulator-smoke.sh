@@ -158,7 +158,13 @@ fi
 
 log "First start shows login"
 start_app
-wait_id loginButton || fail "login screen not shown on first start"
+# A freshly booted emulator is sometimes still busy (API 35): note what was showing, start once more.
+if ! wait_id loginButton; then
+  echo "login not shown yet; focus: $(focused_window); packages on screen:" \
+    "$(grep -o 'package="[^"]*"' "$OUT/ui.xml" | sort -u | tr '\n' ' ')"
+  start_app
+  wait_id loginButton || fail "login screen not shown on first start"
+fi
 screenshot 01-login
 
 log "Wrong password shows Bengali error"
@@ -333,7 +339,10 @@ python3 .github/scripts/seed_invoice_sql.py "$YEAR-0900" "$(date +%s%3N)" | sqli
   || fail "could not add the 50-line invoice"
 rm -f "$OUT/db/$DB-wal" "$OUT/db/$DB-shm"
 adb shell run-as "$PKG" rm -f "databases/$DB-wal" "databases/$DB-shm"
-adb exec-in "run-as $PKG sh -c 'cat > databases/$DB'" < "$OUT/db/$DB"
+# run-as cannot read files pushed by adb on every version, so pipe the file in on the device.
+adb push "$OUT/db/$DB" "/data/local/tmp/$DB" >/dev/null
+adb shell "cat /data/local/tmp/$DB | run-as $PKG sh -c 'cat > databases/$DB'"
+adb shell rm -f "/data/local/tmp/$DB"
 DEVICE_SIZE="$(adb shell run-as "$PKG" wc -c "databases/$DB" | tr -d '\r' | awk '{print $1}')"
 [ "$DEVICE_SIZE" = "$(wc -c < "$OUT/db/$DB")" ] || fail "database copy back failed ($DEVICE_SIZE bytes on the device)"
 
