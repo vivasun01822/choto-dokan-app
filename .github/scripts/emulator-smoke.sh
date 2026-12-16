@@ -161,16 +161,46 @@ wait_text "Bucket" || fail "product missing after restart"
 tap_id "$PKG:id/homeFragment"
 wait_id settingsButton || fail "home not shown"
 
+log "Add a customer"
+tap_id "$PKG:id/customerListFragment"
+wait_id newCustomerButton || fail "customer list not shown"
+tap_id "$PKG:id/newCustomerButton"
+wait_id saveButton || fail "customer form not shown"
+tap_id_scrolling "$PKG:id/nameInput"
+adb shell input text "Rahim"
+hide_keyboard
+tap_id_scrolling "$PKG:id/phoneInput"
+adb shell input text "01711000000"
+hide_keyboard
+screenshot 07-customer-form
+tap_id "$PKG:id/saveButton"
+wait_id newCustomerButton || fail "did not return to the customer list after saving"
+wait_text "Rahim" || fail "saved customer not listed"
+wait_text "০১৭১১০০০০০০" || fail "phone not shown in Bengali digits"
+wait_text "বাকি নেই" || fail "due not shown"
+screenshot 08-customer-list
+
+log "Customer detail opens"
+tap_id "$PKG:id/customerRow"
+wait_id editButton || fail "customer detail not shown"
+wait_text "এখনকার হিসাব" || fail "due heading not shown on customer detail"
+screenshot 09-customer-detail
+adb shell input keyevent 4
+sleep 1
+wait_id newCustomerButton || fail "Back did not return to the customer list"
+tap_id "$PKG:id/homeFragment"
+wait_id settingsButton || fail "home not shown"
+
 log "Logout returns to login"
 tap_id "$PKG:id/settingsButton"
 wait_id logoutButton || fail "settings screen not shown"
 tap_id "$PKG:id/logoutButton"
 wait_text "হ্যাঁ, লগ আউট করুন" || fail "logout confirmation not shown"
-screenshot 07-logout-dialog
+screenshot 10-logout-dialog
 tap_id "android:id/button1"
 sleep 2
 wait_id loginButton || fail "login screen not shown after logout"
-screenshot 08-after-logout
+screenshot 11-after-logout
 
 log "Logged-out state survives restart"
 start_app

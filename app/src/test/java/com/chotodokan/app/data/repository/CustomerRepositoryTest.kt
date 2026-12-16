@@ -196,4 +196,58 @@ class CustomerRepositoryTest {
         assertEquals(5_000, payment.paidAt)
         assertEquals("নগদ", payment.note)
     }
+
+    @Test
+    fun archivedList_showsArchivedCustomersWithTheirDue() = runTest {
+        val rahim = repository.add("রহিম").value()
+        repository.add("করিম").value()
+        sale(rahim, total = 7_000, paid = 2_000)
+        repository.setActive(rahim, active = false).value()
+
+        val archived = repository.observeArchivedWithDue().first().single()
+        assertEquals("রহিম", archived.customer.name)
+        assertEquals(5_000L, archived.duePaisa)
+        assertEquals(listOf("করিম"), repository.observeActiveWithDue().first().map { it.customer.name })
+
+        repository.setActive(rahim, active = true).value()
+        assertTrue(repository.observeArchivedWithDue().first().isEmpty())
+    }
+
+    @Test
+    fun paymentLimit_isTheDue_orWhatIsLeftOnTheInvoice() = runTest {
+        val id = repository.add("রহিম").value()
+        val first = sale(id, total = 10_000, paid = 4_000) // 60 left
+        sale(id, total = 20_000, paid = 0) // due 260 in all
+        assertEquals(26_000L, repository.paymentLimit(id))
+        assertEquals(6_000L, repository.paymentLimit(id, first))
+
+        repository.recordPayment(id, 2_000, invoiceId = first).value()
+        assertEquals(4_000L, repository.paymentLimit(id, first))
+        assertEquals(24_000L, repository.paymentLimit(id))
+
+        assertNull(repository.paymentLimit(999))
+        assertNull(repository.paymentLimit(id, 999))
+        invoices.cancelInvoice(first).value()
+        assertEquals(0L, repository.paymentLimit(id, first))
+    }
+
+    @Test
+    fun payment_towardsInvoice_cannotExceedWhatIsLeftOnIt() = runTest {
+        val id = repository.add("রহিম").value()
+        val small = sale(id, total = 5_000, paid = 1_000) // 40 left
+        sale(id, total = 50_000, paid = 0)
+
+        assertEquals(
+            WriteError.Invalid(InvalidReason.PAYMENT_EXCEEDS_INVOICE_DUE),
+            failure(repository.recordPayment(id, 4_001, invoiceId = small)),
+        )
+        repository.recordPayment(id, 4_000, invoiceId = small).value()
+        assertEquals(
+            WriteError.Invalid(InvalidReason.PAYMENT_EXCEEDS_INVOICE_DUE),
+            failure(repository.recordPayment(id, 1, invoiceId = small)),
+        )
+        // A payment not tied to an invoice is still limited only by the due.
+        repository.recordPayment(id, 50_000).value()
+        assertEquals(0L, repository.getDue(id))
+    }
 }

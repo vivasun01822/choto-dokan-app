@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Top of কাস্টমার বিস্তারিত: name, phone, address and the due in large text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="@dimen/screen_padding">
+
+    <TextView
+        android:id="@+id/headerName"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:accessibilityHeading="true"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Headline"
+        tools:targetApi="28"
+        tools:text="রহিম মিয়া" />
+
+    <TextView
+        android:id="@+id/headerPhone"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        tools:text="০১৭১১২২৩৩৪৪" />
+
+    <TextView
+        android:id="@+id/headerAddress"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        android:visibility="gone"
+        tools:text="বাজার রোড" />
+
+    <TextView
+        android:id="@+id/headerArchivedNote"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:text="@string/customer_detail_archived_note"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+        android:visibility="gone" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_medium"
+        android:background="@color/surface_soft"
+        android:orientation="vertical"
+        android:padding="@dimen/space_medium">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/customer_due_heading"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <TextView
+            android:id="@+id/headerDue"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Headline"
+            tools:text="বাকি ৳১,২৫০" />
+
+        <TextView
+            android:id="@+id/headerShopOwesNote"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/customer_shop_owes_note"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>

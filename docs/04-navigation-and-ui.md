@@ -36,8 +36,9 @@ flowchart TD
 - Bottom navigation has exactly four tabs, each with icon **and** text: হোম, পণ্য, ইনভয়েস, কাস্টমার.
 - Secondary screens open full-screen with a labelled back button ("← ফিরে যান") in the toolbar; system back works everywhere.
 - Login is shown only when not logged in; after login it is removed from the back stack.
-- Until the dashboard milestone, হোম is a placeholder with one "সেটিংস" button, and সেটিংস holds only "লগ আউট" (with confirmation). Since M3 the পণ্য tab works; ইনভয়েস and কাস্টমার still show a short "শীঘ্রই আসছে"-style message.
+- Until the dashboard milestone, হোম is a placeholder with one "সেটিংস" button, and সেটিংস holds only "লগ আউট" (with confirmation). Since M3 the পণ্য tab works and since M4 the কাস্টমার tab; ইনভয়েস still shows a short "শীঘ্রই আসছে"-style message.
 - পণ্য (M3): list → পণ্য যোগ / সম্পাদনা (a secondary screen, tabs hidden). "সরানো পণ্য দেখুন" opens the archived list (same screen, no search); tapping a row there opens the form with "আবার তালিকায় আনুন".
+- কাস্টমার (M4): list → কাস্টমারের হিসাব (detail) → "তথ্য বদলান" (form) or "টাকা জমা" (payment); "নতুন কাস্টমার" opens the form directly. All three are secondary screens (tabs hidden). "সরানো কাস্টমার দেখুন" opens the archived list (same screen, no search); tapping a row there opens the detail, and "তথ্য বদলান" → "আবার তালিকায় আনুন" brings them back. "টাকা জমা" is shown only while the customer owes something. The payment screen takes an optional invoice (used from ইনভয়েস বিস্তারিত in M5). The link from a customer's invoice row to ইনভয়েস বিস্তারিত comes with that screen in M5.
 
 ## 4.2 Screens
 | Screen | Content | Primary action |
@@ -48,8 +49,10 @@ flowchart TD
 | ইনভয়েস list | Date filter (আজ / এই মাস / সব), rows: number, customer, total, status | নতুন ইনভয়েস |
 | নতুন ইনভয়েস | Customer line, items list with − / + quantity, subtotal, ছাড়, মোট, জমা, বাকি | ইনভয়েস তৈরি করুন |
 | ইনভয়েস বিস্তারিত | Full invoice view; বাতিল badge if cancelled | PDF শেয়ার |
-| কাস্টমার list | Search, rows with name, phone, বাকি | নতুন কাস্টমার |
-| কাস্টমার বিস্তারিত | Due, invoices, payments | টাকা জমা |
+| কাস্টমার list | Search (name or phone), rows with name, phone and "বাকি ৳…" / "বাকি নেই" / "কাস্টমার পাবেন ৳…"; "সরানো কাস্টমার দেখুন" | নতুন কাস্টমার |
+| কাস্টমার বিস্তারিত | Name, phone, address, due; invoices (number, date, total, বাকি ছিল, "বাতিল"); payments (date, amount, note, invoice, a line when a cancelled invoice voids it); "তথ্য বদলান" | টাকা জমা |
+| কাস্টমার form | Name, মোবাইল নম্বর, ঠিকানা; "তালিকা থেকে সরান" (with confirmation) or "আবার তালিকায় আনুন" | সংরক্ষণ করুন |
+| টাকা জমা | "সর্বোচ্চ জমা নেওয়া যাবে: ৳…", amount, note | জমা সংরক্ষণ করুন |
 | রিপোর্ট | Period chips, totals table | — |
 | হিসাব | Display + 4×5 big keys; link to ইতিহাস | = |
 | ব্যাকআপ | Last backup date, two big buttons | ব্যাকআপ নিন / রিস্টোর করুন |

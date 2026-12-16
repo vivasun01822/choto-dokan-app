@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A plain line inside a list, for example "এখনো কোনো ইনভয়েস নেই". -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/noteText"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:paddingStart="@dimen/screen_padding"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/screen_padding"
+    android:paddingBottom="@dimen/space_small"
+    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />

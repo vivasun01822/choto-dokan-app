@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  One invoice or payment on কাস্টমার বিস্তারিত: title, amounts and an optional status line
+  (for example "বাতিল"), always as text, never colour alone.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/historyRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/touch_target_min"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_padding"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/screen_padding"
+    android:paddingBottom="@dimen/space_small">
+
+    <TextView
+        android:id="@+id/rowTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        android:textStyle="bold"
+        tools:text="ইনভয়েস ২০২৬-০০০১ · ১৬/১২/২০২৬" />
+
+    <TextView
+        android:id="@+id/rowAmount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        tools:text="মোট ৳১,২৫০ · বাকি ছিল ৳২৫০" />
+
+    <TextView
+        android:id="@+id/rowDetail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        android:visibility="gone"
+        tools:text="নগদ" />
+
+    <TextView
+        android:id="@+id/rowStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+        android:textStyle="bold"
+        android:visibility="gone"
+        tools:text="বাতিল" />
+</LinearLayout>

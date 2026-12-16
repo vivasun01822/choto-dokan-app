@@ -43,6 +43,17 @@ interface CustomerDao {
     )
     fun observeActiveWithDue(escapedName: String, escapedPhone: String): Flow<List<CustomerWithDue>>
 
+    /** Archived customers, each with their due (a customer can be archived while still owing). */
+    @Query(
+        """
+        SELECT c.*, ($DUE_EXPRESSION) AS due_paisa
+        FROM customers c
+        WHERE c.is_active = 0
+        ORDER BY c.name COLLATE NOCASE, c.id
+        """,
+    )
+    fun observeArchivedWithDue(): Flow<List<CustomerWithDue>>
+
     @Query("SELECT c.*, ($DUE_EXPRESSION) AS due_paisa FROM customers c WHERE c.id = :id")
     fun observeWithDue(id: Long): Flow<CustomerWithDue?>
 

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A heading inside a list, for example "ইনভয়েস" on কাস্টমার বিস্তারিত. -->
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/sectionTitle"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:accessibilityHeading="true"
+    android:paddingStart="@dimen/screen_padding"
+    android:paddingTop="@dimen/space_large"
+    android:paddingEnd="@dimen/screen_padding"
+    android:paddingBottom="@dimen/space_small"
+    android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+    tools:targetApi="28"
+    tools:text="ইনভয়েস" />
