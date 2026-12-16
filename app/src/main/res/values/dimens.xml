@@ -6,6 +6,7 @@
     <dimen name="text_headline">26sp</dimen>
     <dimen name="text_button">20sp</dimen>
     <dimen name="text_nav_label">18sp</dimen>
+    <dimen name="text_amount">24sp</dimen>
 
     <dimen name="touch_target_min">56dp</dimen>
     <dimen name="button_primary_height">64dp</dimen>
@@ -17,4 +18,8 @@
     <dimen name="space_small">8dp</dimen>
     <dimen name="space_medium">16dp</dimen>
     <dimen name="space_large">24dp</dimen>
+
+    <dimen name="product_row_min_height">96dp</dimen>
+    <dimen name="product_thumbnail">72dp</dimen>
+    <dimen name="product_photo_preview">200dp</dimen>
 </resources>

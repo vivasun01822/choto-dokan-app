@@ -2,12 +2,14 @@ package com.chotodokan.app.data.repository
 
 import android.database.sqlite.SQLiteException
 import android.database.sqlite.SQLiteFullException
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chotodokan.app.data.countRows
 import com.chotodokan.app.data.dao.InvoiceDao
 import com.chotodokan.app.data.entity.InvoiceItemEntity
 import com.chotodokan.app.data.entity.InvoiceStatus
 import com.chotodokan.app.data.inMemoryDatabase
+import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.utcMillis
 import com.chotodokan.app.data.value
 import com.chotodokan.app.domain.invoice.InvoiceError
@@ -29,7 +31,7 @@ class InvoiceRepositoryTest {
     private val db = inMemoryDatabase()
     private val now = utcMillis(2026, 3, 10)
     private val clock = { now }
-    private val products = ProductRepository(db.productDao(), clock)
+    private val products = ProductRepository(db.productDao(), ImageStore(ApplicationProvider.getApplicationContext()), clock)
     private val customers = CustomerRepository(db, clock = clock)
     private val repository = invoiceRepository(db.invoiceDao())
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Milestone 1 device check: install, wrong login, correct login, restart, logout.
+# Device check: install, wrong login, correct login, restart (Milestone 1),
+# add a product and see it after a restart (Milestone 3), logout.
 # Usage: emulator-smoke.sh <apk> <output-dir>
 set -euo pipefail
 
@@ -61,6 +62,25 @@ tap_id() {
   sleep 1
 }
 
+# Like tap_id, but scrolls the form up first when the view is below the screen.
+tap_id_scrolling() {
+  local i
+  for i in 1 2 3; do
+    has_id "${1#$PKG:id/}" && { tap_id "$1"; return 0; }
+    adb shell input swipe 540 1500 540 700 300
+    sleep 1
+  done
+  tap_id "$1"
+}
+
+# Hides the on-screen keyboard if it is showing (Back would leave the screen otherwise).
+hide_keyboard() {
+  if adb shell dumpsys input_method | grep -q "mInputShown=true"; then
+    adb shell input keyevent 4
+    sleep 1
+  fi
+}
+
 screenshot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
 start_app() {
@@ -110,16 +130,47 @@ start_app
 wait_id bottomNav || fail "home not shown after restart"
 has_id loginButton && fail "login screen shown after restart"
 
+log "Add a product"
+# ASCII text only: adb input cannot type Bengali. Prices are shown with Bengali digits.
+tap_id "$PKG:id/productListFragment"
+wait_id newProductButton || fail "product list not shown"
+screenshot 04-products-empty
+tap_id "$PKG:id/newProductButton"
+wait_id saveButton || fail "product form not shown"
+tap_id_scrolling "$PKG:id/nameInput"
+adb shell input text "Bucket"
+hide_keyboard
+tap_id_scrolling "$PKG:id/salePriceInput"
+adb shell input text "120"
+hide_keyboard
+tap_id_scrolling "$PKG:id/costPriceInput"
+adb shell input text "90"
+hide_keyboard
+screenshot 05-product-form
+tap_id "$PKG:id/saveButton"
+wait_id newProductButton || fail "did not return to the product list after saving"
+wait_text "Bucket" || fail "saved product not listed"
+wait_text "৳১২০ / পিস" || fail "price not shown in Bengali"
+screenshot 06-product-list
+
+log "Product survives restart"
+start_app
+wait_id bottomNav || fail "home not shown after restart"
+tap_id "$PKG:id/productListFragment"
+wait_text "Bucket" || fail "product missing after restart"
+tap_id "$PKG:id/homeFragment"
+wait_id settingsButton || fail "home not shown"
+
 log "Logout returns to login"
 tap_id "$PKG:id/settingsButton"
 wait_id logoutButton || fail "settings screen not shown"
 tap_id "$PKG:id/logoutButton"
 wait_text "হ্যাঁ, লগ আউট করুন" || fail "logout confirmation not shown"
-screenshot 04-logout-dialog
+screenshot 07-logout-dialog
 tap_id "android:id/button1"
 sleep 2
 wait_id loginButton || fail "login screen not shown after logout"
-screenshot 05-after-logout
+screenshot 08-after-logout
 
 log "Logged-out state survives restart"
 start_app

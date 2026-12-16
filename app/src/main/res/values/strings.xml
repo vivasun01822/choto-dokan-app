@@ -10,6 +10,8 @@
     <string name="title_invoices">ইনভয়েস</string>
     <string name="title_customers">কাস্টমার</string>
     <string name="title_settings">সেটিংস</string>
+    <string name="title_product_form">পণ্য</string>
+    <string name="title_archived_products">সরানো পণ্য</string>
 
     <!-- Bottom navigation -->
     <string name="tab_home">হোম</string>
@@ -21,6 +23,8 @@
     <string name="button_back">← ফিরে যান</string>
     <string name="dialog_no">না</string>
     <string name="error_save_failed">সংরক্ষণ করা যায়নি, আবার চেষ্টা করুন</string>
+    <string name="error_storage_full">ফোনে জায়গা নেই। কিছু জায়গা খালি করে আবার চেষ্টা করুন।</string>
+    <string name="error_list_failed">তালিকা দেখানো যায়নি, অ্যাপটি বন্ধ করে আবার খুলুন</string>
 
     <!-- Login -->
     <string name="login_heading">ছোট দোকানে স্বাগতম</string>
@@ -37,9 +41,61 @@
     <string name="home_settings_button">সেটিংস</string>
 
     <!-- Placeholder tabs -->
-    <string name="placeholder_products">পণ্যের তালিকা শীঘ্রই এখানে আসবে।</string>
     <string name="placeholder_invoices">ইনভয়েসের তালিকা শীঘ্রই এখানে আসবে।</string>
     <string name="placeholder_customers">কাস্টমারের তালিকা শীঘ্রই এখানে আসবে।</string>
+
+    <!-- Product list (M3) -->
+    <string name="product_search_hint">খুঁজুন (পণ্যের নাম)</string>
+    <string name="product_new_button">নতুন পণ্য</string>
+    <string name="product_show_archived_button">সরানো পণ্য দেখুন</string>
+    <string name="product_list_empty">এখনো কোনো পণ্য নেই। নিচের বোতাম চাপুন।</string>
+    <string name="product_list_no_match">এই নামে কোনো পণ্য পাওয়া যায়নি</string>
+    <string name="product_archived_hint">এগুলো তালিকা থেকে সরানো পণ্য। কোনোটি আবার আনতে সেটিতে চাপুন।</string>
+    <string name="product_archived_empty">সরানো কোনো পণ্য নেই</string>
+    <string name="currency_prefix">৳</string>
+    <!-- %1$s: price such as ৳১২০, %2$s: unit such as পিস -->
+    <string name="product_price_per_unit">%1$s / %2$s</string>
+    <string name="product_photo_description">পণ্যের ছবি</string>
+    <string name="product_no_photo_description">ছবি নেই</string>
+
+    <!-- Product form (M3) -->
+    <string name="product_form_heading_new">নতুন পণ্য</string>
+    <string name="product_form_heading_edit">পণ্য সম্পাদনা</string>
+    <string name="product_form_archived_note">এই পণ্যটি তালিকা থেকে সরানো আছে।</string>
+    <string name="product_name_label">পণ্যের নাম</string>
+    <string name="product_sale_price_label">বিক্রি দাম (টাকা)</string>
+    <string name="product_cost_price_label">কেনা দাম (টাকা)</string>
+    <string name="product_unit_label">একক</string>
+    <string name="product_price_change_note">দাম বদলালে আগের ইনভয়েসের হিসাব বদলাবে না।</string>
+    <string name="product_take_photo_button">ছবি তুলুন</string>
+    <string name="product_pick_photo_button">গ্যালারি থেকে ছবি নিন</string>
+    <string name="product_remove_photo_button">ছবি সরান</string>
+    <string name="product_photo_working">ছবি ঠিক করা হচ্ছে…</string>
+    <string name="product_photo_missing">ছবি পাওয়া যায়নি</string>
+    <string name="product_save_button">সংরক্ষণ করুন</string>
+    <string name="product_archive_button">তালিকা থেকে সরান</string>
+    <string name="product_restore_button">আবার তালিকায় আনুন</string>
+    <string name="product_archive_confirm_message">এই পণ্যটি তালিকা থেকে সরানো হবে। আগের ইনভয়েসে এটি থাকবে। পরে "সরানো পণ্য দেখুন" থেকে আবার আনা যাবে।</string>
+    <string name="product_archive_confirm_yes">হ্যাঁ, সরান</string>
+
+    <string name="product_error_name_empty">পণ্যের নাম লিখুন</string>
+    <string name="product_error_name_too_long">নাম ১০০ অক্ষরের মধ্যে লিখুন</string>
+    <string name="product_error_sale_empty">বিক্রি দাম লিখুন</string>
+    <string name="product_error_cost_empty">কেনা দাম লিখুন (জানা না থাকলে ০ লিখুন)</string>
+    <string name="product_error_price_invalid">সঠিক দাম লিখুন, যেমন ১২০ বা ১২০.৫০</string>
+    <string name="product_error_price_decimals">পয়সা দুই অঙ্কের বেশি লেখা যাবে না</string>
+    <string name="product_error_price_too_large">দাম অনেক বেশি হয়ে গেছে</string>
+    <string name="product_error_unit_empty">একক বাছাই করুন</string>
+    <string name="product_warning_below_cost">বিক্রি দাম কেনা দামের চেয়ে কম</string>
+
+    <string name="product_saved">পণ্য সংরক্ষণ হয়েছে</string>
+    <string name="product_archived">পণ্যটি তালিকা থেকে সরানো হয়েছে</string>
+    <string name="product_restored">পণ্যটি আবার তালিকায় আনা হয়েছে</string>
+    <string name="product_not_found">পণ্যটি পাওয়া যায়নি</string>
+    <string name="product_photo_failed">ছবি নেওয়া যায়নি, আবার চেষ্টা করুন</string>
+    <string name="product_photo_too_large">ছবিটি অনেক বড়, অন্য একটি ছবি নিন</string>
+    <string name="product_camera_unavailable">এই ফোনে ক্যামেরা অ্যাপ পাওয়া যায়নি। গ্যালারি থেকে ছবি নিন।</string>
+    <string name="product_gallery_unavailable">এই ফোনে ছবি বাছাইয়ের অ্যাপ পাওয়া যায়নি</string>
 
     <!-- Settings -->
     <string name="settings_logout_hint">ফোন অন্য কাউকে দেওয়ার আগে লগ আউট করুন।</string>

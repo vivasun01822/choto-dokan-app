@@ -2,6 +2,7 @@ package com.chotodokan.app
 
 import android.content.Context
 import com.chotodokan.app.data.db.AppDatabase
+import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.local.SettingsStore
 import com.chotodokan.app.data.repository.CalculationRepository
 import com.chotodokan.app.data.repository.CustomerRepository
@@ -23,7 +24,9 @@ class AppContainer(context: Context) {
 
     val database: AppDatabase by lazy { AppDatabase.create(appContext) }
 
-    val productRepository: ProductRepository by lazy { ProductRepository(database.productDao()) }
+    val imageStore: ImageStore by lazy { ImageStore(appContext) }
+
+    val productRepository: ProductRepository by lazy { ProductRepository(database.productDao(), imageStore) }
 
     val customerRepository: CustomerRepository by lazy { CustomerRepository(database) }
 

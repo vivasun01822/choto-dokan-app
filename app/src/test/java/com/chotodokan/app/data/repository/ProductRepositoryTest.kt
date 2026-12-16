@@ -1,26 +1,43 @@
 package com.chotodokan.app.data.repository
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chotodokan.app.data.countRows
 import com.chotodokan.app.data.inMemoryDatabase
+import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.value
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
+import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [26, 35])
 class ProductRepositoryTest {
 
+    private val context: Context = ApplicationProvider.getApplicationContext()
     private val db = inMemoryDatabase()
     private var now = 1_000L
-    private val repository = ProductRepository(db.productDao(), clock = { now })
+    private val images = ImageStore(context)
+    private val repository = ProductRepository(db.productDao(), images, clock = { now })
+    private val photoDir = File(context.filesDir, ImageStore.DIRECTORY)
+
+    /** A photo file as ImageStore would have saved it. Its content does not matter here. */
+    private fun photo(name: String): String {
+        photoDir.mkdirs()
+        File(photoDir, name).writeText("jpeg")
+        return name
+    }
+
+    private fun photoExists(name: String) = File(photoDir, name).exists()
 
     @After
     fun tearDown() = db.close()
@@ -95,5 +112,80 @@ class ProductRepositoryTest {
         assertEquals(listOf("মগ_ছোট"), repository.observeActive("_").first().map { it.name })
         assertTrue(repository.observeActive("%").first().isEmpty())
         assertEquals(3, repository.observeActive().first().size)
+    }
+
+    // --- photos (Milestone 3, ADR-08) ---
+
+    @Test
+    fun update_replacingPhoto_deletesOldFileAfterSaving() = runTest {
+        val old = photo("old-1.jpg")
+        val new = photo("new-1.jpg")
+        val id = repository.add("মগ", 3_000, 2_000, imageFile = old).value()
+
+        repository.update(id, "মগ", 3_000, 2_000, "পিস", new).value()
+
+        assertEquals(new, repository.getById(id)!!.imageFile)
+        assertFalse(photoExists(old))
+        assertTrue(photoExists(new))
+    }
+
+    @Test
+    fun update_removingPhoto_deletesOldFile() = runTest {
+        val old = photo("old-2.jpg")
+        val id = repository.add("মগ", 3_000, 2_000, imageFile = old).value()
+
+        repository.update(id, "মগ", 3_000, 2_000, "পিস", null).value()
+
+        assertNull(repository.getById(id)!!.imageFile)
+        assertFalse(photoExists(old))
+    }
+
+    @Test
+    fun update_keepingPhoto_keepsFile() = runTest {
+        val kept = photo("kept-1.jpg")
+        val id = repository.add("মগ", 3_000, 2_000, imageFile = kept).value()
+
+        repository.update(id, "বড় মগ", 3_500, 2_000, "পিস", kept).value()
+
+        assertTrue(photoExists(kept))
+    }
+
+    @Test
+    fun failedWrites_deleteNoPhoto() = runTest {
+        val old = photo("old-3.jpg")
+        val new = photo("new-3.jpg")
+        val id = repository.add("মগ", 3_000, 2_000, imageFile = old).value()
+
+        // Invalid input: nothing saved, both files stay (the form can be saved again).
+        assertEquals(WriteError.Invalid(InvalidReason.NAME_EMPTY), failure(repository.update(id, " ", 1, 1, "পিস", new)))
+        assertEquals(WriteError.NotFound, failure(repository.update(999, "মগ", 1, 1, "পিস", new)))
+        // A failed add keeps the photo too.
+        assertEquals(WriteError.Invalid(InvalidReason.NEGATIVE_PRICE), failure(repository.add("মগ", -1, 1, imageFile = new)))
+
+        assertEquals(old, repository.getById(id)!!.imageFile)
+        assertTrue(photoExists(old))
+        assertTrue(photoExists(new))
+    }
+
+    @Test
+    fun archiveAndRestore_keepPhoto() = runTest {
+        val kept = photo("kept-2.jpg")
+        val id = repository.add("মগ", 3_000, 2_000, imageFile = kept).value()
+
+        repository.setActive(id, false).value()
+        repository.setActive(id, true).value()
+
+        assertEquals(kept, repository.getById(id)!!.imageFile)
+        assertTrue(photoExists(kept))
+    }
+
+    @Test
+    fun update_missingOldPhotoFile_stillSaves() = runTest {
+        val id = repository.add("মগ", 3_000, 2_000, imageFile = "gone-1.jpg").value()
+        val new = photo("new-4.jpg")
+
+        repository.update(id, "মগ", 3_000, 2_000, "পিস", new).value()
+
+        assertEquals(new, repository.getById(id)!!.imageFile)
     }
 }
