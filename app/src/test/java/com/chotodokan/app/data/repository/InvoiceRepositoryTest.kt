@@ -13,7 +13,12 @@ import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.utcMillis
 import com.chotodokan.app.data.value
 import com.chotodokan.app.domain.invoice.InvoiceError
+import com.chotodokan.app.domain.invoice.DateRange
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -253,5 +258,86 @@ class InvoiceRepositoryTest {
         val newer = repository.createInvoice(walkIn(line(), date = utcMillis(2026, 2, 1))).value()
         assertEquals(listOf(newer.id, older.id), repository.observeAll().first().map { it.id })
         assertEquals(1, repository.observeWithItems(newer.id).first()!!.items.size)
+    }
+
+    // --- Milestone 5 reads ---
+
+    @Test
+    fun observeInRange_keepsOnlyInvoicesInTheRange_newestFirst_cancelledIncluded() = runTest {
+        val jan = repository.createInvoice(walkIn(line(), date = utcMillis(2026, 1, 31))).value()
+        val feb1 = repository.createInvoice(walkIn(line(), date = utcMillis(2026, 2, 1))).value()
+        val feb2 = repository.createInvoice(walkIn(line(), date = utcMillis(2026, 2, 28))).value()
+        val mar = repository.createInvoice(walkIn(line(), date = utcMillis(2026, 3, 1))).value()
+        repository.cancelInvoice(feb2.id, "ভুল").value()
+
+        val february = DateRange(utcMillis(2026, 2, 1), utcMillis(2026, 3, 1))
+        assertEquals(listOf(feb2.id, feb1.id), repository.observeInRange(february).first().map { it.id })
+        assertEquals(listOf(mar.id, feb2.id, feb1.id, jan.id), repository.observeInRange(null).first().map { it.id })
+    }
+
+    @Test
+    fun observeDetail_showsLaterPaymentsAndRefund_andUpdatesLive() = runTest {
+        val customerId = customers.add("রহিম").value()
+        val saved = repository.createInvoice(
+            NewInvoice(customerId = customerId, lines = listOf(line(quantity = 2, price = 12_000)), paidPaisa = 10_000),
+        ).value()
+
+        val before = repository.observeDetail(saved.id).first()!!
+        assertEquals(14_000, before.unpaidAtSalePaisa)
+        assertEquals(0, before.laterPaymentsPaisa)
+        assertEquals(10_000, before.refundPaisa)
+
+        customers.recordPayment(customerId, 4_000, invoiceId = saved.id).value()
+        customers.recordPayment(customerId, 1_000).value() // not towards this invoice
+        val after = repository.observeDetail(saved.id).first()!!
+        assertEquals(4_000, after.laterPaymentsPaisa)
+        assertEquals(14_000, after.refundPaisa)
+
+        // The detail's refund is exactly what cancelling returns (A9).
+        assertEquals(after.refundPaisa, repository.cancelInvoice(saved.id, "ফেরত").value().refundPaisa)
+        val cancelled = repository.observeDetail(saved.id).first()!!
+        assertTrue(cancelled.isCancelled)
+        assertEquals("ফেরত", cancelled.invoice.cancelReason)
+        assertEquals(14_000, cancelled.refundPaisa)
+        assertEquals(1, cancelled.items.size)
+    }
+
+    @Test
+    fun observeDetail_unknownInvoice_isNull() = runTest {
+        assertNull(repository.observeDetail(404).first())
+    }
+
+    @Test
+    fun cancelledInvoice_isExcludedFromTheDue_butStaysListed() = runTest {
+        val customerId = customers.add("করিম").value()
+        val saved = repository.createInvoice(
+            NewInvoice(customerId = customerId, lines = listOf(line(quantity = 1, price = 50_000)), paidPaisa = 20_000),
+        ).value()
+        assertEquals(30_000L, customers.getDue(customerId))
+
+        repository.cancelInvoice(saved.id, "ফেরত দিয়েছে").value()
+        assertEquals(0L, customers.getDue(customerId))
+        assertEquals(listOf(saved.id), repository.observeForCustomer(customerId).first().map { it.id })
+        assertEquals(listOf(saved.id), repository.observeAll().first().map { it.id })
+    }
+
+    @Test
+    fun archivedCustomer_keepsTheirNameOnOldInvoices() = runTest {
+        val customerId = customers.add("সালমা").value()
+        val saved = repository.createInvoice(
+            NewInvoice(customerId = customerId, lines = listOf(line()), paidPaisa = 0),
+        ).value()
+        customers.setActive(customerId, active = false).value()
+
+        assertEquals("সালমা", repository.observeDetail(saved.id).first()!!.invoice.customerNameSnapshot)
+    }
+
+    @Test
+    fun concurrentCreates_getUniqueSequentialNumbers() = runTest {
+        val numbers = withContext(Dispatchers.IO) {
+            (1..20).map { async { repository.createInvoice(walkIn(line(quantity = 1))).value().invoiceNumber } }.awaitAll()
+        }
+        assertEquals((1..20).map { "2026-%04d".format(it) }.toSet(), numbers.toSet())
+        assertEquals(20, db.countRows("invoices"))
     }
 }

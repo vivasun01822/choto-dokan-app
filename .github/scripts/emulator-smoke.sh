@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Device check: install, wrong login, correct login, restart (Milestone 1),
-# add a product and see it after a restart (Milestone 3), logout.
+# add a product and see it after a restart (Milestone 3), add a customer (Milestone 4),
+# sell to them, see the due, cancel the invoice (Milestone 5), logout.
 # Usage: emulator-smoke.sh <apk> <output-dir>
 set -euo pipefail
 
@@ -191,16 +192,88 @@ wait_id newCustomerButton || fail "Back did not return to the customer list"
 tap_id "$PKG:id/homeFragment"
 wait_id settingsButton || fail "home not shown"
 
+log "New invoice for a customer"
+# Rahim buys 2 Buckets (৳২৪০) and pays ৳১০০ now, so ৳১৪০ is left due.
+tap_id "$PKG:id/invoiceListFragment"
+wait_id newInvoiceButton || fail "invoice list not shown"
+screenshot 10-invoices-empty
+tap_id "$PKG:id/newInvoiceButton"
+wait_id createButton || fail "new invoice screen not shown"
+tap_id "$PKG:id/chooseCustomerButton"
+wait_id walkInButton || fail "customer picker not shown"
+wait_text "Rahim" || fail "customer missing from the picker"
+tap_id "$PKG:id/customerRow"
+wait_id createButton || fail "did not return to the new invoice after picking the customer"
+wait_text "Rahim" || fail "picked customer not shown on the invoice"
+tap_id_scrolling "$PKG:id/addProductButton"
+wait_id pickList || fail "product picker not shown"
+wait_text "Bucket" || fail "product missing from the picker"
+tap_id "$PKG:id/productRow"
+wait_id createButton || fail "did not return to the new invoice after picking the product"
+tap_id_scrolling "$PKG:id/plusButton"
+wait_text "২" || fail "quantity did not go up"
+tap_id_scrolling "$PKG:id/paidInput"
+adb shell input text "100"
+hide_keyboard
+adb shell input swipe 540 1500 540 700 300
+sleep 1
+wait_text "মোট: ৳২৪০" || fail "invoice total not shown"
+wait_text "বাকি: ৳১৪০" || fail "invoice due not shown"
+screenshot 11-new-invoice
+tap_id_scrolling "$PKG:id/createButton"
+wait_id numberText || fail "invoice details not shown after saving"
+wait_text "কাস্টমার: Rahim" || fail "customer not shown on the invoice details"
+screenshot 12-invoice-detail
+adb shell input keyevent 4
+sleep 1
+wait_id newInvoiceButton || fail "Back did not return to the invoice list"
+wait_text "মোট ৳২৪০" || fail "new invoice not in today's list"
+screenshot 13-invoice-list
+
+log "Customer due includes the invoice"
+tap_id "$PKG:id/customerListFragment"
+wait_text "বাকি ৳১৪০" || fail "customer due did not include the invoice"
+
+log "Cancel the invoice"
+tap_id "$PKG:id/invoiceListFragment"
+wait_id invoiceRow || fail "invoice not listed"
+tap_id "$PKG:id/invoiceRow"
+wait_id numberText || fail "invoice details not shown"
+tap_id_scrolling "$PKG:id/cancelButton"
+wait_id reasonInput || fail "cancel screen not shown"
+wait_text "কাস্টমারকে ফেরত দিতে হবে: ৳১০০" || fail "refund amount not shown before cancelling"
+tap_id "$PKG:id/reasonInput"
+adb shell input text "wrong"
+hide_keyboard
+tap_id_scrolling "$PKG:id/cancelButton"
+wait_text "হ্যাঁ, বাতিল করুন" || fail "cancel confirmation not shown"
+screenshot 14-cancel-dialog
+tap_id "android:id/button1"
+wait_id cancelledBox || fail "invoice not shown as cancelled"
+wait_text "কারণ: wrong" || fail "cancel reason not shown"
+screenshot 15-cancelled
+adb shell input keyevent 4
+sleep 1
+wait_id newInvoiceButton || fail "Back did not return to the invoice list"
+wait_text "বাতিল" || fail "cancelled invoice not kept in the list"
+
+log "Cancelled invoice leaves the due"
+tap_id "$PKG:id/customerListFragment"
+wait_text "বাকি নেই" || fail "cancelled invoice still counted in the due"
+screenshot 16-customer-after-cancel
+tap_id "$PKG:id/homeFragment"
+wait_id settingsButton || fail "home not shown"
+
 log "Logout returns to login"
 tap_id "$PKG:id/settingsButton"
 wait_id logoutButton || fail "settings screen not shown"
 tap_id "$PKG:id/logoutButton"
 wait_text "হ্যাঁ, লগ আউট করুন" || fail "logout confirmation not shown"
-screenshot 10-logout-dialog
+screenshot 17-logout-dialog
 tap_id "android:id/button1"
 sleep 2
 wait_id loginButton || fail "login screen not shown after logout"
-screenshot 11-after-logout
+screenshot 18-after-logout
 
 log "Logged-out state survives restart"
 start_app
