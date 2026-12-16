@@ -52,9 +52,8 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = false
-        // Print findings in the build log so CI shows them without downloading reports.
+        // Plain-text report (build/reports/lint-results-debug.txt), printed by CI.
         textReport = true
-        textOutput = file("stdout")
     }
 }
 

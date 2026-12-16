@@ -32,7 +32,9 @@ jobs:
         run: ./gradlew testDebugUnitTest --stacktrace
 
       - name: Lint
-        run: ./gradlew lintDebug
+        run: |
+          ./gradlew lintDebug
+          cat app/build/reports/lint-results-debug.txt || true
 
       - name: Build debug APK
         run: ./gradlew assembleDebug
