@@ -1,5 +1,6 @@
 package com.chotodokan.app.data.local
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -203,7 +204,7 @@ class ImageStore(
             }
             if (!written || !temp.renameTo(target)) {
                 temp.delete()
-                return failed(if (directory.usableSpace < MIN_FREE_BYTES) ImageImportError.STORAGE_FULL else ImageImportError.WRITE_FAILED)
+                return failed(if (isLowOnSpace()) ImageImportError.STORAGE_FULL else ImageImportError.WRITE_FAILED)
             }
         } catch (io: IOException) {
             temp.delete()
@@ -258,7 +259,14 @@ class ImageStore(
     }
 
     private fun isNoSpace(error: IOException): Boolean =
-        error.message.orEmpty().let { "ENOSPC" in it || "No space" in it } || directory.usableSpace < MIN_FREE_BYTES
+        error.message.orEmpty().let { "ENOSPC" in it || "No space" in it } || isLowOnSpace()
+
+    /**
+     * Only explains a write that already failed (to show "ফোনে জায়গা নেই"); nothing is reserved
+     * in advance, so lint's advice to use StorageManager.allocateBytes does not apply.
+     */
+    @SuppressLint("UsableSpace")
+    private fun isLowOnSpace(): Boolean = directory.usableSpace < MIN_FREE_BYTES
 
     private fun failed(error: ImageImportError) = ImageImportResult.Failed(error)
 
