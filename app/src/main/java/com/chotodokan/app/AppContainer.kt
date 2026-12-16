@@ -1,12 +1,17 @@
 package com.chotodokan.app
 
 import android.content.Context
+import com.chotodokan.app.data.db.AppDatabase
 import com.chotodokan.app.data.local.SettingsStore
+import com.chotodokan.app.data.repository.CalculationRepository
+import com.chotodokan.app.data.repository.CustomerRepository
+import com.chotodokan.app.data.repository.InvoiceRepository
+import com.chotodokan.app.data.repository.ProductRepository
 import com.chotodokan.app.domain.auth.AuthValidator
 
 /**
- * Holds the app's long-lived objects. Created once in [ChotoDokanApp].
- * Database and repositories are added here from Milestone 2 on.
+ * Holds the app's long-lived objects. Created once in [ChotoDokanApp] (ADR-03).
+ * Everything is created lazily, so the database is opened only when a screen first needs it.
  */
 class AppContainer(context: Context) {
 
@@ -15,4 +20,14 @@ class AppContainer(context: Context) {
     val settingsStore: SettingsStore by lazy { SettingsStore(appContext) }
 
     val authValidator: AuthValidator by lazy { AuthValidator() }
+
+    val database: AppDatabase by lazy { AppDatabase.create(appContext) }
+
+    val productRepository: ProductRepository by lazy { ProductRepository(database.productDao()) }
+
+    val customerRepository: CustomerRepository by lazy { CustomerRepository(database) }
+
+    val invoiceRepository: InvoiceRepository by lazy { InvoiceRepository(database) }
+
+    val calculationRepository: CalculationRepository by lazy { CalculationRepository(database.calculationDao()) }
 }

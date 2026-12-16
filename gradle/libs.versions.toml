@@ -1,5 +1,5 @@
 # Only dependencies listed in docs/02-architecture.md (section 2.4) may be added here.
-# Room, KSP and exifinterface are added in the milestones that first use them.
+# Room and KSP arrive in M2; exifinterface and room-testing arrive in the milestones that first use them.
 [versions]
 agp = "8.7.3"
 kotlin = "2.0.21"
@@ -12,6 +12,8 @@ material = "1.12.0"
 navigation = "2.8.5"
 lifecycle = "2.8.7"
 coroutines = "1.9.0"
+room = "2.6.1"
+ksp = "2.0.21-1.0.28"
 junit = "4.13.2"
 robolectric = "4.14.1"
 androidxTestCore = "1.6.1"
@@ -29,6 +31,9 @@ androidx-navigation-ui-ktx = { module = "androidx.navigation:navigation-ui-ktx",
 androidx-lifecycle-viewmodel-ktx = { module = "androidx.lifecycle:lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-ktx = { module = "androidx.lifecycle:lifecycle-runtime-ktx", version.ref = "lifecycle" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+androidx-room-runtime = { module = "androidx.room:room-runtime", version.ref = "room" }
+androidx-room-ktx = { module = "androidx.room:room-ktx", version.ref = "room" }
+androidx-room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 
 junit = { module = "junit:junit", version.ref = "junit" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
@@ -39,3 +44,4 @@ androidx-test-ext-junit = { module = "androidx.test.ext:junit-ktx", version.ref 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
