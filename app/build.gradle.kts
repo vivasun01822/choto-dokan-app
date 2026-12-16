@@ -52,6 +52,17 @@ android {
     lint {
         abortOnError = true
         warningsAsErrors = false
+        // Print findings in the build log so CI shows them without downloading reports.
+        textReport = true
+        textOutput = file("stdout")
+    }
+}
+
+// List every test result in the build log (useful on CI).
+tasks.withType<Test>().configureEach {
+    testLogging {
+        events("passed", "skipped", "failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
     }
 }
 

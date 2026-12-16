@@ -29,7 +29,7 @@ class SettingsStore(
     }
 
     companion object {
-        const val PREFS_NAME = "choto_dokan_settings"
+        private const val PREFS_NAME = "choto_dokan_settings"
         private const val KEY_LOGGED_IN = "is_logged_in"
     }
 }

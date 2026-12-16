@@ -16,6 +16,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chotodokan.app.data.local.SettingsStore
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -159,8 +160,7 @@ class MainActivityFlowTest {
     }
 
     private fun setLoggedIn() {
-        context.getSharedPreferences(SettingsStore.PREFS_NAME, Context.MODE_PRIVATE)
-            .edit().putBoolean("is_logged_in", true).commit()
+        runBlocking { assertTrue(SettingsStore(context).setLoggedIn(true)) }
     }
 
     private fun MainActivity.login(username: String, password: String) {
