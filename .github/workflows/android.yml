@@ -31,6 +31,20 @@ jobs:
       - name: Unit tests (JVM + Robolectric on API 26 and 35)
         run: ./gradlew testDebugUnitTest --stacktrace
 
+      - name: Show generated Room schema
+        if: always()
+        run: |
+          for f in app/schemas/*/*.json; do echo "=== $f"; cat "$f"; echo; done || true
+
+      - name: Check the committed Room schema is up to date
+        run: |
+          git status --porcelain -- app/schemas
+          if [ -n "$(git status --porcelain -- app/schemas)" ]; then
+            echo "::error::app/schemas differs from the schema Room generated. Commit the generated JSON."
+            git diff -- app/schemas
+            exit 1
+          fi
+
       - name: Lint
         run: |
           ./gradlew lintDebug
