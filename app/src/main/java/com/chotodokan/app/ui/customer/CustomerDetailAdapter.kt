@@ -1,7 +1,10 @@
 package com.chotodokan.app.ui.customer
 
+import android.util.TypedValue
 import android.view.LayoutInflater
+import android.view.View
 import android.view.ViewGroup
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -14,8 +17,10 @@ import com.chotodokan.app.databinding.ItemNoteTextBinding
 import com.chotodokan.app.databinding.ItemSectionTitleBinding
 import com.chotodokan.app.domain.customer.DueStatus
 
-/** The কাস্টমার বিস্তারিত list: header with the due, then invoice and payment rows. */
-class CustomerDetailAdapter : ListAdapter<CustomerDetailItem, CustomerDetailAdapter.Holder>(Diff) {
+/** The কাস্টমার বিস্তারিত list: header with the due, then invoice and payment rows. Invoice rows open the invoice. */
+class CustomerDetailAdapter(
+    private val onInvoiceClick: (invoiceId: Long) -> Unit,
+) : ListAdapter<CustomerDetailItem, CustomerDetailAdapter.Holder>(Diff) {
 
     override fun getItemViewType(position: Int): Int = when (getItem(position)) {
         is CustomerDetailItem.Header -> TYPE_HEADER
@@ -37,7 +42,7 @@ class CustomerDetailAdapter : ListAdapter<CustomerDetailItem, CustomerDetailAdap
 
     override fun onBindViewHolder(holder: Holder, position: Int) = holder.bind(getItem(position))
 
-    class Holder(private val binding: ViewBinding) : RecyclerView.ViewHolder(binding.root) {
+    inner class Holder(private val binding: ViewBinding) : RecyclerView.ViewHolder(binding.root) {
 
         fun bind(item: CustomerDetailItem) {
             val context = binding.root.context
@@ -59,6 +64,10 @@ class CustomerDetailAdapter : ListAdapter<CustomerDetailItem, CustomerDetailAdap
                     rowDetail.isVisible = false
                     rowStatus.isVisible = item.isCancelled
                     rowStatus.setText(R.string.invoice_status_cancelled)
+                    root.setOnClickListener { onInvoiceClick(item.id) }
+                    root.isClickable = true
+                    root.isFocusable = true
+                    root.foreground = selectableBackground(root)
                 }
                 is CustomerDetailItem.Payment -> with(binding as ItemHistoryRowBinding) {
                     rowTitle.text = context.getString(R.string.payment_row_title, item.dateText)
@@ -71,9 +80,19 @@ class CustomerDetailAdapter : ListAdapter<CustomerDetailItem, CustomerDetailAdap
                     rowDetail.text = details.joinToString("\n")
                     rowStatus.isVisible = item.isVoided
                     rowStatus.setText(R.string.payment_row_voided)
+                    root.setOnClickListener(null)
+                    root.isClickable = false
+                    root.isFocusable = false
+                    root.foreground = null
                 }
             }
         }
+    }
+
+    private fun selectableBackground(view: View): android.graphics.drawable.Drawable? {
+        val value = TypedValue()
+        view.context.theme.resolveAttribute(android.R.attr.selectableItemBackground, value, true)
+        return AppCompatResources.getDrawable(view.context, value.resourceId)
     }
 
     private object Diff : DiffUtil.ItemCallback<CustomerDetailItem>() {

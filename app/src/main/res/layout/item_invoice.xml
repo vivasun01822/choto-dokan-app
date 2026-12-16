@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One invoice row: number and date, customer, total, and "বাতিল" as words (never colour alone). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/invoiceRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    android:foreground="?attr/selectableItemBackground"
+    android:minHeight="@dimen/product_row_min_height"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_padding"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/screen_padding"
+    android:paddingBottom="@dimen/space_small">
+
+    <TextView
+        android:id="@+id/invoiceTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        android:textStyle="bold"
+        tools:text="ইনভয়েস ২০২৬-০০০১ · ১৬/১২/২০২৬" />
+
+    <TextView
+        android:id="@+id/invoiceCustomer"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+        tools:text="রহিম মিয়া" />
+
+    <TextView
+        android:id="@+id/invoiceTotal"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Amount"
+        tools:text="মোট ৳২৪০" />
+
+    <TextView
+        android:id="@+id/invoiceStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/invoice_status_cancelled"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+        android:textStyle="bold"
+        android:visibility="gone" />
+</LinearLayout>

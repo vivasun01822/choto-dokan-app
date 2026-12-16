@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder home. Dashboard cards and shortcut buttons arrive in later milestones. -->
+<!-- Placeholder home with the নতুন ইনভয়েস shortcut. Dashboard cards arrive with reports (M8). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
@@ -17,6 +17,13 @@
             android:layout_height="wrap_content"
             android:text="@string/home_welcome"
             android:textAppearance="@style/TextAppearance.ChotoDokan.Title" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/newInvoiceButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:text="@string/home_new_invoice_button" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/settingsButton"

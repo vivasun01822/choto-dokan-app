@@ -34,6 +34,10 @@ interface PaymentDao {
     @Query("SELECT COALESCE(SUM(amount_paisa), 0) FROM customer_payments WHERE invoice_id = :invoiceId")
     suspend fun sumForInvoice(invoiceId: Long): Long
 
+    /** Live sum of the payments made towards one invoice (ইনভয়েস বিস্তারিত, M5). */
+    @Query("SELECT COALESCE(SUM(amount_paisa), 0) FROM customer_payments WHERE invoice_id = :invoiceId")
+    fun observeSumForInvoice(invoiceId: Long): Flow<Long>
+
     @Query("SELECT * FROM customer_payments WHERE id = :id")
     suspend fun getById(id: Long): CustomerPaymentEntity?
 }

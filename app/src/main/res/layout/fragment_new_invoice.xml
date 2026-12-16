@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  নতুন ইনভয়েস: customer, lines (− / + and price per line), ছাড়, জমা and the live totals,
+  then the save button at the bottom within thumb reach.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/newInvoiceScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingTop="@dimen/space_medium"
+            android:paddingBottom="@dimen/space_medium">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:accessibilityHeading="true"
+                android:text="@string/invoice_customer_heading"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/customerNameText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:text="সাধারণ ক্রেতা" />
+
+            <TextView
+                android:id="@+id/walkInNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:text="@string/invoice_walk_in_note"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/chooseCustomerButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginTop="@dimen/space_small"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:text="@string/invoice_choose_customer_button" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginTop="@dimen/space_large"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:accessibilityHeading="true"
+                android:text="@string/invoice_items_heading"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/noLinesText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:text="@string/invoice_no_lines"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/lineList"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:nestedScrollingEnabled="false"
+                app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+            <TextView
+                android:id="@+id/linesError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+                android:visibility="gone" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/addProductButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginTop="@dimen/space_small"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:text="@string/invoice_add_product_button" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/discountLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginTop="@dimen/space_large"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:hint="@string/invoice_discount_label"
+                app:prefixText="@string/currency_prefix">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/discountInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:digits="0123456789০১২৩৪৫৬৭৮৯.,"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionNext"
+                    android:inputType="numberDecimal"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_amount" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/paidLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginTop="@dimen/space_medium"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:hint="@string/invoice_paid_label"
+                app:prefixText="@string/currency_prefix">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/paidInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:digits="0123456789০১২৩৪৫৬৭৮৯.,"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionDone"
+                    android:inputType="numberDecimal"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_amount" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/fullPaidButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginTop="@dimen/space_small"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:text="@string/invoice_full_paid_button" />
+
+            <LinearLayout
+                android:id="@+id/summaryBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginTop="@dimen/space_large"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:accessibilityLiveRegion="polite"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/subtotalText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    tools:text="উপমোট: ৳২৪০" />
+
+                <TextView
+                    android:id="@+id/discountText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    tools:text="ছাড়: ৳০" />
+
+                <TextView
+                    android:id="@+id/totalText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount"
+                    tools:text="মোট: ৳২৪০" />
+
+                <TextView
+                    android:id="@+id/paidText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    tools:text="জমা: ৳১০০" />
+
+                <TextView
+                    android:id="@+id/dueText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount"
+                    tools:text="বাকি: ৳১৪০" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tooLargeError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/screen_padding"
+                android:layout_marginEnd="@dimen/screen_padding"
+                android:text="@string/invoice_error_too_large"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+                android:visibility="gone" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/createButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_padding"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_marginEnd="@dimen/screen_padding"
+        android:layout_marginBottom="@dimen/space_medium"
+        android:text="@string/invoice_create_button" />
+</LinearLayout>

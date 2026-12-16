@@ -73,7 +73,65 @@
         android:id="@+id/invoiceListFragment"
         android:name="com.chotodokan.app.ui.invoice.InvoiceListFragment"
         android:label="@string/title_invoices"
-        tools:layout="@layout/fragment_placeholder" />
+        tools:layout="@layout/fragment_invoice_list" />
+
+    <!-- নতুন ইনভয়েস; the pickers hand their choice back through this entry's SavedStateHandle. -->
+    <fragment
+        android:id="@+id/newInvoiceFragment"
+        android:name="com.chotodokan.app.ui.invoice.NewInvoiceFragment"
+        android:label="@string/title_new_invoice"
+        tools:layout="@layout/fragment_new_invoice">
+        <action
+            android:id="@+id/action_new_invoice_to_pick_product"
+            app:destination="@id/invoiceProductPickerFragment" />
+        <action
+            android:id="@+id/action_new_invoice_to_pick_customer"
+            app:destination="@id/invoiceCustomerPickerFragment" />
+    </fragment>
+
+    <action
+        android:id="@+id/action_global_new_invoice"
+        app:destination="@id/newInvoiceFragment" />
+
+    <fragment
+        android:id="@+id/invoiceProductPickerFragment"
+        android:name="com.chotodokan.app.ui.invoice.InvoiceProductPickerFragment"
+        android:label="@string/title_pick_product"
+        tools:layout="@layout/fragment_pick_list" />
+
+    <fragment
+        android:id="@+id/invoiceCustomerPickerFragment"
+        android:name="com.chotodokan.app.ui.invoice.InvoiceCustomerPickerFragment"
+        android:label="@string/title_pick_customer"
+        tools:layout="@layout/fragment_pick_list" />
+
+    <!-- One invoice: lines, totals, payments; টাকা জমা and বাতিল. -->
+    <fragment
+        android:id="@+id/invoiceDetailFragment"
+        android:name="com.chotodokan.app.ui.invoice.InvoiceDetailFragment"
+        android:label="@string/title_invoice_detail"
+        tools:layout="@layout/fragment_invoice_detail">
+        <argument
+            android:name="invoiceId"
+            app:argType="long" />
+        <action
+            android:id="@+id/action_invoice_detail_to_cancel"
+            app:destination="@id/invoiceCancelFragment" />
+    </fragment>
+
+    <action
+        android:id="@+id/action_global_invoice_detail"
+        app:destination="@id/invoiceDetailFragment" />
+
+    <fragment
+        android:id="@+id/invoiceCancelFragment"
+        android:name="com.chotodokan.app.ui.invoice.InvoiceCancelFragment"
+        android:label="@string/title_invoice_cancel"
+        tools:layout="@layout/fragment_invoice_cancel">
+        <argument
+            android:name="invoiceId"
+            app:argType="long" />
+    </fragment>
 
     <fragment
         android:id="@+id/customerListFragment"

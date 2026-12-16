@@ -14,9 +14,10 @@ import com.chotodokan.app.R
 import com.chotodokan.app.databinding.FragmentCustomerDetailBinding
 import com.chotodokan.app.ui.common.appContainer
 import com.chotodokan.app.ui.common.savedStateViewModelFactory
+import com.chotodokan.app.ui.invoice.InvoiceDetailViewModel
 import kotlinx.coroutines.launch
 
-/** কাস্টমার বিস্তারিত: due, invoice and payment history, "টাকা জমা" and "তথ্য বদলান". */
+/** কাস্টমার বিস্তারিত: due, invoice and payment history (an invoice row opens it), "টাকা জমা" and "তথ্য বদলান". */
 class CustomerDetailFragment : Fragment(R.layout.fragment_customer_detail) {
 
     private val viewModel: CustomerDetailViewModel by viewModels {
@@ -31,7 +32,12 @@ class CustomerDetailFragment : Fragment(R.layout.fragment_customer_detail) {
         super.onViewCreated(view, savedInstanceState)
         val b = FragmentCustomerDetailBinding.bind(view)
         binding = b
-        val adapter = CustomerDetailAdapter()
+        val adapter = CustomerDetailAdapter(onInvoiceClick = { invoiceId ->
+            findNavController().navigate(
+                R.id.action_global_invoice_detail,
+                bundleOf(InvoiceDetailViewModel.ARG_INVOICE_ID to invoiceId),
+            )
+        })
         b.detailList.adapter = adapter
 
         b.editButton.setOnClickListener {
