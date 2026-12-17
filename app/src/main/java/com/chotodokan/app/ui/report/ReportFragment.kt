@@ -32,12 +32,16 @@ class ReportFragment : Fragment(R.layout.fragment_report) {
 
     private var binding: FragmentReportBinding? = null
 
+    /** True while [render] checks a chip, so that is not taken as the owner's tap. */
+    private var renderingPeriod = false
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val b = FragmentReportBinding.bind(view)
         binding = b
 
         b.periodGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            if (renderingPeriod) return@setOnCheckedStateChangeListener
             when (checkedIds.firstOrNull()) {
                 R.id.periodToday -> viewModel.onPeriodSelected(ReportPeriod.TODAY)
                 R.id.periodMonth -> viewModel.onPeriodSelected(ReportPeriod.THIS_MONTH)
@@ -64,7 +68,12 @@ class ReportFragment : Fragment(R.layout.fragment_report) {
             ReportPeriod.THIS_MONTH -> R.id.periodMonth
             ReportPeriod.CUSTOM -> R.id.periodCustom
         }
-        if (b.periodGroup.checkedChipId != chipId) b.periodGroup.check(chipId)
+        if (b.periodGroup.checkedChipId != chipId) {
+            // A state from before the owner's tap must not switch the period back.
+            renderingPeriod = true
+            b.periodGroup.check(chipId)
+            renderingPeriod = false
+        }
 
         b.customBox.isVisible = state.period == ReportPeriod.CUSTOM
         b.startDateButton.text = getString(R.string.report_start_button, ReportViewModel.dayText(state.customDays.start))

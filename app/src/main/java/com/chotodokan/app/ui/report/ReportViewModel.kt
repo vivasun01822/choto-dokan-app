@@ -102,22 +102,25 @@ class ReportViewModel(
     fun today(): LocalDate = DayRange.dayOf(clock(), zone())
 
     fun onPeriodSelected(period: ReportPeriod) {
+        // The period first, so no state in between shows the old period with new days.
+        if (currentPeriod() != period) savedState[KEY_PERIOD] = period.name
         if (period == ReportPeriod.CUSTOM && savedState.get<Long>(KEY_START) == null) {
             saveCustom(DayRange.defaultCustom(clock(), zone()))
         }
-        if (currentPeriod() != period) savedState[KEY_PERIOD] = period.name
     }
 
     /** A new start day; the end day moves along when the start passes it. */
     fun onStartPicked(day: LocalDate) {
-        saveCustom(customDays(clock(), zone()).withStart(day))
+        val days = customDays(clock(), zone()).withStart(day)
         onPeriodSelected(ReportPeriod.CUSTOM)
+        saveCustom(days)
     }
 
     /** A new end day; the start day moves along when the end is before it. */
     fun onEndPicked(day: LocalDate) {
-        saveCustom(customDays(clock(), zone()).withEnd(day))
+        val days = customDays(clock(), zone()).withEnd(day)
         onPeriodSelected(ReportPeriod.CUSTOM)
+        saveCustom(days)
     }
 
     private fun saveCustom(days: DayRange) {

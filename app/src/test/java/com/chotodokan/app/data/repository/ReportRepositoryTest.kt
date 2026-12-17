@@ -196,8 +196,11 @@ class ReportRepositoryTest {
         ).use { cursor ->
             buildList { while (cursor.moveToNext()) add(cursor.getString(cursor.getColumnIndexOrThrow("detail"))) }
         }
+        // Every read of invoices by period goes through the date index; looking up a payment's
+        // invoice by its id is fine. Older SQLite writes "SEARCH TABLE invoices AS i".
         val invoiceReads = plan.filter { Regex("""(SCAN|SEARCH)( TABLE)? (invoices|i)\b""").containsMatchIn(it) }
-        assertTrue(plan.toString(), invoiceReads.isNotEmpty())
+            .filterNot { "PRIMARY KEY" in it }
+        assertEquals(plan.toString(), 7, invoiceReads.size)
         assertTrue(plan.toString(), invoiceReads.all { "index_invoices_invoice_date" in it })
     }
 
