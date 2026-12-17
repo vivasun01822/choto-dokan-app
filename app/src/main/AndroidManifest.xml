@@ -4,6 +4,16 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <!--
+      Android 11+ hides other apps unless the app says what it looks for. "বলে লিখুন" (ADR-11)
+      checks that a speech recogniser exists before opening it.
+    -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+    </queries>
+
+    <!--
       No cloud backup: Android's automatic backup would copy shop data to Google's servers.
       allowBackup covers Android 8-11; data_extraction_rules covers Android 12+, where
       phone-to-phone transfer (cable or local) is still allowed. The app has its own

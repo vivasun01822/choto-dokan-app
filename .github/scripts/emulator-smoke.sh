@@ -2,13 +2,15 @@
 # Device check: install, wrong login, correct login, restart (Milestone 1),
 # add a product and see it after a restart (Milestone 3), add a customer (Milestone 4),
 # sell to them, see the due, cancel the invoice (Milestone 5), share and print invoice PDFs,
-# including a 50-line invoice added straight to the database (Milestone 6), logout.
+# including a 50-line invoice added straight to the database (Milestone 6), voice entry with and
+# without a speech recogniser (Milestone 7), logout.
 # The PDFs are copied to <output-dir>/pdf/ for check-pdfs.sh.
-# Usage: emulator-smoke.sh <apk> <output-dir>
+# Usage: emulator-smoke.sh <apk> <output-dir> [fake-recognizer-apk]
 set -euo pipefail
 
 APK="$1"
 OUT="$2"
+FAKE_RECOGNIZER_APK="${3:-}"
 PKG="com.chotodokan.app"
 PASSWORD="123456"   # Must match AuthCredentials (see MainActivityFlowTest).
 mkdir -p "$OUT"
@@ -384,6 +386,74 @@ back_to_invoice
 share_pdf "invoice-$YEAR-0900.pdf" fifty-lines
 adb shell input keyevent 4
 sleep 1
+tap_id "$PKG:id/homeFragment"
+wait_id settingsButton || fail "home not shown"
+
+log "Voice entry"
+# Emulators have no microphone. Without a recogniser the button must say so and typing still works;
+# then testing/fake-recognizer stands in for one and "hears" "লাল বালতি একশো বিশ টাকা".
+RECOGNIZERS="$(adb shell pm query-activities -a android.speech.action.RECOGNIZE_SPEECH 2>/dev/null | tr -d '\r' || true)"
+echo "recognisers on this emulator:"; echo "$RECOGNIZERS" | grep -E "packageName|name=" || echo "(none)"
+open_new_product_form() {
+  tap_id "$PKG:id/productListFragment"
+  wait_id newProductButton || fail "product list not shown"
+  tap_id "$PKG:id/newProductButton"
+  wait_id voiceButton || fail "voice button not shown on the product form"
+}
+back_to_product_form() {
+  local i
+  for i in 1 2 3; do
+    has_id voiceButton && return 0
+    adb shell input keyevent 4
+    sleep 2
+  done
+  wait_id voiceButton || fail "did not return to the product form"
+}
+if echo "$RECOGNIZERS" | grep -q "packageName="; then
+  log "This emulator has its own recogniser: tap, back out, check the form is still there"
+  open_new_product_form
+  tap_id "$PKG:id/voiceButton"
+  sleep 4
+  screenshot 21-voice-own-recognizer
+  back_to_product_form
+  wait_id saveButton || fail "product form gone after the recogniser"
+else
+  log "No recogniser: the button says so"
+  open_new_product_form
+  tap_id "$PKG:id/voiceButton"
+  wait_text "এই ফোনে ভয়েস চালু নেই, হাতে লিখুন" || fail "no-voice message not shown"
+  has_id saveButton || fail "left the product form after tapping the voice button"
+  screenshot 21-voice-unavailable
+  adb shell input keyevent 4
+  sleep 1
+  wait_id newProductButton || fail "Back did not return to the product list"
+
+  if [ -n "$FAKE_RECOGNIZER_APK" ]; then
+    log "Fake recogniser fills name and sale price; the owner types the cost and saves"
+    adb install -r "$FAKE_RECOGNIZER_APK"
+    tap_id "$PKG:id/homeFragment"
+    wait_id settingsButton || fail "home not shown"
+    open_new_product_form
+    tap_id "$PKG:id/voiceButton"
+    wait_text "লাল বালতি" || fail "voice did not fill the product name"
+    wait_text "১২০" || fail "voice did not fill the sale price"
+    wait_text "শুনেছি: “লাল বালতি একশো বিশ টাকা”" || fail "heard text not shown"
+    adb logcat -d -s FakeRecognizer | tail -3
+    adb logcat -d -s FakeRecognizer | grep -q "language=bn-BD preferOffline=true" \
+      || fail "recogniser was not asked for bn-BD, offline preferred"
+    screenshot 22-voice-filled
+    tap_id_scrolling "$PKG:id/costPriceInput"
+    adb shell input text "90"
+    hide_keyboard
+    tap_id_scrolling "$PKG:id/saveButton"
+    wait_id newProductButton || fail "did not return to the product list after saving the voice product"
+    wait_text "লাল বালতি" || fail "voice product not listed"
+    screenshot 23-voice-product-list
+    adb uninstall com.chotodokan.fakerecognizer >/dev/null || true
+  else
+    echo "no fake recogniser APK given; skipped the filled-form check"
+  fi
+fi
 tap_id "$PKG:id/homeFragment"
 wait_id settingsButton || fail "home not shown"
 
