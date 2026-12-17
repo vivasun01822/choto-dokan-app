@@ -4,6 +4,8 @@ import android.content.Context
 import com.chotodokan.app.data.db.AppDatabase
 import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.local.SettingsStore
+import com.chotodokan.app.data.repository.BackupOperations
+import com.chotodokan.app.data.repository.BackupRepository
 import com.chotodokan.app.data.repository.CalculationRepository
 import com.chotodokan.app.data.repository.CustomerRepository
 import com.chotodokan.app.data.repository.InvoiceRepository
@@ -39,6 +41,12 @@ class AppContainer(context: Context) {
 
     /** Sales and profit totals for the রিপোর্ট screen and the home cards (M8). */
     val reportRepository: ReportRepository by lazy { ReportRepository(database) }
+
+    /** Backup and restore (M10). A `var` so screen tests can swap in a fake. */
+    var backupOperations: BackupOperations by LazyVar { BackupRepository(appContext, database, settingsStore) }
+
+    /** Restarts the app after a restore (M10). A `var` so tests can record the restart instead. */
+    var appRestarter: AppRestarter by LazyVar { ProcessAppRestarter(appContext) }
 
     /** Invoice PDFs for sharing and printing (M6). A `var` so screen tests can swap in a fake renderer. */
     var invoicePdfMaker: InvoicePdfMaker by LazyVar { InvoicePdfExporter(appContext, invoiceRepository, settingsStore) }

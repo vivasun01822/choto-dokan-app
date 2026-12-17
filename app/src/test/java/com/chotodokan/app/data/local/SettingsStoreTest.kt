@@ -5,7 +5,9 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -37,5 +39,26 @@ class SettingsStoreTest {
         assertTrue(store.setLoggedIn(false))
 
         assertFalse(SettingsStore(context, dispatcher).isLoggedIn())
+    }
+
+    @Test
+    fun lastBackup_isNullUntilSaved() = runTest(dispatcher) {
+        assertNull(SettingsStore(context, dispatcher).lastBackupAt())
+
+        assertTrue(SettingsStore(context, dispatcher).setLastBackupAt(1_765_000_000_000L))
+
+        assertEquals(1_765_000_000_000L, SettingsStore(context, dispatcher).lastBackupAt())
+    }
+
+    @Test
+    fun restoreNotice_isGivenOnceThenForgotten() {
+        assertNull(SettingsStore(context, dispatcher).takeRestoreNotice())
+        assertTrue(SettingsStore(context, dispatcher).setRestoreNotice(RestoreNotice.ROLLED_BACK))
+
+        // The restarted app reads it with a new instance.
+        val restarted = SettingsStore(context, dispatcher)
+        assertEquals(RestoreNotice.ROLLED_BACK, restarted.takeRestoreNotice())
+        assertNull(restarted.takeRestoreNotice())
+        assertNull(SettingsStore(context, dispatcher).takeRestoreNotice())
     }
 }

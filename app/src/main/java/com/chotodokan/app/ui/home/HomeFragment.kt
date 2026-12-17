@@ -18,7 +18,7 @@ import kotlinx.coroutines.launch
 
 /**
  * হোম (Milestone 8): cards for আজকের বিক্রি, আজকের লাভ and মোট বাকি, then the big buttons
- * নতুন ইনভয়েস, রিপোর্ট, হিসাব (M9) and সেটিংস. ব্যাকআপ joins them in M10.
+ * নতুন ইনভয়েস, রিপোর্ট, হিসাব (M9), ব্যাকআপ (M10) and সেটিংস.
  */
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
@@ -37,6 +37,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         binding.calculatorButton.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_calculator)
+        }
+        binding.backupButton.setOnClickListener {
+            findNavController().navigate(R.id.action_home_to_backup)
         }
         binding.settingsButton.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_settings)

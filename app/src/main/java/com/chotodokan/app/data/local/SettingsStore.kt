@@ -10,6 +10,8 @@ import kotlinx.coroutines.withContext
  * Small key-value settings backed by SharedPreferences (ADR-13).
  * Milestone 1 stores the login session flag. Milestone 6 reads the shop's name, address and phone
  * for the invoice PDF header; the screen that edits them comes with the settings in Milestone 11.
+ * Milestone 10 keeps the time of the last backup and a one-time notice shown after a restore
+ * restarts the app. None of these values is replaced by a restore except the shop details.
  */
 class SettingsStore(
     context: Context,
@@ -45,7 +47,30 @@ class SettingsStore(
             .commit()
     }
 
+    /** When the last backup was written (epoch milliseconds), or null if never (M10). */
+    fun lastBackupAt(): Long? = prefs.getLong(KEY_LAST_BACKUP_AT, 0L).takeIf { it > 0 }
+
+    suspend fun setLastBackupAt(epochMillis: Long): Boolean = withContext(ioDispatcher) {
+        prefs.edit().putLong(KEY_LAST_BACKUP_AT, epochMillis).commit()
+    }
+
+    /**
+     * Saved just before a restore restarts the app, so the restarted app can say how it went.
+     * Written with `commit()` because the process ends right after.
+     */
+    fun setRestoreNotice(notice: RestoreNotice): Boolean =
+        prefs.edit().putString(KEY_RESTORE_NOTICE, notice.name).commit()
+
+    /** Returns the notice saved by [setRestoreNotice] once, then forgets it. */
+    fun takeRestoreNotice(): RestoreNotice? {
+        val name = prefs.getString(KEY_RESTORE_NOTICE, null) ?: return null
+        prefs.edit().remove(KEY_RESTORE_NOTICE).commit()
+        return RestoreNotice.entries.firstOrNull { it.name == name }
+    }
+
     companion object {
+        private const val KEY_LAST_BACKUP_AT = "last_backup_at"
+        private const val KEY_RESTORE_NOTICE = "restore_notice"
         private const val PREFS_NAME = "choto_dokan_settings"
         private const val KEY_LOGGED_IN = "is_logged_in"
         private const val KEY_SHOP_NAME = "shop_name"
@@ -60,3 +85,15 @@ data class ShopInfo(
     val address: String? = null,
     val phone: String? = null,
 )
+
+/** How a restore ended, told to the owner once the app has restarted (M10). */
+enum class RestoreNotice {
+    /** The backup's data is now in the app. */
+    RESTORED,
+
+    /** Replacing the data failed; the data from before the restore was put back. */
+    ROLLED_BACK,
+
+    /** Replacing the data failed and putting the old data back failed too. */
+    FAILED,
+}

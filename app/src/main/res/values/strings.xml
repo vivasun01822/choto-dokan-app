@@ -24,6 +24,7 @@
     <string name="title_report">রিপোর্ট</string>
     <string name="title_calculator">হিসাব</string>
     <string name="title_calculator_history">হিসাবের ইতিহাস</string>
+    <string name="title_backup">ব্যাকআপ</string>
 
     <!-- Bottom navigation -->
     <string name="tab_home">হোম</string>
@@ -63,6 +64,7 @@
     <string name="home_new_invoice_button">নতুন ইনভয়েস</string>
     <string name="home_report_button">রিপোর্ট</string>
     <string name="home_calculator_button">হিসাব</string>
+    <string name="home_backup_button">ব্যাকআপ</string>
 
     <!-- Report (M8) -->
     <string name="report_period_today">আজ</string>
@@ -429,4 +431,30 @@
     <string name="calculator_history_clear_yes">হ্যাঁ, সব মুছুন</string>
     <string name="calculator_history_cleared">হিসাবের ইতিহাস মুছে ফেলা হয়েছে</string>
     <string name="calculator_history_clear_failed">মুছে ফেলা যায়নি, আবার চেষ্টা করুন</string>
+
+    <!-- ব্যাকআপ (M10) -->
+    <string name="backup_last">শেষ ব্যাকআপ: %1$s</string>
+    <string name="backup_never">এখনো কোনো ব্যাকআপ নেওয়া হয়নি</string>
+    <string name="backup_explain">ব্যাকআপ ফাইলে সব পণ্য (ছবিসহ), কাস্টমার, ইনভয়েস, টাকা জমা আর হিসাবের ইতিহাস থাকে। ফাইলটি ফোনের বাইরেও রাখুন, যেমন Google Drive-এ বা অন্য ফোনে, যাতে ফোন হারালে বা নষ্ট হলেও তথ্য থাকে।</string>
+    <string name="backup_button">ব্যাকআপ নিন</string>
+    <string name="restore_explain">রিস্টোর করলে এই ফোনের বর্তমান সব তথ্যের জায়গায় ব্যাকআপ ফাইলের তথ্য আসবে।</string>
+    <string name="restore_button">রিস্টোর করুন</string>
+    <string name="backup_working">ব্যাকআপ তৈরি হচ্ছে…</string>
+    <string name="restore_checking">ব্যাকআপ ফাইলটি পরীক্ষা করা হচ্ছে…</string>
+    <string name="restore_working">রিস্টোর হচ্ছে… অ্যাপ বন্ধ করবেন না</string>
+    <string name="backup_done">ব্যাকআপ সফল হয়েছে। ফাইলে আছে পণ্য %1$sটি, কাস্টমার %2$s জন, ইনভয়েস %3$sটি, ছবি %4$sটি।</string>
+    <string name="backup_error_storage_full">জায়গা নেই, তাই ব্যাকআপ নেওয়া যায়নি। জায়গা খালি করে বা অন্য জায়গায় রেখে আবার চেষ্টা করুন।</string>
+    <string name="backup_error_write">ব্যাকআপ ফাইলটি লেখা যায়নি। আবার চেষ্টা করুন, বা অন্য জায়গায় রাখুন।</string>
+    <string name="backup_error_damaged">অ্যাপের তথ্যে সমস্যা পাওয়া গেছে, তাই ব্যাকআপ নেওয়া যায়নি। আগের ব্যাকআপ ফাইলগুলো মুছবেন না।</string>
+    <string name="restore_confirm_title">রিস্টোর করবেন?</string>
+    <string name="restore_confirm_message">বর্তমান সব তথ্য মুছে এই ব্যাকআপের তথ্য আসবে। নিশ্চিত?\n\nব্যাকআপের সময়: %1$s\nপণ্য %2$sটি, কাস্টমার %3$s জন, ইনভয়েস %4$sটি, ছবি %5$sটি</string>
+    <string name="restore_confirm_yes">হ্যাঁ, রিস্টোর করুন</string>
+    <string name="restore_error_open">ফাইলটি খোলা যায়নি। আবার চেষ্টা করুন। বর্তমান তথ্য যেমন ছিল তেমনই আছে।</string>
+    <string name="restore_error_not_backup">এই ফাইলটি ছোট দোকানের ব্যাকআপ নয়, বা ফাইলটি নষ্ট হয়ে গেছে। বর্তমান তথ্য যেমন ছিল তেমনই আছে।</string>
+    <string name="restore_error_newer">এই ব্যাকআপটি ছোট দোকানের নতুন সংস্করণে তৈরি। আগে অ্যাপটি হালনাগাদ করুন, তারপর রিস্টোর করুন। বর্তমান তথ্য যেমন ছিল তেমনই আছে।</string>
+    <string name="restore_error_storage_full">ফোনে জায়গা নেই, তাই রিস্টোর করা যায়নি। জায়গা খালি করে আবার চেষ্টা করুন। বর্তমান তথ্য যেমন ছিল তেমনই আছে।</string>
+    <string name="restore_error_failed">রিস্টোর করা যায়নি, আবার চেষ্টা করুন। বর্তমান তথ্য যেমন ছিল তেমনই আছে।</string>
+    <string name="restore_notice_done">রিস্টোর সফল হয়েছে। ব্যাকআপের সব তথ্য ফিরে এসেছে।</string>
+    <string name="restore_notice_rolled_back">রিস্টোর শেষ করা যায়নি। আগের তথ্য ফিরিয়ে আনা হয়েছে, কিছু হারায়নি।</string>
+    <string name="restore_notice_failed">রিস্টোর শেষ করা যায়নি, আর আগের তথ্যও পুরোপুরি ফেরানো যায়নি। ব্যাকআপ ফাইলটি দিয়ে আবার রিস্টোর করুন।</string>
 </resources>
