@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Folders shared through FileProvider. Camera photos only (M3); invoice PDFs are added in M6. -->
+<!-- Folders shared through FileProvider: camera photos (M3) and invoice PDFs (M6). -->
 <paths>
     <cache-path
         name="camera"
         path="camera/" />
+    <!-- Must match InvoicePdfExporter.DIRECTORY. -->
+    <cache-path
+        name="invoices"
+        path="invoices/" />
 </paths>

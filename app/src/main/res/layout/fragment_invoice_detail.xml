@@ -175,6 +175,30 @@
         android:paddingEnd="@dimen/screen_padding"
         android:paddingBottom="@dimen/space_medium">
 
+        <LinearLayout
+            android:id="@+id/pdfButtons"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_small"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <!-- One under the other: side by side, the large text wrapped onto two lines. -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/shareButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/pdf_share_button" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/printButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/pdf_print_button" />
+        </LinearLayout>
+
         <com.google.android.material.button.MaterialButton
             android:id="@+id/cancelButton"
             style="@style/Widget.ChotoDokan.Button.Outlined"
