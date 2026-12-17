@@ -223,10 +223,24 @@ start_app() {
   sleep 2
 }
 
+# Taps a text field until it has the focus, so typed text cannot land in the field before
+# it. Right after the first tap the keyboard is still opening and moves the form, which can
+# make the next tap miss (seen once on API 35: the password went into the username field).
+focus_field() {
+  local i
+  for i in 1 2 3; do
+    tap_id "$1"
+    dump_ui
+    grep -o "resource-id=\"$1\"[^>]*" "$OUT/ui.xml" | head -1 | grep -q 'focused="true"' && return 0
+    sleep 1
+  done
+  fail "could not focus $1"
+}
+
 type_login() {
-  tap_id "$PKG:id/usernameInput"
+  focus_field "$PKG:id/usernameInput"
   adb shell input text "dokan"
-  tap_id "$PKG:id/passwordInput"
+  focus_field "$PKG:id/passwordInput"
   adb shell input text "$1"
   adb shell input keyevent 66   # Enter submits the form.
   sleep 3
