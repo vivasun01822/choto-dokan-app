@@ -79,10 +79,11 @@ com.chotodokan.app
 │   ├── db        AppDatabase, Migrations.kt (no type converters needed so far)
 │   ├── entity    ProductEntity, CustomerEntity, InvoiceEntity, InvoiceItemEntity, CustomerPaymentEntity, CalculationEntity
 │   ├── dao       one DAO per aggregate
-│   ├── repository ProductRepository, CustomerRepository, InvoiceRepository, CalculationRepository, WriteResult (M2); ReportRepository (M8), BackupRepository (M10)
+│   ├── repository ProductRepository, CustomerRepository, InvoiceRepository, CalculationRepository, WriteResult (M2); ReportRepository (M8: `ReportDao` totals as `ReportTotals`), BackupRepository (M10)
 │   └── local     ImageStore, SettingsStore
-├── domain        BanglaDigits, BanglaDates, PhoneNumbers, NameRules, money/ (MoneyFormatter, MoneyParser), invoice/ (InvoiceCalculator, InvoiceNumbers, InvoiceDraft, InvoiceFormValidator, QuantityInput, CancelReason, InvoiceDateFilter), product/ (ProductFormValidator, ProductUnits), customer/ (CustomerFormValidator, PaymentInputValidator, DueStatus), image/ (ImageSizing), pdf/ (InvoicePagination), voice/ (BanglaNumberParser, VoiceProductParser; M7), auth/; later CalculatorEngine
+├── domain        BanglaDigits, BanglaDates, PhoneNumbers, NameRules, money/ (MoneyFormatter, MoneyParser), invoice/ (InvoiceCalculator, InvoiceNumbers, InvoiceDraft, InvoiceFormValidator, QuantityInput, CancelReason, InvoiceDateFilter), product/ (ProductFormValidator, ProductUnits), customer/ (CustomerFormValidator, PaymentInputValidator, DueStatus), image/ (ImageSizing), pdf/ (InvoicePagination), voice/ (BanglaNumberParser, VoiceProductParser; M7), report/ (ReportPeriod, DayRange; M8), auth/; later CalculatorEngine
 ├── ui            auth, home, product, invoice, customer, report, calculator, backup, settings, common
+│                 home/ (M8): HomeFragment + HomeViewModel (today's totals and মোট বাকি, live); report/ (M8): ReportFragment + ReportViewModel (period and picked days in SavedStateHandle)
 │                 invoice/ (M5): InvoiceList, NewInvoice, InvoiceProductPicker, InvoiceCustomerPicker, InvoiceDetail, InvoiceCancel (fragment + ViewModel each; the pickers reuse the product and customer list ViewModels and return the pick through the new invoice screen's SavedStateHandle)
 └── pdf           (M6) InvoicePdfContentFactory (texts from the invoice snapshot), InvoicePdfRenderer (PdfDocument + StaticLayout), InvoicePdfExporter (writes cacheDir/invoices/invoice-<number>.pdf; InvoicePdfMaker interface), InvoicePrintAdapter (PrintManager)
 ```

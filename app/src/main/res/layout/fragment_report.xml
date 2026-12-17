@@ -1,0 +1,308 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  রিপোর্ট (M8): period chips (আজ / এই মাস / তারিখ বাছুন), the two date buttons for তারিখ বাছুন,
+  the days covered and the totals table of active invoices. No primary action (docs/04 §4.2).
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <HorizontalScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:scrollbars="none">
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/periodGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:paddingStart="@dimen/screen_padding"
+            android:paddingTop="@dimen/space_small"
+            android:paddingEnd="@dimen/screen_padding"
+            app:selectionRequired="true"
+            app:singleLine="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/periodToday"
+                style="@style/Widget.ChotoDokan.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="@string/report_period_today" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/periodMonth"
+                style="@style/Widget.ChotoDokan.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="@string/report_period_month" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/periodCustom"
+                style="@style/Widget.ChotoDokan.Chip.Choice"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:checkable="true"
+                android:text="@string/report_period_custom" />
+        </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
+
+    <ScrollView
+        android:id="@+id/reportScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/screen_padding"
+            android:paddingTop="@dimen/space_small"
+            android:paddingEnd="@dimen/screen_padding"
+            android:paddingBottom="@dimen/screen_padding">
+
+            <LinearLayout
+                android:id="@+id/customBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/startDateButton"
+                    style="@style/Widget.ChotoDokan.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/endDateButton"
+                    style="@style/Widget.ChotoDokan.Button.Outlined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/periodText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title" />
+
+            <TextView
+                android:id="@+id/statusText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                android:visibility="gone" />
+
+            <LinearLayout
+                android:id="@+id/totalsTable"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:baselineAligned="true"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/invoiceCountLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/space_small"
+                    android:text="@string/report_invoice_count_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/invoiceCountValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:baselineAligned="true"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/salesLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/space_small"
+                    android:text="@string/report_sales_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/salesValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:baselineAligned="true"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/discountLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/space_small"
+                    android:text="@string/report_discount_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/discountValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:baselineAligned="true"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/costLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/space_small"
+                    android:text="@string/report_cost_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/costValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:baselineAligned="true"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/profitLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/space_small"
+                    android:text="@string/report_profit_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/profitValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:baselineAligned="true"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/duesCreatedLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/space_small"
+                    android:text="@string/report_dues_created_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/duesCreatedValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:baselineAligned="true"
+                android:minHeight="@dimen/touch_target_min"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/duesCollectedLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="@dimen/space_small"
+                    android:text="@string/report_dues_collected_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/duesCollectedValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="end"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
+            </LinearLayout>
+
+                <TextView
+                    android:id="@+id/cancelledNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_medium"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    android:visibility="gone" />
+
+                <TextView
+                    android:id="@+id/explanationText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_medium"
+                    android:text="@string/report_explanation"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

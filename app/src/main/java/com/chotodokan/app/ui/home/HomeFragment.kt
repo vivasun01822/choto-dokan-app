@@ -2,13 +2,29 @@ package com.chotodokan.app.ui.home
 
 import android.os.Bundle
 import android.view.View
+import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.chotodokan.app.R
 import com.chotodokan.app.databinding.FragmentHomeBinding
+import com.chotodokan.app.ui.common.appContainer
+import com.chotodokan.app.ui.common.viewModelFactory
+import kotlinx.coroutines.launch
 
-/** Placeholder home with the নতুন ইনভয়েস shortcut. Dashboard cards arrive with reports (M8). */
+/**
+ * হোম (Milestone 8): cards for আজকের বিক্রি, আজকের লাভ and মোট বাকি, then the big buttons
+ * নতুন ইনভয়েস, রিপোর্ট and সেটিংস. হিসাব and ব্যাকআপ join them in M9 and M10.
+ */
 class HomeFragment : Fragment(R.layout.fragment_home) {
+
+    private val viewModel: HomeViewModel by viewModels {
+        viewModelFactory { HomeViewModel(appContainer.reportRepository, appContainer.customerRepository) }
+    }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
@@ -16,8 +32,36 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.newInvoiceButton.setOnClickListener {
             findNavController().navigate(R.id.action_global_new_invoice)
         }
+        binding.reportButton.setOnClickListener {
+            findNavController().navigate(R.id.action_home_to_report)
+        }
         binding.settingsButton.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_settings)
         }
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.uiState.collect { state -> render(binding, state) }
+            }
+        }
+    }
+
+    private fun render(b: FragmentHomeBinding, state: HomeUiState) {
+        b.statusText.isVisible = state.isLoading || state.failed
+        b.statusText.setText(if (state.failed) R.string.home_load_failed else R.string.home_loading)
+        b.cards.isVisible = !state.isLoading && !state.failed
+        if (state.isLoading || state.failed) return
+
+        b.todaySalesValue.text = state.todaySales
+        b.todayInvoicesText.text = getString(
+            R.string.home_today_invoices,
+            getString(R.string.report_count_value, state.todayInvoiceCount),
+        )
+        b.todayProfitLabel.setText(if (state.isLoss) R.string.home_today_loss_label else R.string.home_today_profit_label)
+        b.todayProfitValue.text = state.todayProfit
+        // A loss is said in words (লোকসান) and shown in red, never by colour alone.
+        val profitColor = if (state.isLoss) R.color.error_red else R.color.brand_primary
+        b.todayProfitValue.setTextColor(ContextCompat.getColor(requireContext(), profitColor))
+        b.totalDueValue.text = state.totalDue
     }
 }

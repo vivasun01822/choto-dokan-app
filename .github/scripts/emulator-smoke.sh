@@ -3,7 +3,9 @@
 # add a product and see it after a restart (Milestone 3), add a customer (Milestone 4),
 # sell to them, see the due, cancel the invoice (Milestone 5), share and print invoice PDFs,
 # including a 50-line invoice added straight to the database (Milestone 6), voice entry with and
-# without a speech recogniser (Milestone 7), logout.
+# without a speech recogniser (Milestone 7), the home cards and the রিপোর্ট screen before and after
+# the cancel, and with 5,000 invoices added straight to the database, loading in under a second
+# (Milestone 8), logout.
 # The PDFs are copied to <output-dir>/pdf/ for check-pdfs.sh.
 # Usage: emulator-smoke.sh <apk> <output-dir> [fake-recognizer-apk]
 set -euo pipefail
@@ -135,6 +137,62 @@ share_pdf() {
   pull_pdf "$file" "$label"
 }
 
+# The app's database, copied out (debug build, so run-as works) to $OUT/db/ and back. The app is
+# stopped first so nothing writes meanwhile.
+DB=choto_dokan.db
+db_copy_out() {
+  mkdir -p "$OUT/db"
+  adb shell am force-stop "$PKG"
+  sleep 1
+  local f
+  for f in "$DB" "$DB-wal" "$DB-shm"; do
+    adb exec-out run-as "$PKG" cat "databases/$f" > "$OUT/db/$f" 2>/dev/null || true
+    [ -s "$OUT/db/$f" ] || rm -f "$OUT/db/$f"
+  done
+  [ -s "$OUT/db/$DB" ] || fail "could not copy the database out of the app"
+}
+db_copy_in() {
+  rm -f "$OUT/db/$DB-wal" "$OUT/db/$DB-shm"
+  adb shell run-as "$PKG" rm -f "databases/$DB-wal" "databases/$DB-shm"
+  # run-as cannot read files pushed by adb on every version, so pipe the file in on the device.
+  adb push "$OUT/db/$DB" "/data/local/tmp/$DB" >/dev/null
+  adb shell "cat /data/local/tmp/$DB | run-as $PKG sh -c 'cat > databases/$DB'"
+  adb shell rm -f "/data/local/tmp/$DB"
+  local size
+  size="$(adb shell run-as "$PKG" wc -c "databases/$DB" | tr -d '\r' | awk '{print $1}')"
+  [ "$size" = "$(wc -c < "$OUT/db/$DB")" ] || fail "database copy back failed ($size bytes on the device)"
+}
+
+# Waits for each text in turn; scrolls the page up a little between tries for text below the
+# bottom of the screen (uiautomator only lists what is on screen), then back to the top.
+expect_texts() {
+  local text i found
+  for text in "$@"; do
+    found=0
+    for i in $(seq 1 10); do
+      if has_text "$text"; then found=1; break; fi
+      if [ "$i" -ge 2 ] && [ "$i" -le 4 ]; then adb shell input swipe 540 1400 540 900 300; fi
+      sleep 2
+    done
+    [ "$found" = 1 ] || fail "\"$text\" not shown"
+  done
+  adb shell input swipe 540 700 540 1600 200
+  adb shell input swipe 540 700 540 1600 200
+  sleep 1
+}
+
+# হোম -> রিপোর্ট (আজ). Back returns to হোম.
+open_report() {
+  tap_id_scrolling "$PKG:id/reportButton"
+  wait_id periodGroup || fail "report screen not shown"
+}
+
+# The newest ChotoDokanReport load time for the given period and invoice count (debug builds log it).
+report_load_ms() {
+  adb logcat -d -s ChotoDokanReport | tr -d '\r' | grep "period=$1 " | grep "invoices=$2 " \
+    | tail -1 | grep -o 'loadMs=[0-9]*' | cut -d= -f2
+}
+
 # The device's year, for invoice numbers (YYYY-NNNN) and PDF names.
 YEAR="$(adb shell date +%Y | tr -d '\r')"
 
@@ -242,7 +300,7 @@ wait_id bottomNav || fail "home not shown after restart"
 tap_id "$PKG:id/productListFragment"
 wait_text "Bucket" || fail "product missing after restart"
 tap_id "$PKG:id/homeFragment"
-wait_id settingsButton || fail "home not shown"
+wait_id homeRoot || fail "home not shown"
 
 log "Add a customer"
 tap_id "$PKG:id/customerListFragment"
@@ -272,7 +330,7 @@ adb shell input keyevent 4
 sleep 1
 wait_id newCustomerButton || fail "Back did not return to the customer list"
 tap_id "$PKG:id/homeFragment"
-wait_id settingsButton || fail "home not shown"
+wait_id homeRoot || fail "home not shown"
 
 log "New invoice for a customer"
 # Rahim buys 2 Buckets (৳২৪০) and pays ৳১০০ now, so ৳১৪০ is left due.
@@ -320,6 +378,22 @@ log "Customer due includes the invoice"
 tap_id "$PKG:id/customerListFragment"
 wait_text "বাকি ৳১৪০" || fail "customer due did not include the invoice"
 
+log "Home cards show today's sale"
+# ৳২৪০ sold at a cost of ৳১৮০ (2 × ৳৯০): ৳৬০ profit; ৳১৪০ still owed.
+tap_id "$PKG:id/homeFragment"
+wait_id homeRoot || fail "home not shown"
+expect_texts "আজকের বিক্রি" "৳২৪০" "আজ ১টি ইনভয়েস" "আজকের লাভ" "৳৬০" "মোট বাকি" "৳১৪০"
+screenshot 25-home-cards
+
+log "Report for today"
+open_report
+expect_texts "১টি" "৳২৪০" "৳১৮০" "৳৬০" "নতুন বাকি পড়েছে" "৳১৪০" "বাকি আদায় (টাকা জমা)"
+has_id cancelledNote && fail "cancelled note shown with no cancelled invoice"
+screenshot 26-report-today
+adb shell input keyevent 4
+sleep 1
+wait_id homeRoot || fail "Back did not return to home from the report"
+
 log "Cancel the invoice"
 tap_id "$PKG:id/invoiceListFragment"
 wait_id invoiceRow || fail "invoice not listed"
@@ -349,30 +423,25 @@ tap_id "$PKG:id/customerListFragment"
 wait_text "বাকি নেই" || fail "cancelled invoice still counted in the due"
 screenshot 16-customer-after-cancel
 tap_id "$PKG:id/homeFragment"
-wait_id settingsButton || fail "home not shown"
+wait_id homeRoot || fail "home not shown"
+
+log "Cancelled invoice leaves the home cards and the report"
+expect_texts "আজ ০টি ইনভয়েস" "৳০"
+has_text "৳২৪০" && fail "cancelled invoice still counted on home"
+open_report
+expect_texts "এই সময়ে কোনো বিক্রি নেই।" "০টি" "বাতিল ১টি ইনভয়েস এই হিসাবে ধরা হয়নি।"
+screenshot 27-report-after-cancel
+adb shell input keyevent 4
+sleep 1
+wait_id homeRoot || fail "Back did not return to home from the report"
 
 log "Add a 50-line invoice to the database"
 # adb cannot type Bengali, and 50 products through the form would take too long, so the invoice
 # goes straight into the app's database: copy it out, add the rows with sqlite3, copy it back.
-DB=choto_dokan.db
-mkdir -p "$OUT/db"
-adb shell am force-stop "$PKG"
-sleep 1
-for f in "$DB" "$DB-wal" "$DB-shm"; do
-  adb exec-out run-as "$PKG" cat "databases/$f" > "$OUT/db/$f" 2>/dev/null || true
-  [ -s "$OUT/db/$f" ] || rm -f "$OUT/db/$f"
-done
-[ -s "$OUT/db/$DB" ] || fail "could not copy the database out of the app"
+db_copy_out
 python3 .github/scripts/seed_invoice_sql.py "$YEAR-0900" "$(date +%s%3N)" | sqlite3 "$OUT/db/$DB" \
   || fail "could not add the 50-line invoice"
-rm -f "$OUT/db/$DB-wal" "$OUT/db/$DB-shm"
-adb shell run-as "$PKG" rm -f "databases/$DB-wal" "databases/$DB-shm"
-# run-as cannot read files pushed by adb on every version, so pipe the file in on the device.
-adb push "$OUT/db/$DB" "/data/local/tmp/$DB" >/dev/null
-adb shell "cat /data/local/tmp/$DB | run-as $PKG sh -c 'cat > databases/$DB'"
-adb shell rm -f "/data/local/tmp/$DB"
-DEVICE_SIZE="$(adb shell run-as "$PKG" wc -c "databases/$DB" | tr -d '\r' | awk '{print $1}')"
-[ "$DEVICE_SIZE" = "$(wc -c < "$OUT/db/$DB")" ] || fail "database copy back failed ($DEVICE_SIZE bytes on the device)"
+db_copy_in
 
 log "Open, print and share the 50-line invoice"
 start_app
@@ -391,7 +460,51 @@ share_pdf "invoice-$YEAR-0900.pdf" fifty-lines
 adb shell input keyevent 4
 sleep 1
 tap_id "$PKG:id/homeFragment"
-wait_id settingsButton || fail "home not shown"
+wait_id homeRoot || fail "home not shown"
+
+log "Add 5,000 invoices dated today to the database"
+# Straight into the database again (copy out, add rows, copy back). The seeder works out what
+# the screens should show, row by row, and prints it as KEY=VALUE lines.
+db_copy_out
+DEVICE_NOW_MS="$(( $(adb shell date +%s | tr -d '\r') * 1000 ))"
+DEVICE_OFFSET="$(adb shell date +%z | tr -d '\r')"
+python3 -I .github/scripts/seed_report_db.py "$OUT/db/$DB" "$YEAR" "$DEVICE_NOW_MS" "$DEVICE_OFFSET" \
+  > "$OUT/report-expected.txt" || fail "could not add the 5,000 invoices"
+cat "$OUT/report-expected.txt"
+declare -A EXPECT
+while IFS='=' read -r key value; do EXPECT[$key]="$value"; done < "$OUT/report-expected.txt"
+db_copy_in
+
+log "Home cards with 5,000 invoices"
+start_app
+wait_id homeRoot || fail "home not shown after adding the invoices"
+expect_texts "${EXPECT[TODAY_SALES]}" "${EXPECT[HOME_INVOICES]}" "${EXPECT[TODAY_PROFIT]}" "${EXPECT[HOME_DUE]}"
+screenshot 28-home-5000
+
+log "Report for today with 5,000 invoices, in under a second"
+adb logcat -c || true
+open_report
+expect_texts "${EXPECT[TODAY_COUNT]}" "${EXPECT[TODAY_SALES]}" "${EXPECT[TODAY_DISCOUNT]}" "${EXPECT[TODAY_COST]}" \
+  "${EXPECT[TODAY_PROFIT]}" "${EXPECT[TODAY_DUES_CREATED]}" "${EXPECT[TODAY_DUES_COLLECTED]}" \
+  "${EXPECT[TODAY_CANCELLED_NOTE]}"
+screenshot 29-report-today-5000
+TODAY_MS="$(report_load_ms TODAY "${EXPECT[TODAY_COUNT_ASCII]}")"
+echo "today: ${EXPECT[TODAY_COUNT_ASCII]} invoices loaded in ${TODAY_MS:-?} ms"
+[ -n "$TODAY_MS" ] || fail "no load time logged for today"
+[ "$TODAY_MS" -lt 1000 ] || fail "today's report took $TODAY_MS ms (limit 1000)"
+
+log "Report for this month"
+tap_id "$PKG:id/periodMonth"
+expect_texts "${EXPECT[MONTH_COUNT]}" "${EXPECT[MONTH_SALES]}" "${EXPECT[MONTH_COST]}" "${EXPECT[MONTH_PROFIT]}" \
+  "${EXPECT[MONTH_DUES_CREATED]}" "${EXPECT[MONTH_DUES_COLLECTED]}" "${EXPECT[MONTH_CANCELLED_NOTE]}"
+screenshot 30-report-month-5000
+MONTH_MS="$(report_load_ms THIS_MONTH "${EXPECT[MONTH_COUNT_ASCII]}")"
+echo "this month: ${EXPECT[MONTH_COUNT_ASCII]} invoices loaded in ${MONTH_MS:-?} ms"
+[ -n "$MONTH_MS" ] || fail "no load time logged for this month"
+[ "$MONTH_MS" -lt 1000 ] || fail "this month's report took $MONTH_MS ms (limit 1000)"
+adb shell input keyevent 4
+sleep 1
+wait_id homeRoot || fail "Back did not return to home from the report"
 
 log "Voice entry"
 # Emulators have no microphone. Without a recogniser the button must say so and typing still works;
@@ -435,7 +548,7 @@ leave_product_form() {
   sleep 1
   wait_id newProductButton || fail "Back did not return to the product list"
   tap_id "$PKG:id/homeFragment"
-  wait_id settingsButton || fail "home not shown"
+  wait_id homeRoot || fail "home not shown"
 }
 
 OWN_RECOGNISERS="$(recognisers)"
@@ -488,7 +601,7 @@ else
     screenshot 24-voice-product-list
     adb uninstall com.chotodokan.fakerecognizer >/dev/null || true
     tap_id "$PKG:id/homeFragment"
-    wait_id settingsButton || fail "home not shown"
+    wait_id homeRoot || fail "home not shown"
   else
     echo "no fake recogniser APK given; skipped the filled-form check"
   fi
@@ -496,7 +609,7 @@ fi
 for p in $OWN_RECOGNISERS; do adb shell pm enable --user 0 "$p" >/dev/null || true; done
 
 log "Logout returns to login"
-tap_id "$PKG:id/settingsButton"
+tap_id_scrolling "$PKG:id/settingsButton"
 wait_id logoutButton || fail "settings screen not shown"
 tap_id "$PKG:id/logoutButton"
 wait_text "হ্যাঁ, লগ আউট করুন" || fail "logout confirmation not shown"

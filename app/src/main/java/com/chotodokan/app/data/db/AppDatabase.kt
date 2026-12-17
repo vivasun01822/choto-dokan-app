@@ -9,6 +9,7 @@ import com.chotodokan.app.data.dao.CustomerDao
 import com.chotodokan.app.data.dao.InvoiceDao
 import com.chotodokan.app.data.dao.PaymentDao
 import com.chotodokan.app.data.dao.ProductDao
+import com.chotodokan.app.data.dao.ReportDao
 import com.chotodokan.app.data.entity.CalculationEntity
 import com.chotodokan.app.data.entity.CustomerEntity
 import com.chotodokan.app.data.entity.CustomerPaymentEntity
@@ -41,6 +42,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun invoiceDao(): InvoiceDao
     abstract fun paymentDao(): PaymentDao
     abstract fun calculationDao(): CalculationDao
+    abstract fun reportDao(): ReportDao
 
     companion object {
         const val VERSION = 1

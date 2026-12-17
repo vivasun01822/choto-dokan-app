@@ -21,6 +21,7 @@
     <string name="title_pick_product">পণ্য বাছাই</string>
     <string name="title_pick_customer">কাস্টমার বাছাই</string>
     <string name="title_invoice_cancel">ইনভয়েস বাতিল</string>
+    <string name="title_report">রিপোর্ট</string>
 
     <!-- Bottom navigation -->
     <string name="tab_home">হোম</string>
@@ -47,10 +48,43 @@
     <string name="login_error_username_empty">ইউজারনেম লিখুন</string>
     <string name="login_error_password_empty">পাসওয়ার্ড লিখুন</string>
 
-    <!-- Home (placeholder until the dashboard milestone) -->
-    <string name="home_welcome">স্বাগতম! আজকের হিসাব এখানে দেখাবে।</string>
+    <!-- Home dashboard (M8) -->
+    <string name="home_today_sales_label">আজকের বিক্রি</string>
+    <string name="home_today_profit_label">আজকের লাভ</string>
+    <string name="home_today_loss_label">আজকের লোকসান</string>
+    <string name="home_total_due_label">মোট বাকি</string>
+    <string name="home_total_due_note">কাস্টমারদের কাছে পাওনা</string>
+    <string name="home_today_invoices">আজ %1$s ইনভয়েস</string>
+    <string name="home_loading">হিসাব আনা হচ্ছে…</string>
+    <string name="home_load_failed">আজকের হিসাব দেখানো যায়নি, অ্যাপটি বন্ধ করে আবার খুলুন</string>
     <string name="home_settings_button">সেটিংস</string>
     <string name="home_new_invoice_button">নতুন ইনভয়েস</string>
+    <string name="home_report_button">রিপোর্ট</string>
+
+    <!-- Report (M8) -->
+    <string name="report_period_today">আজ</string>
+    <string name="report_period_month">এই মাস</string>
+    <string name="report_period_custom">তারিখ বাছুন</string>
+    <string name="report_start_button">শুরু: %1$s</string>
+    <string name="report_end_button">শেষ: %1$s</string>
+    <string name="report_one_day">%1$s তারিখের হিসাব</string>
+    <string name="report_day_range">%1$s থেকে %2$s পর্যন্ত হিসাব</string>
+    <string name="report_invoice_count_label">ইনভয়েস</string>
+    <string name="report_sales_label">বিক্রি (ছাড়ের পরে)</string>
+    <string name="report_discount_label">ছাড় দেওয়া হয়েছে</string>
+    <string name="report_cost_label">কেনা দাম (খরচ)</string>
+    <string name="report_profit_label">লাভ</string>
+    <string name="report_loss_label">লোকসান</string>
+    <string name="report_dues_created_label">নতুন বাকি পড়েছে</string>
+    <string name="report_dues_collected_label">বাকি আদায় (টাকা জমা)</string>
+    <string name="report_count_value">%1$sটি</string>
+    <string name="report_explanation">লাভ = বিক্রি − কেনা দাম। বাকি আদায়ে এই সময়ে নেওয়া টাকা জমা ধরা হয়েছে, পুরনো ইনভয়েসের জন্যও।</string>
+    <string name="report_cancelled_note">বাতিল %1$s ইনভয়েস এই হিসাবে ধরা হয়নি।</string>
+    <string name="report_empty">এই সময়ে কোনো বিক্রি নেই।</string>
+    <string name="report_loading">হিসাব তৈরি হচ্ছে…</string>
+    <string name="report_load_failed">রিপোর্ট দেখানো যায়নি, অ্যাপটি বন্ধ করে আবার খুলুন</string>
+    <string name="report_pick_start_title">শুরুর তারিখ বাছুন</string>
+    <string name="report_pick_end_title">শেষের তারিখ বাছুন</string>
 
     <!-- Product list (M3) -->
     <string name="product_search_hint">খুঁজুন (পণ্যের নাম)</string>

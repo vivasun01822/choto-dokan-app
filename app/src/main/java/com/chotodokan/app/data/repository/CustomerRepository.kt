@@ -41,7 +41,7 @@ class CustomerRepository(
 
     fun observeWithDue(id: Long): Flow<CustomerWithDue?> = customerDao.observeWithDue(id)
 
-    /** Total of all customers' dues, for the home screen. */
+    /** What customers owe in total (dues above zero only), for the home screen's মোট বাকি. */
     fun observeTotalDue(): Flow<Long> = customerDao.observeTotalDue()
 
     /** Payments newest first; payments on a cancelled invoice are marked voided (A9). */

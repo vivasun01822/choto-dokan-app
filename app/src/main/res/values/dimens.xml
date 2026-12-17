@@ -7,6 +7,7 @@
     <dimen name="text_button">20sp</dimen>
     <dimen name="text_nav_label">18sp</dimen>
     <dimen name="text_amount">24sp</dimen>
+    <dimen name="text_amount_large">30sp</dimen>
 
     <dimen name="touch_target_min">56dp</dimen>
     <dimen name="button_primary_height">64dp</dimen>
