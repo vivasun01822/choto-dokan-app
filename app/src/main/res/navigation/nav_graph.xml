@@ -28,6 +28,9 @@
         <action
             android:id="@+id/action_home_to_report"
             app:destination="@id/reportFragment" />
+        <action
+            android:id="@+id/action_home_to_calculator"
+            app:destination="@id/calculatorFragment" />
     </fragment>
 
     <!-- রিপোর্ট (M8): আজ / এই মাস / তারিখ বাছুন and the totals of active invoices. -->
@@ -36,6 +39,24 @@
         android:name="com.chotodokan.app.ui.report.ReportFragment"
         android:label="@string/title_report"
         tools:layout="@layout/fragment_report" />
+
+    <!-- হিসাব (M9): calculator; each answer after "=" is saved to the history. -->
+    <fragment
+        android:id="@+id/calculatorFragment"
+        android:name="com.chotodokan.app.ui.calculator.CalculatorFragment"
+        android:label="@string/title_calculator"
+        tools:layout="@layout/fragment_calculator">
+        <action
+            android:id="@+id/action_calculator_to_history"
+            app:destination="@id/calculatorHistoryFragment" />
+    </fragment>
+
+    <!-- হিসাবের ইতিহাস (M9): saved answers, newest first; "সব মুছুন" clears only this history. -->
+    <fragment
+        android:id="@+id/calculatorHistoryFragment"
+        android:name="com.chotodokan.app.ui.calculator.CalculatorHistoryFragment"
+        android:label="@string/title_calculator_history"
+        tools:layout="@layout/fragment_calculator_history" />
 
     <fragment
         android:id="@+id/productListFragment"

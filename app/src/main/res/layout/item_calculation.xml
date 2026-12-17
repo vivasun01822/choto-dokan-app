@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- One saved answer on হিসাবের ইতিহাস: "১২ × ৩৫ = ৪২০" and when it was worked out. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/calculationRow"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:minHeight="@dimen/touch_target_min"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_padding"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/screen_padding"
+    android:paddingBottom="@dimen/space_small">
+
+    <TextView
+        android:id="@+id/calculationText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+        tools:text="১২ × ৩৫ = ৪২০" />
+
+    <TextView
+        android:id="@+id/calculationTime"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        android:textColor="@color/text_secondary"
+        tools:text="১৭/১২/২০২৬, ১৫:০৫" />
+</LinearLayout>

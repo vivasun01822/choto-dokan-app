@@ -22,6 +22,8 @@
     <string name="title_pick_customer">কাস্টমার বাছাই</string>
     <string name="title_invoice_cancel">ইনভয়েস বাতিল</string>
     <string name="title_report">রিপোর্ট</string>
+    <string name="title_calculator">হিসাব</string>
+    <string name="title_calculator_history">হিসাবের ইতিহাস</string>
 
     <!-- Bottom navigation -->
     <string name="tab_home">হোম</string>
@@ -60,6 +62,7 @@
     <string name="home_settings_button">সেটিংস</string>
     <string name="home_new_invoice_button">নতুন ইনভয়েস</string>
     <string name="home_report_button">রিপোর্ট</string>
+    <string name="home_calculator_button">হিসাব</string>
 
     <!-- Report (M8) -->
     <string name="report_period_today">আজ</string>
@@ -384,4 +387,46 @@
     <string name="logout_button">লগ আউট</string>
     <string name="logout_confirm_message">আপনি কি লগ আউট করতে চান?</string>
     <string name="logout_confirm_yes">হ্যাঁ, লগ আউট করুন</string>
+
+    <!-- হিসাব: calculator and its history (M9) -->
+    <string name="calculator_key_0">০</string>
+    <string name="calculator_key_1">১</string>
+    <string name="calculator_key_2">২</string>
+    <string name="calculator_key_3">৩</string>
+    <string name="calculator_key_4">৪</string>
+    <string name="calculator_key_5">৫</string>
+    <string name="calculator_key_6">৬</string>
+    <string name="calculator_key_7">৭</string>
+    <string name="calculator_key_8">৮</string>
+    <string name="calculator_key_9">৯</string>
+    <string name="calculator_key_00">০০</string>
+    <string name="calculator_key_point">.</string>
+    <string name="calculator_key_point_description">দশমিক</string>
+    <string name="calculator_key_plus">+</string>
+    <string name="calculator_key_plus_description">যোগ</string>
+    <string name="calculator_key_minus">−</string>
+    <string name="calculator_key_minus_description">বিয়োগ</string>
+    <string name="calculator_key_times">×</string>
+    <string name="calculator_key_times_description">গুণ</string>
+    <string name="calculator_key_divide">÷</string>
+    <string name="calculator_key_divide_description">ভাগ</string>
+    <string name="calculator_key_equals">=</string>
+    <string name="calculator_key_equals_description">সমান, উত্তর দেখান</string>
+    <string name="calculator_key_clear">মুছুন</string>
+    <string name="calculator_key_clear_description">পুরো হিসাব মুছুন</string>
+    <string name="calculator_key_backspace">⌫ কাটুন</string>
+    <string name="calculator_key_backspace_description">শেষের অঙ্ক বা চিহ্ন মুছুন</string>
+    <string name="calculator_error_divide_by_zero">শূন্য (০) দিয়ে ভাগ করা যায় না</string>
+    <string name="calculator_error_too_large">উত্তর অনেক বড়, দেখানো যায় না</string>
+    <string name="calculator_saved">উত্তর ইতিহাসে জমা হয়েছে</string>
+    <string name="calculator_save_failed">উত্তর ইতিহাসে জমা রাখা যায়নি</string>
+    <string name="calculator_history_button">হিসাবের ইতিহাস</string>
+    <string name="calculator_history_empty">এখনো কোনো হিসাব নেই। হিসাব করে = চাপুন, উত্তর এখানে জমা থাকবে।</string>
+    <string name="calculator_history_count">মোট %1$sটি হিসাব, নতুনটি উপরে</string>
+    <string name="calculator_history_load_failed">ইতিহাস দেখানো যায়নি, অ্যাপটি বন্ধ করে আবার খুলুন</string>
+    <string name="calculator_history_clear_button">সব মুছুন</string>
+    <string name="calculator_history_clear_confirm">হিসাবের পুরো ইতিহাস মুছে ফেলবেন? মুছে ফেললে আর ফেরত আনা যাবে না। ইনভয়েস, কাস্টমার বা পণ্যের কিছু মুছবে না।</string>
+    <string name="calculator_history_clear_yes">হ্যাঁ, সব মুছুন</string>
+    <string name="calculator_history_cleared">হিসাবের ইতিহাস মুছে ফেলা হয়েছে</string>
+    <string name="calculator_history_clear_failed">মুছে ফেলা যায়নি, আবার চেষ্টা করুন</string>
 </resources>

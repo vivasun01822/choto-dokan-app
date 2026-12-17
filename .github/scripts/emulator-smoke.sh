@@ -5,7 +5,8 @@
 # including a 50-line invoice added straight to the database (Milestone 6), voice entry with and
 # without a speech recogniser (Milestone 7), the home cards and the রিপোর্ট screen before and after
 # the cancel, and with 5,000 invoices added straight to the database, loading in under a second
-# (Milestone 8), logout.
+# (Milestone 8), the হিসাব calculator: an answer saved on "=", divide by zero, the history after a
+# restart and clearing it (Milestone 9), logout.
 # The PDFs are copied to <output-dir>/pdf/ for check-pdfs.sh.
 # Usage: emulator-smoke.sh <apk> <output-dir> [fake-recognizer-apk]
 set -euo pipefail
@@ -621,6 +622,43 @@ else
   fi
 fi
 for p in $OWN_RECOGNISERS; do adb shell pm enable --user 0 "$p" >/dev/null || true; done
+
+log "হিসাব: 12 × 35 = 420 is saved, listed in the history, kept after a restart, then cleared"
+tap_id "$PKG:id/homeFragment"
+wait_id homeRoot || fail "home not shown before হিসাব"
+tap_id_scrolling "$PKG:id/calculatorButton"
+wait_id keyEquals || fail "calculator screen not shown"
+for key in key1 key2 keyTimes key3 key5; do tap_id "$PKG:id/$key"; done
+wait_text "১২ × ৩৫" || fail "typed calculation not shown"
+tap_id "$PKG:id/keyEquals"
+wait_text "৪২০" || fail "answer ৪২০ not shown"
+wait_text "উত্তর ইতিহাসে জমা হয়েছে" || fail "saved line not shown"
+screenshot 31-calculator-answer
+for key in key5 keyDivide key0 keyEquals; do tap_id "$PKG:id/$key"; done
+wait_text "শূন্য (০) দিয়ে ভাগ করা যায় না" || fail "divide by zero message not shown"
+screenshot 32-calculator-divide-by-zero
+tap_id "$PKG:id/historyButton"
+wait_text "১২ × ৩৫ = ৪২০" || fail "answer not in the history"
+wait_text "মোট ১টি হিসাব, নতুনটি উপরে" || fail "history count not shown"
+screenshot 33-calculator-history
+
+start_app
+wait_id homeRoot || fail "home not shown after restart"
+tap_id_scrolling "$PKG:id/calculatorButton"
+wait_id historyButton || fail "calculator screen not shown after restart"
+tap_id "$PKG:id/historyButton"
+wait_text "১২ × ৩৫ = ৪২০" || fail "history lost after restart"
+tap_id "$PKG:id/clearButton"
+wait_text "হ্যাঁ, সব মুছুন" || fail "clear confirmation not shown"
+screenshot 34-calculator-clear-dialog
+tap_id "android:id/button1"
+wait_id emptyText || fail "history not empty after clearing"
+wait_text "এখনো কোনো হিসাব নেই। হিসাব করে = চাপুন, উত্তর এখানে জমা থাকবে।" || fail "empty history text not shown"
+screenshot 35-calculator-history-cleared
+adb shell input keyevent 4
+sleep 1
+adb shell input keyevent 4
+wait_id homeRoot || fail "Back did not return to home from হিসাব"
 
 log "Logout returns to login"
 tap_id_scrolling "$PKG:id/settingsButton"
