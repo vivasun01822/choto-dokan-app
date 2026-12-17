@@ -23,7 +23,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -39,7 +38,8 @@ import java.io.File
 /**
  * Milestone 10 on the JVM, on API 26 and 35, with the app's real file database and backup code:
  * ব্যাকআপ from the home screen, saving through the system save screen, checking a picked file,
- * the question with the backup's date and contents, and the notice after the restart.
+ * the question with the backup's date and contents. The notice after the restart is in
+ * [RestoreNoticeFlowTest].
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [26, 35])
@@ -164,39 +164,6 @@ class BackupFlowTest {
         assertEquals(View.GONE, activity.findViewById<View>(R.id.progressRow).visibility)
         assertNull(container.settingsStore.lastBackupAt())
         assertTrue(activity.findViewById<View>(R.id.takeBackupButton).isEnabled)
-    }
-
-    @Test
-    fun afterTheRestart_theOwnerIsToldOnce() {
-        assertTrue(container.settingsStore.setRestoreNotice(RestoreNotice.RESTORED))
-
-        launch()
-        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-        assertTrue(dialog.isShowing)
-        assertEquals(
-            context.getString(R.string.restore_notice_done),
-            dialog.findViewById<TextView>(android.R.id.message)!!.text.toString(),
-        )
-        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
-        idle()
-        assertFalse(dialog.isShowing)
-
-        scenario?.close()
-        launch()
-        assertTrue(ShadowDialog.getShownDialogs().none { it.isShowing })
-    }
-
-    @Test
-    fun aRolledBackRestore_saysTheOldDataIsBack() {
-        assertTrue(container.settingsStore.setRestoreNotice(RestoreNotice.ROLLED_BACK))
-
-        launch()
-
-        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
-        assertEquals(
-            context.getString(R.string.restore_notice_rolled_back),
-            dialog.findViewById<TextView>(android.R.id.message)!!.text.toString(),
-        )
     }
 
     // ------------------------------------------------------------------ helpers
