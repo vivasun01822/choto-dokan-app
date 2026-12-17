@@ -793,6 +793,8 @@ start_app
 wait_id loginButton || fail "login not shown after installing again"
 type_login "$PASSWORD"
 wait_id bottomNav || fail "home not shown after logging in again"
+# The keyboard can stay up after logging in, and then home cannot scroll to the backup button.
+hide_keyboard
 tap_id "$PKG:id/productListFragment"
 wait_id newProductButton || fail "product list not shown after installing again"
 has_text "Bucket" && fail "old products still there after uninstalling"
@@ -800,6 +802,7 @@ tap_id "$PKG:id/homeFragment"
 wait_id homeRoot || fail "home not shown"
 
 log "রিস্টোর: pick the backup, confirm, the app restarts with every row and photo back"
+hide_keyboard
 tap_id_scrolling "$PKG:id/backupButton"
 wait_id restoreButton || fail "backup screen not shown after installing again"
 tap_id "$PKG:id/restoreButton"
