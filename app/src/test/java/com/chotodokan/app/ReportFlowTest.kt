@@ -117,13 +117,16 @@ class ReportFlowTest {
         assertEquals(if (sameMonth) "৳৩৮০" else "৳৩০০", activity.text(R.id.salesValue))
 
         // তারিখ বাছুন: pick the end and then the start, both two days ago.
+        // A new period or day is shown once the screen's previous query has stopped, which can
+        // take a moment on a background thread, so these wait rather than read right away.
         activity.click(R.id.periodCustom)
+        activity.waitForText(R.id.startDateButton, "শুরু: ${BanglaDates.day(today.withDayOfMonth(1))}")
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.customBox).visibility)
-        assertEquals("শুরু: ${BanglaDates.day(today.withDayOfMonth(1))}", activity.text(R.id.startDateButton))
         assertEquals("শেষ: ${BanglaDates.day(today)}", activity.text(R.id.endDateButton))
         activity.pickDay(R.id.endDateButton, twoDaysAgo)
+        activity.waitForText(R.id.endDateButton, "শেষ: ${BanglaDates.day(twoDaysAgo)}")
         activity.pickDay(R.id.startDateButton, twoDaysAgo)
-        assertEquals("শুরু: ${BanglaDates.day(twoDaysAgo)}", activity.text(R.id.startDateButton))
+        activity.waitForText(R.id.startDateButton, "শুরু: ${BanglaDates.day(twoDaysAgo)}")
         assertEquals("শেষ: ${BanglaDates.day(twoDaysAgo)}", activity.text(R.id.endDateButton))
         activity.waitForText(R.id.salesValue, "৳৮০")
         assertEquals("১টি", activity.text(R.id.invoiceCountValue))
