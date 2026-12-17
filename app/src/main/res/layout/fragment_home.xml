@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Placeholder home with the নতুন ইনভয়েস shortcut. Dashboard cards arrive with reports (M8). -->
+<!--
+  হোম (M8): the নতুন ইনভয়েস button on top (the most used action), cards for আজকের বিক্রি,
+  আজকের লাভ and মোট বাকি, then রিপোর্ট and সেটিংস. On small screens the page scrolls.
+  হিসাব (M9) and ব্যাকআপ (M10) are added when those screens exist.
+-->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
@@ -12,25 +16,139 @@
         android:orientation="vertical"
         android:padding="@dimen/screen_padding">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/home_welcome"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Title" />
-
         <com.google.android.material.button.MaterialButton
             android:id="@+id/newInvoiceButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_large"
+            android:layout_marginBottom="@dimen/space_large"
             android:text="@string/home_new_invoice_button" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:text="@string/home_loading"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <LinearLayout
+            android:id="@+id/cards"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ChotoDokan.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_medium">
+
+                <TextView
+                    android:id="@+id/todaySalesLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_today_sales_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/todaySalesValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount.Large" />
+
+                <TextView
+                    android:id="@+id/todayInvoicesText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ChotoDokan.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_medium">
+
+                <TextView
+                    android:id="@+id/todayProfitLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_today_profit_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/todayProfitValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount.Large" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            style="@style/Widget.ChotoDokan.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_medium">
+
+                <TextView
+                    android:id="@+id/totalDueLabel"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_total_due_label"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <TextView
+                    android:id="@+id/totalDueValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount.Large" />
+
+                <TextView
+                    android:id="@+id/totalDueNote"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_total_due_note"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/reportButton"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:text="@string/home_report_button" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/settingsButton"
             style="@style/Widget.ChotoDokan.Button.Outlined"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_large"
+            android:layout_marginTop="@dimen/space_medium"
             android:text="@string/home_settings_button" />
 
     </LinearLayout>

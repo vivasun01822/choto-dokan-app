@@ -25,7 +25,17 @@
         <action
             android:id="@+id/action_home_to_settings"
             app:destination="@id/settingsFragment" />
+        <action
+            android:id="@+id/action_home_to_report"
+            app:destination="@id/reportFragment" />
     </fragment>
+
+    <!-- রিপোর্ট (M8): আজ / এই মাস / তারিখ বাছুন and the totals of active invoices. -->
+    <fragment
+        android:id="@+id/reportFragment"
+        android:name="com.chotodokan.app.ui.report.ReportFragment"
+        android:label="@string/title_report"
+        tools:layout="@layout/fragment_report" />
 
     <fragment
         android:id="@+id/productListFragment"

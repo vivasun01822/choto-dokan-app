@@ -60,8 +60,12 @@ interface CustomerDao {
     @Query("SELECT ($DUE_EXPRESSION) FROM customers c WHERE c.id = :id")
     suspend fun getDue(id: Long): Long?
 
-    /** Sum of all customers' dues, for the home screen. */
-    @Query("SELECT COALESCE(SUM($DUE_EXPRESSION), 0) FROM customers c")
+    /**
+     * মোট বাকি on the home screen (M8, A14): what customers owe the shop, the sum of every
+     * customer's due that is above zero (archived customers included). Money the shop owes a
+     * customer (a due below zero, rule 5) is not subtracted from what others owe.
+     */
+    @Query("SELECT COALESCE(SUM(MAX(($DUE_EXPRESSION), 0)), 0) FROM customers c")
     fun observeTotalDue(): Flow<Long>
 
     companion object {

@@ -1,6 +1,7 @@
 package com.chotodokan.app.domain
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.ZoneId
 
 /**
@@ -11,10 +12,12 @@ import java.time.ZoneId
 object BanglaDates {
 
     /** "১৬/১২/২০২৬". */
-    fun date(epochMillis: Long, zone: ZoneId = ZoneId.systemDefault()): String {
-        val d = Instant.ofEpochMilli(epochMillis).atZone(zone)
-        return BanglaDigits.toBangla("${two(d.dayOfMonth)}/${two(d.monthValue)}/${d.year}")
-    }
+    fun date(epochMillis: Long, zone: ZoneId = ZoneId.systemDefault()): String =
+        day(Instant.ofEpochMilli(epochMillis).atZone(zone).toLocalDate())
+
+    /** A calendar day, "১৬/১২/২০২৬" (M8 report dates). */
+    fun day(day: LocalDate): String =
+        BanglaDigits.toBangla("${two(day.dayOfMonth)}/${two(day.monthValue)}/${day.year}")
 
     /** "১৬/১২/২০২৬, ১৫:০৫". */
     fun dateTime(epochMillis: Long, zone: ZoneId = ZoneId.systemDefault()): String {

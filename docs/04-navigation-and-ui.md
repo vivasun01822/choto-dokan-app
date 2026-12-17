@@ -38,7 +38,8 @@ flowchart TD
 - Bottom navigation has exactly four tabs, each with icon **and** text: হোম, পণ্য, ইনভয়েস, কাস্টমার.
 - Secondary screens open full-screen with a labelled back button ("← ফিরে যান") in the toolbar; system back works everywhere.
 - Login is shown only when not logged in; after login it is removed from the back stack.
-- Until the dashboard milestone, হোম is a placeholder with "নতুন ইনভয়েস" (since M5) and "সেটিংস" buttons, and সেটিংস holds only "লগ আউট" (with confirmation). Since M3 the পণ্য tab works, since M4 the কাস্টমার tab and since M5 the ইনভয়েস tab.
+- Since M8, হোম shows "নতুন ইনভয়েস" on top, then the cards আজকের বিক্রি (with "আজ ৩টি ইনভয়েস"), আজকের লাভ (আজকের লোকসান in red when below zero) and মোট বাকি ("কাস্টমারদের কাছে পাওনা"), then "রিপোর্ট" and "সেটিংস"; the page scrolls on small screens and the numbers update while it is open. "হিসাব" (M9) and "ব্যাকআপ" (M10) are added with their screens. সেটিংস holds only "লগ আউট" (with confirmation) until M11. Since M3 the পণ্য tab works, since M4 the কাস্টমার tab and since M5 the ইনভয়েস tab.
+- রিপোর্ট (M8, a secondary screen): chips আজ / এই মাস / তারিখ বাছুন (default আজ; the choice and the picked days survive process death). তারিখ বাছুন shows "শুরু: ০১/১২/২০২৬" and "শেষ: ১৭/১২/২০২৬" buttons that open the system date picker (no future days). Under the period line ("১৭/১২/২০২৬ তারিখের হিসাব" or "০১/১২/২০২৬ থেকে ১৭/১২/২০২৬ পর্যন্ত হিসাব") a table: ইনভয়েস, বিক্রি (ছাড়ের পরে), ছাড় দেওয়া হয়েছে, কেনা দাম (খরচ), লাভ or লোকসান (in red), নতুন বাকি পড়েছে, বাকি আদায় (টাকা জমা); a note for cancelled invoices left out, "এই সময়ে কোনো বিক্রি নেই।" when empty, and one line explaining লাভ and বাকি আদায় (A14).
 - পণ্য (M3): list → পণ্য যোগ / সম্পাদনা (a secondary screen, tabs hidden). "সরানো পণ্য দেখুন" opens the archived list (same screen, no search); tapping a row there opens the form with "আবার তালিকায় আনুন".
 - কাস্টমার (M4): list → কাস্টমারের হিসাব (detail) → "তথ্য বদলান" (form) or "টাকা জমা" (payment); "নতুন কাস্টমার" opens the form directly. All three are secondary screens (tabs hidden). "সরানো কাস্টমার দেখুন" opens the archived list (same screen, no search); tapping a row there opens the detail, and "তথ্য বদলান" → "আবার তালিকায় আনুন" brings them back. "টাকা জমা" is shown only while the customer owes something. The payment screen takes an optional invoice (used from ইনভয়েস বিস্তারিত). Since M5, tapping an invoice row on কাস্টমারের হিসাব opens ইনভয়েস বিস্তারিত.
 - ইনভয়েস (M5): list (আজ / এই মাস / সব, default আজ, kept across process death) → ইনভয়েস বিস্তারিত → "ইনভয়েস বাতিল করুন" (cancel screen) or "টাকা জমা" (payment towards this invoice, shown only while something is left on it). "নতুন ইনভয়েস" (list or হোম) opens the new invoice screen, which opens পণ্য বাছাই and কাস্টমার বাছাই (both reuse the search lists; কাস্টমার বাছাই also has "সাধারণ ক্রেতা (নাম ছাড়া)" and "নতুন কাস্টমার"). After saving, the new invoice's details open and Back goes to the list, not the finished form. Leaving a started new invoice (Back or "← ফিরে যান") asks "ইনভয়েসটি এখনো তৈরি হয়নি। বাদ দিয়ে বের হতে চান?". All of these are secondary screens (tabs hidden).
@@ -48,7 +49,7 @@ flowchart TD
 ## 4.2 Screens
 | Screen | Content | Primary action |
 |---|---|---|
-| হোম | Cards: আজকের বিক্রি, আজকের লাভ, মোট বাকি. Big buttons below | নতুন ইনভয়েস |
+| হোম | নতুন ইনভয়েস on top; cards: আজকের বিক্রি, আজকের লাভ (or লোকসান), মোট বাকি; then রিপোর্ট, সেটিংস (M8) | নতুন ইনভয়েস |
 | পণ্য list | Search box, list rows with photo (or placeholder), name, "৳১২০ / পিস"; "সরানো পণ্য দেখুন" | নতুন পণ্য |
 | পণ্য form | Photo, "ছবি তুলুন", "গ্যালারি থেকে ছবি নিন", "ছবি সরান"; name, বিক্রি দাম, কেনা দাম, unit buttons; "তালিকা থেকে সরান" (with confirmation) or "আবার তালিকায় আনুন"; "বলে লিখুন" (M7) with a hint, then a box showing "শুনেছি: “…”" and what was filled (name, বিক্রি দাম, কেনা দাম, unit) or why nothing was | সংরক্ষণ করুন |
 | ইনভয়েস list | Date filter (আজ / এই মাস / সব), rows: number and date, customer (or সাধারণ ক্রেতা), total, "বাতিল" in red | নতুন ইনভয়েস |
@@ -60,7 +61,7 @@ flowchart TD
 | কাস্টমার বিস্তারিত | Name, phone, address, due; invoices (number, date, total, বাকি ছিল, "বাতিল"); payments (date, amount, note, invoice, a line when a cancelled invoice voids it); "তথ্য বদলান" | টাকা জমা |
 | কাস্টমার form | Name, মোবাইল নম্বর, ঠিকানা; "তালিকা থেকে সরান" (with confirmation) or "আবার তালিকায় আনুন" | সংরক্ষণ করুন |
 | টাকা জমা | "সর্বোচ্চ জমা নেওয়া যাবে: ৳…", amount, note | জমা সংরক্ষণ করুন |
-| রিপোর্ট | Period chips, totals table | — |
+| রিপোর্ট | Period chips (আজ / এই মাস / তারিখ বাছুন), start and end day buttons, totals table, cancelled note (M8) | — |
 | হিসাব | Display + 4×5 big keys; link to ইতিহাস | = |
 | ব্যাকআপ | Last backup date, two big buttons | ব্যাকআপ নিন / রিস্টোর করুন |
 | সেটিংস | Shop name, address, phone, version, লগ আউট | সংরক্ষণ করুন |
