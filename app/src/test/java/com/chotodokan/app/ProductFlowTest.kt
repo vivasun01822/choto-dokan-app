@@ -1,9 +1,12 @@
 package com.chotodokan.app
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.DialogInterface
 import android.graphics.drawable.BitmapDrawable
 import android.os.Looper
+import android.speech.RecognizerIntent
 import android.view.View
 import android.widget.ImageView
 import android.widget.TextView
@@ -18,6 +21,8 @@ import com.chotodokan.app.data.local.ImageImportResult
 import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.value
 import com.chotodokan.app.testutil.TestImages
+import com.chotodokan.app.ui.product.VoiceInput
+import com.chotodokan.app.ui.product.VoiceInputTest
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.textfield.TextInputEditText
 import kotlinx.coroutines.runBlocking
@@ -168,6 +173,129 @@ class ProductFlowTest {
         activity.navController().popBackStack()
         idle()
         waitUntil { activity.rows().size == 1 }
+    }
+
+    // --- voice entry (Milestone 7) ---
+
+    @Test
+    fun voiceEntry_fillsNameAndSalePrice_andTheUserSaves() {
+        VoiceInputTest.installRecognizer(context)
+        val activity = launch()
+        activity.openProductsTab()
+        activity.findViewById<View>(R.id.newProductButton).performClick()
+        idle()
+        assertEquals(context.getString(R.string.product_voice_button), activity.text(R.id.voiceButton))
+
+        activity.findViewById<View>(R.id.voiceButton).performClick()
+        idle()
+        val request = shadowOf(activity).nextStartedActivityForResult
+        assertEquals(RecognizerIntent.ACTION_RECOGNIZE_SPEECH, request.intent.action)
+        assertEquals(VoiceInput.LANGUAGE, request.intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
+        assertEquals(context.getString(R.string.product_voice_prompt), request.intent.getStringExtra(RecognizerIntent.EXTRA_PROMPT))
+
+        val answer = Intent().putStringArrayListExtra(
+            RecognizerIntent.EXTRA_RESULTS,
+            arrayListOf("লাল বালতি একশো বিশ টাকা", "লাল বালতি ১২০ টাকা"),
+        )
+        shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, answer)
+        waitUntil { activity.text(R.id.nameInput) == "লাল বালতি" }
+
+        // Filled, shown, not saved: the user checks and confirms.
+        assertEquals("১২০", activity.text(R.id.salePriceInput))
+        assertEquals("", activity.text(R.id.costPriceInput))
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.voiceResultBox).visibility)
+        assertEquals("শুনেছি: “লাল বালতি একশো বিশ টাকা”", activity.text(R.id.voiceHeardText))
+        assertEquals(
+            "বসানো হয়েছে: নাম আর বিক্রি দাম। দেখে নিন, বাকিটা হাতে লিখুন, ঠিক থাকলে সংরক্ষণ করুন।",
+            activity.text(R.id.voiceMessageText),
+        )
+        assertEquals(R.id.productFormFragment, activity.navController().currentDestination?.id)
+        assertTrue(runBlocking { container.productRepository.getById(1) } == null)
+
+        activity.input(R.id.costPriceInput, "৯০")
+        activity.findViewById<View>(R.id.saveButton).performClick()
+        waitUntil { activity.navController().currentDestination?.id == R.id.productListFragment }
+        waitUntil { activity.rows().isNotEmpty() }
+        assertEquals("লাল বালতি", activity.rows().single().text(R.id.productName))
+        assertEquals("৳১২০ / পিস", activity.rows().single().text(R.id.productPrice))
+    }
+
+    @Test
+    fun voiceEntry_fillsCostPriceAndUnitToo_whenSpoken() {
+        VoiceInputTest.installRecognizer(context)
+        val activity = launch()
+        activity.openProductsTab()
+        activity.findViewById<View>(R.id.newProductButton).performClick()
+        idle()
+
+        activity.findViewById<View>(R.id.voiceButton).performClick()
+        idle()
+        val request = shadowOf(activity).nextStartedActivityForResult
+        val answer = Intent().putStringArrayListExtra(
+            RecognizerIntent.EXTRA_RESULTS,
+            arrayListOf("লাল বালতি একশো বিশ টাকা, কেনা নব্বই টাকা, প্রতি ডজন"),
+        )
+        shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, answer)
+        waitUntil { activity.text(R.id.nameInput) == "লাল বালতি" }
+
+        assertEquals("১২০", activity.text(R.id.salePriceInput))
+        assertEquals("৯০", activity.text(R.id.costPriceInput))
+        assertEquals(
+            "বসানো হয়েছে: নাম, বিক্রি দাম, কেনা দাম আর একক (ডজন)। দেখে নিন, ঠিক থাকলে সংরক্ষণ করুন।",
+            activity.text(R.id.voiceMessageText),
+        )
+        assertTrue(runBlocking { container.productRepository.getById(1) } == null)
+
+        activity.findViewById<View>(R.id.saveButton).performClick()
+        waitUntil { activity.navController().currentDestination?.id == R.id.productListFragment }
+        waitUntil { activity.rows().isNotEmpty() }
+        assertEquals("৳১২০ / ডজন", activity.rows().single().text(R.id.productPrice))
+        val saved = runBlocking { container.productRepository.getById(1)!! }
+        assertEquals(9_000, saved.costPricePaisa)
+        assertEquals("ডজন", saved.unit)
+    }
+
+    @Test
+    fun voiceEntry_withoutARecognizer_saysSo_andTypingStillWorks() {
+        val activity = launch()
+        activity.openProductsTab()
+        activity.findViewById<View>(R.id.newProductButton).performClick()
+        idle()
+
+        activity.findViewById<View>(R.id.voiceButton).performClick()
+        idle()
+
+        assertTrue(shadowOf(activity).nextStartedActivityForResult == null)
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.voiceResultBox).visibility)
+        assertEquals("এই ফোনে ভয়েস চালু নেই, হাতে লিখুন", activity.text(R.id.voiceMessageText))
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.voiceHeardText).visibility)
+
+        activity.input(R.id.nameInput, "প্লেট")
+        activity.input(R.id.salePriceInput, "৮০")
+        activity.input(R.id.costPriceInput, "৬০")
+        activity.findViewById<View>(R.id.saveButton).performClick()
+        waitUntil { activity.navController().currentDestination?.id == R.id.productListFragment }
+        waitUntil { activity.rows().isNotEmpty() }
+        assertEquals("প্লেট", activity.rows().single().text(R.id.productName))
+    }
+
+    @Test
+    fun voiceEntry_cancelled_leavesTypedTextAlone() {
+        VoiceInputTest.installRecognizer(context)
+        val activity = launch()
+        activity.openProductsTab()
+        activity.findViewById<View>(R.id.newProductButton).performClick()
+        idle()
+        activity.input(R.id.nameInput, "প্লেট")
+
+        activity.findViewById<View>(R.id.voiceButton).performClick()
+        idle()
+        val request = shadowOf(activity).nextStartedActivityForResult
+        shadowOf(activity).receiveResult(request.intent, Activity.RESULT_CANCELED, null)
+        idle()
+
+        assertEquals("প্লেট", activity.text(R.id.nameInput))
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.voiceResultBox).visibility)
     }
 
     // --- helpers ---

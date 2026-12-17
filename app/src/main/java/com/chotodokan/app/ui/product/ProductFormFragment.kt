@@ -38,6 +38,10 @@ class ProductFormFragment : Fragment(R.layout.fragment_product_form) {
         viewModel.onGalleryPicked(uri)
     }
 
+    private val recognizeSpeech = registerForActivityResult(VoiceInput.Contract()) { result ->
+        viewModel.onVoiceResult(result)
+    }
+
     private var binding: FragmentProductFormBinding? = null
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -58,6 +62,7 @@ class ProductFormFragment : Fragment(R.layout.fragment_product_form) {
             }
         }
         b.removePhotoButton.setOnClickListener { viewModel.onRemovePhotoClicked() }
+        b.voiceButton.setOnClickListener { startVoice() }
         b.saveButton.setOnClickListener {
             viewModel.onSaveClicked(
                 name = b.nameInput.text?.toString().orEmpty(),
@@ -73,6 +78,19 @@ class ProductFormFragment : Fragment(R.layout.fragment_product_form) {
                 launch { viewModel.uiState.collect(::render) }
                 launch { viewModel.events.collect(::handle) }
             }
+        }
+    }
+
+    /** Opens the system speech recogniser, or says that this phone has none (risk R1). */
+    private fun startVoice() {
+        if (!VoiceInput.isAvailable(requireContext())) {
+            viewModel.onVoiceUnavailable()
+            return
+        }
+        try {
+            recognizeSpeech.launch(getString(R.string.product_voice_prompt))
+        } catch (e: ActivityNotFoundException) {
+            viewModel.onVoiceUnavailable()
         }
     }
 
@@ -111,12 +129,34 @@ class ProductFormFragment : Fragment(R.layout.fragment_product_form) {
         state.unitError?.let { b.unitError.setText(it) }
         renderUnits(state)
 
+        b.voiceResultBox.isVisible = state.voiceStatus != null
+        b.voiceHeardText.isVisible = state.voiceHeard != null
+        b.voiceHeardText.text = state.voiceHeard?.let { getString(R.string.product_voice_heard, it) }
+        b.voiceMessageText.text = voiceMessage(state)
+        b.voiceButton.isEnabled = !state.isSaving && !state.isLoading
+
         val busy = state.isSaving || state.isLoading
         b.saveButton.isEnabled = !busy && !state.isPhotoBusy
         b.archiveButton.isVisible = !state.isNew && !state.isArchived
         b.restoreButton.isVisible = !state.isNew && state.isArchived
         b.archiveButton.isEnabled = !busy
         b.restoreButton.isEnabled = !busy
+    }
+
+    /** "বসানো হয়েছে: নাম, বিক্রি দাম আর কেনা দাম। …", or the problem with the last "বলে লিখুন". */
+    private fun voiceMessage(state: ProductFormUiState): String? {
+        val status = state.voiceStatus ?: return null
+        if (status != VoiceStatus.FILLED) return getString(status.messageRes)
+        val labels = state.voiceFilled.map { field ->
+            if (field == VoiceField.UNIT) getString(field.labelRes, state.selectedUnit) else getString(field.labelRes)
+        }
+        val list = if (labels.size <= 1) {
+            labels.joinToString()
+        } else {
+            getString(R.string.product_voice_list_and, labels.dropLast(1).joinToString(", "), labels.last())
+        }
+        val allPrices = state.voiceFilled.containsAll(listOf(VoiceField.NAME, VoiceField.SALE_PRICE, VoiceField.COST_PRICE))
+        return getString(if (allPrices) R.string.product_voice_filled_all else status.messageRes, list)
     }
 
     /** One large chip per unit; rebuilt only when the list of units changes. */
@@ -146,6 +186,11 @@ class ProductFormFragment : Fragment(R.layout.fragment_product_form) {
                 b.nameInput.setText(event.name)
                 b.salePriceInput.setText(event.salePriceText)
                 b.costPriceInput.setText(event.costPriceText)
+            }
+            is ProductFormEvent.FillFromVoice -> {
+                event.name?.let { b.nameInput.setText(it) }
+                event.salePriceText?.let { b.salePriceInput.setText(it) }
+                event.costPriceText?.let { b.costPriceInput.setText(it) }
             }
             is ProductFormEvent.LaunchCamera -> try {
                 takePicture.launch(event.uri)

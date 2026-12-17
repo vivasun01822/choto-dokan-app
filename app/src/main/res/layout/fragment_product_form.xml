@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   পণ্য যোগ / সম্পাদনা. The fields scroll; "সংরক্ষণ করুন" stays at the bottom, above the keyboard
-  (MainActivity uses adjustResize). The voice button "বলে লিখুন" arrives in Milestone 7.
+  (MainActivity uses adjustResize). "বলে লিখুন" (Milestone 7) fills the name and sale price from
+  speech; the result stays in the fields for the user to check before saving.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -97,6 +98,52 @@
                 android:layout_marginTop="@dimen/space_small"
                 android:text="@string/product_remove_photo_button"
                 android:visibility="gone" />
+
+            <!-- Voice entry (M7) -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/voiceButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_large"
+                android:text="@string/product_voice_button"
+                app:icon="@drawable/ic_mic"
+                app:iconGravity="textStart" />
+
+            <TextView
+                android:id="@+id/voiceHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/product_voice_hint"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <LinearLayout
+                android:id="@+id/voiceResultBox"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:accessibilityLiveRegion="polite"
+                android:background="@color/surface_soft"
+                android:orientation="vertical"
+                android:padding="@dimen/space_medium"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/voiceHeardText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                    android:visibility="gone"
+                    tools:text="শুনেছি: “লাল বালতি একশো বিশ টাকা”" />
+
+                <TextView
+                    android:id="@+id/voiceMessageText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    tools:text="@string/product_voice_filled_all" />
+            </LinearLayout>
 
             <!-- Fields -->
             <com.google.android.material.textfield.TextInputLayout

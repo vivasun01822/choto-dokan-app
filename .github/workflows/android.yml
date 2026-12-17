@@ -68,6 +68,12 @@ jobs:
           name: app-debug
           path: app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Upload fake speech recogniser (test tool for the emulator check, never shipped)
+        uses: actions/upload-artifact@v4
+        with:
+          name: fake-recognizer
+          path: testing/fake-recognizer/build/outputs/apk/debug/fake-recognizer-debug.apk
+
       - name: Upload test and lint reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -76,6 +82,7 @@ jobs:
           path: |
             app/build/reports/
             app/build/test-results/
+            testing/fake-recognizer/build/reports/
 
   emulator:
     name: Install and login flow on API ${{ matrix.api }}
@@ -99,6 +106,10 @@ jobs:
         with:
           name: app-debug
 
+      - uses: actions/download-artifact@v4
+        with:
+          name: fake-recognizer
+
       - name: Install PDF and database tools
         run: |
           sudo apt-get update -q
@@ -119,7 +130,7 @@ jobs:
           profile: pixel_3a
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
-          script: bash .github/scripts/emulator-smoke.sh app-debug.apk smoke-api${{ matrix.api }}
+          script: bash .github/scripts/emulator-smoke.sh app-debug.apk smoke-api${{ matrix.api }} fake-recognizer-debug.apk
 
       - name: Check invoice PDFs (viewers, fonts, pages, pictures)
         run: bash .github/scripts/check-pdfs.sh smoke-api${{ matrix.api }}

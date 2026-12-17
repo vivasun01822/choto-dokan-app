@@ -50,7 +50,7 @@ flowchart TD
 |---|---|---|
 | হোম | Cards: আজকের বিক্রি, আজকের লাভ, মোট বাকি. Big buttons below | নতুন ইনভয়েস |
 | পণ্য list | Search box, list rows with photo (or placeholder), name, "৳১২০ / পিস"; "সরানো পণ্য দেখুন" | নতুন পণ্য |
-| পণ্য form | Photo, "ছবি তুলুন", "গ্যালারি থেকে ছবি নিন", "ছবি সরান"; name, বিক্রি দাম, কেনা দাম, unit buttons; "তালিকা থেকে সরান" (with confirmation) or "আবার তালিকায় আনুন"; "বলে লিখুন" comes in M7 | সংরক্ষণ করুন |
+| পণ্য form | Photo, "ছবি তুলুন", "গ্যালারি থেকে ছবি নিন", "ছবি সরান"; name, বিক্রি দাম, কেনা দাম, unit buttons; "তালিকা থেকে সরান" (with confirmation) or "আবার তালিকায় আনুন"; "বলে লিখুন" (M7) with a hint, then a box showing "শুনেছি: “…”" and what was filled (name, বিক্রি দাম, কেনা দাম, unit) or why nothing was | সংরক্ষণ করুন |
 | ইনভয়েস list | Date filter (আজ / এই মাস / সব), rows: number and date, customer (or সাধারণ ক্রেতা), total, "বাতিল" in red | নতুন ইনভয়েস |
 | নতুন ইনভয়েস | Customer line ("কাস্টমার বাছাই করুন"), items with দাম / unit, "দাম বদলান", − quantity +, line total, "সরান"; ছাড়, জমা, "পুরো টাকা জমা"; উপমোট, ছাড়, মোট, জমা, বাকি | ইনভয়েস তৈরি করুন |
 | পণ্য বাছাই / কাস্টমার বাছাই | Search list; for customers also "সাধারণ ক্রেতা (নাম ছাড়া)" and "নতুন কাস্টমার" | tap a row |
