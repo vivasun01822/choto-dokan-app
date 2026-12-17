@@ -107,12 +107,19 @@
 
     <!-- Voice product entry (M7) -->
     <string name="product_voice_button">বলে লিখুন</string>
-    <string name="product_voice_hint">নাম আর দাম একসাথে বলুন, যেমন: লাল বালতি একশো বিশ টাকা</string>
+    <string name="product_voice_hint">নাম আর দাম একসাথে বলুন, যেমন: লাল বালতি একশো বিশ টাকা, কেনা নব্বই টাকা, প্রতি পিস</string>
     <string name="product_voice_prompt">পণ্যের নাম আর দাম বলুন</string>
     <string name="product_voice_heard">শুনেছি: “%1$s”</string>
-    <string name="product_voice_filled_both">নাম আর বিক্রি দাম বসানো হয়েছে। দেখে নিন, ঠিক থাকলে সংরক্ষণ করুন।</string>
-    <string name="product_voice_filled_name">নাম বসানো হয়েছে, দাম বোঝা যায়নি। বিক্রি দাম হাতে লিখুন।</string>
-    <string name="product_voice_filled_price">বিক্রি দাম বসানো হয়েছে, নাম বোঝা যায়নি। নাম হাতে লিখুন।</string>
+    <!-- %1$s: the fields that were filled, e.g. "নাম, বিক্রি দাম আর কেনা দাম". -->
+    <string name="product_voice_filled">বসানো হয়েছে: %1$s। দেখে নিন, বাকিটা হাতে লিখুন, ঠিক থাকলে সংরক্ষণ করুন।</string>
+    <string name="product_voice_filled_all">বসানো হয়েছে: %1$s। দেখে নিন, ঠিক থাকলে সংরক্ষণ করুন।</string>
+    <string name="product_voice_field_name">নাম</string>
+    <string name="product_voice_field_sale">বিক্রি দাম</string>
+    <string name="product_voice_field_cost">কেনা দাম</string>
+    <!-- %1$s: the unit, e.g. "কেজি". -->
+    <string name="product_voice_field_unit">একক (%1$s)</string>
+    <!-- Between the last two items of a list: "নাম, বিক্রি দাম আর কেনা দাম". -->
+    <string name="product_voice_list_and">%1$s আর %2$s</string>
     <string name="product_voice_not_understood">বুঝতে পারিনি। আবার বলুন, নয়তো হাতে লিখুন।</string>
     <string name="product_voice_unavailable">এই ফোনে ভয়েস চালু নেই, হাতে লিখুন</string>
     <string name="product_voice_needs_network">এখন ভয়েস কাজ করছে না: ফোনে বাংলা অফলাইন ভাষা নামানো নেই, আর ইন্টারনেটও পাওয়া যায়নি। হাতে লিখুন।</string>

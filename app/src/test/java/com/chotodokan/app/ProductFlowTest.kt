@@ -205,7 +205,10 @@ class ProductFlowTest {
         assertEquals("", activity.text(R.id.costPriceInput))
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.voiceResultBox).visibility)
         assertEquals("শুনেছি: “লাল বালতি একশো বিশ টাকা”", activity.text(R.id.voiceHeardText))
-        assertEquals(context.getString(R.string.product_voice_filled_both), activity.text(R.id.voiceMessageText))
+        assertEquals(
+            "বসানো হয়েছে: নাম আর বিক্রি দাম। দেখে নিন, বাকিটা হাতে লিখুন, ঠিক থাকলে সংরক্ষণ করুন।",
+            activity.text(R.id.voiceMessageText),
+        )
         assertEquals(R.id.productFormFragment, activity.navController().currentDestination?.id)
         assertTrue(runBlocking { container.productRepository.getById(1) } == null)
 
@@ -215,6 +218,41 @@ class ProductFlowTest {
         waitUntil { activity.rows().isNotEmpty() }
         assertEquals("লাল বালতি", activity.rows().single().text(R.id.productName))
         assertEquals("৳১২০ / পিস", activity.rows().single().text(R.id.productPrice))
+    }
+
+    @Test
+    fun voiceEntry_fillsCostPriceAndUnitToo_whenSpoken() {
+        VoiceInputTest.installRecognizer(context)
+        val activity = launch()
+        activity.openProductsTab()
+        activity.findViewById<View>(R.id.newProductButton).performClick()
+        idle()
+
+        activity.findViewById<View>(R.id.voiceButton).performClick()
+        idle()
+        val request = shadowOf(activity).nextStartedActivityForResult
+        val answer = Intent().putStringArrayListExtra(
+            RecognizerIntent.EXTRA_RESULTS,
+            arrayListOf("লাল বালতি একশো বিশ টাকা, কেনা নব্বই টাকা, প্রতি ডজন"),
+        )
+        shadowOf(activity).receiveResult(request.intent, Activity.RESULT_OK, answer)
+        waitUntil { activity.text(R.id.nameInput) == "লাল বালতি" }
+
+        assertEquals("১২০", activity.text(R.id.salePriceInput))
+        assertEquals("৯০", activity.text(R.id.costPriceInput))
+        assertEquals(
+            "বসানো হয়েছে: নাম, বিক্রি দাম, কেনা দাম আর একক (ডজন)। দেখে নিন, ঠিক থাকলে সংরক্ষণ করুন।",
+            activity.text(R.id.voiceMessageText),
+        )
+        assertTrue(runBlocking { container.productRepository.getById(1) } == null)
+
+        activity.findViewById<View>(R.id.saveButton).performClick()
+        waitUntil { activity.navController().currentDestination?.id == R.id.productListFragment }
+        waitUntil { activity.rows().isNotEmpty() }
+        assertEquals("৳১২০ / ডজন", activity.rows().single().text(R.id.productPrice))
+        val saved = runBlocking { container.productRepository.getById(1)!! }
+        assertEquals(9_000, saved.costPricePaisa)
+        assertEquals("ডজন", saved.unit)
     }
 
     @Test

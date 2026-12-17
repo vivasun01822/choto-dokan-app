@@ -13,6 +13,7 @@ import com.chotodokan.app.data.directInMemoryDatabase
 import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.repository.ProductRepository
 import com.chotodokan.app.data.value
+import com.chotodokan.app.domain.product.ProductUnits
 import com.chotodokan.app.ui.common.viewModelFactory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -33,7 +34,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 
-/** "বলে লিখুন" on the product form (Milestone 7): what is filled, what is shown, nothing saved. */
+/** "বলে লিখুন" on the product form (Milestone 7, A13): what is filled, what is shown, nothing saved. */
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [26, 35])
@@ -85,14 +86,62 @@ class ProductFormVoiceTest {
         form.viewModel.onVoiceResult(heard("লাল বালতি একশো বিশ টাকা"))
 
         assertEquals(ProductFormEvent.FillFromVoice(name = "লাল বালতি", salePriceText = "১২০"), form.fills.single())
-        assertEquals(VoiceStatus.FILLED_BOTH, form.state.voiceStatus)
+        assertEquals(VoiceStatus.FILLED, form.state.voiceStatus)
+        assertEquals(listOf(VoiceField.NAME, VoiceField.SALE_PRICE), form.state.voiceFilled)
         assertEquals("লাল বালতি একশো বিশ টাকা", form.state.voiceHeard)
+        assertEquals(ProductUnits.DEFAULT, form.state.selectedUnit) // no unit heard: left as it was
         assertEquals(0, db.countRows("products"))
         assertTrue(form.events.none { it is ProductFormEvent.Finished })
+    }
+
+    @Test
+    fun costPriceAndUnit_areFilledWhenSpoken() {
+        val form = open()
+
+        form.viewModel.onVoiceResult(heard("লাল বালতি একশো বিশ টাকা, কেনা নব্বই টাকা, প্রতি ডজন"))
+
+        assertEquals(ProductFormEvent.FillFromVoice("লাল বালতি", "১২০", "৯০"), form.fills.single())
+        assertEquals("ডজন", form.state.selectedUnit)
         assertEquals(
-            "নাম আর বিক্রি দাম বসানো হয়েছে। দেখে নিন, ঠিক থাকলে সংরক্ষণ করুন।",
-            context.getString(R.string.product_voice_filled_both),
+            listOf(VoiceField.NAME, VoiceField.SALE_PRICE, VoiceField.COST_PRICE, VoiceField.UNIT),
+            form.state.voiceFilled,
         )
+        assertEquals(0, db.countRows("products"))
+
+        // The fragment puts the text in the fields; the user checks them and saves.
+        form.viewModel.onSaveClicked("লাল বালতি", "১২০", "৯০")
+        val saved = runBlocking { repository.getById(1)!! }
+        assertEquals(12_000, saved.salePricePaisa)
+        assertEquals(9_000, saved.costPricePaisa)
+        assertEquals("ডজন", saved.unit)
+    }
+
+    @Test
+    fun onlyTheCostPrice_leavesTheOtherFieldsAlone() {
+        val form = open()
+        form.viewModel.onUnitSelected("সেট")
+
+        form.viewModel.onVoiceResult(heard("কেনা দাম নব্বই টাকা"))
+
+        assertEquals(ProductFormEvent.FillFromVoice(name = null, salePriceText = null, costPriceText = "৯০"), form.fills.single())
+        assertEquals(listOf(VoiceField.COST_PRICE), form.state.voiceFilled)
+        assertEquals("সেট", form.state.selectedUnit)
+    }
+
+    @Test
+    fun filledMessages() {
+        assertEquals(
+            "বসানো হয়েছে: নাম, বিক্রি দাম আর কেনা দাম। দেখে নিন, ঠিক থাকলে সংরক্ষণ করুন।",
+            context.getString(
+                R.string.product_voice_filled_all,
+                context.getString(R.string.product_voice_list_and, "নাম, বিক্রি দাম", "কেনা দাম"),
+            ),
+        )
+        assertEquals(
+            "বসানো হয়েছে: নাম। দেখে নিন, বাকিটা হাতে লিখুন, ঠিক থাকলে সংরক্ষণ করুন।",
+            context.getString(R.string.product_voice_filled, "নাম"),
+        )
+        assertEquals("একক (কেজি)", context.getString(R.string.product_voice_field_unit, "কেজি"))
     }
 
     @Test
@@ -118,7 +167,7 @@ class ProductFormVoiceTest {
         form.viewModel.onVoiceResult(heard("লাল বালতি"))
 
         assertEquals(ProductFormEvent.FillFromVoice(name = "লাল বালতি", salePriceText = null), form.fills.single())
-        assertEquals(VoiceStatus.FILLED_NAME, form.state.voiceStatus)
+        assertEquals(listOf(VoiceField.NAME), form.state.voiceFilled)
     }
 
     @Test
@@ -128,7 +177,7 @@ class ProductFormVoiceTest {
         form.viewModel.onVoiceResult(heard("দেড়শো টাকা"))
 
         assertEquals(ProductFormEvent.FillFromVoice(name = null, salePriceText = "১৫০"), form.fills.single())
-        assertEquals(VoiceStatus.FILLED_PRICE, form.state.voiceStatus)
+        assertEquals(listOf(VoiceField.SALE_PRICE), form.state.voiceFilled)
     }
 
     @Test
@@ -152,18 +201,29 @@ class ProductFormVoiceTest {
         assertNull(form.state.nameError)
         assertEquals(R.string.product_error_sale_empty, form.state.salePriceError)
         assertEquals(R.string.product_error_cost_empty, form.state.costPriceError)
+
+        form.viewModel.onVoiceResult(heard("লাল বালতি কেনা নব্বই টাকা"))
+
+        assertEquals(R.string.product_error_sale_empty, form.state.salePriceError)
+        assertNull(form.state.costPriceError)
     }
 
     @Test
-    fun editingAProduct_voiceNeverChangesTheCostPrice() {
+    fun editingAProduct_voiceChangesOnlyTheFieldsThatWereSpoken_andSavesNothing() {
         val id = runBlocking { repository.add("পুরোনো নাম", 10_000, 8_000, "পিস", null).value() }
         val form = open(SavedStateHandle(mapOf(ProductFormViewModel.ARG_PRODUCT_ID to id)))
 
         form.viewModel.onVoiceResult(heard("নতুন বালতি একশো বিশ টাকা"))
 
         assertEquals(ProductFormEvent.FillFromVoice("নতুন বালতি", "১২০"), form.fills.single())
+        assertEquals("পিস", form.state.selectedUnit)
         val product = runBlocking { repository.getById(id)!! }
         assertEquals("পুরোনো নাম", product.name) // not saved until the user presses সংরক্ষণ
+
+        form.viewModel.onVoiceResult(heard("কেনা দাম পঁচানব্বই টাকা"))
+
+        assertEquals(ProductFormEvent.FillFromVoice(null, null, "৯৫"), form.fills.last())
+        assertEquals(8_000, runBlocking { repository.getById(id)!! }.costPricePaisa)
     }
 
     @Test
@@ -200,18 +260,20 @@ class ProductFormVoiceTest {
         form.viewModel.onVoiceResult(VoiceResult.Cancelled)
 
         assertTrue(form.events.isEmpty())
-        assertEquals(VoiceStatus.FILLED_BOTH, form.state.voiceStatus)
+        assertEquals(VoiceStatus.FILLED, form.state.voiceStatus)
     }
 
     @Test
     fun heardTextAndMessage_surviveProcessDeath() {
         val handle = SavedStateHandle(mapOf(ProductFormViewModel.ARG_PRODUCT_ID to 0L))
-        open(handle).viewModel.onVoiceResult(heard("লাল বালতি একশো বিশ টাকা"))
+        open(handle).viewModel.onVoiceResult(heard("লাল বালতি একশো বিশ টাকা কেজি"))
 
         val second = open(handle)
 
-        assertEquals(VoiceStatus.FILLED_BOTH, second.state.voiceStatus)
-        assertEquals("লাল বালতি একশো বিশ টাকা", second.state.voiceHeard)
+        assertEquals(VoiceStatus.FILLED, second.state.voiceStatus)
+        assertEquals(listOf(VoiceField.NAME, VoiceField.SALE_PRICE, VoiceField.UNIT), second.state.voiceFilled)
+        assertEquals("কেজি", second.state.selectedUnit)
+        assertEquals("লাল বালতি একশো বিশ টাকা কেজি", second.state.voiceHeard)
         assertTrue(second.fills.isEmpty()) // the fields keep their own text; nothing is filled twice
     }
 }

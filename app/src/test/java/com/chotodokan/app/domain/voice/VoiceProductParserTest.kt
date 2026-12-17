@@ -6,8 +6,8 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Product name and sale price from recognised speech (Milestone 7). Table-driven: each phrase is
- * what a Bengali recogniser returns for things a shop owner might say.
+ * Product name, sale price, cost price and unit from recognised speech (Milestone 7, A13).
+ * Table-driven: each phrase is what a Bengali recogniser returns for things a shop owner might say.
  */
 class VoiceProductParserTest {
 
@@ -26,6 +26,65 @@ class VoiceProductParserTest {
     }
 
     private fun taka(value: Long) = value * 100
+
+    /** All four fields; [paisa] is the sale price. */
+    private data class Full(val heard: String, val name: String?, val paisa: Long?, val cost: Long?, val unit: String?)
+
+    private fun checkAll(vararg cases: Full) {
+        val failures = cases.mapNotNull { case ->
+            val r = VoiceProductParser.parse(case.heard)
+            val got = listOf(r.name, r.pricePaisa, r.costPaisa, r.unit)
+            val expected = listOf(case.name, case.paisa, case.cost, case.unit)
+            if (got == expected) null else "\"${case.heard}\": expected $expected, got $got"
+        }
+        assertEquals(failures.joinToString("\n"), 0, failures.size)
+    }
+
+    @Test
+    fun costPrice_isFilledWhenSaidAsCost() = checkAll(
+        Full("লাল বালতি একশো বিশ টাকা কেনা নব্বই টাকা", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতি একশো বিশ টাকা, কেনা দাম নব্বই টাকা", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতি বিক্রি একশো বিশ কেনা নব্বই", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতি কেনা নব্বই বিক্রি একশো বিশ", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতির কেনা দাম নব্বই টাকা বিক্রির দাম একশো বিশ টাকা", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতি নব্বই টাকায় কেনা একশো বিশ টাকায় বিক্রি", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতি নব্বই টাকা দিয়ে কিনেছি বিক্রি একশো বিশ টাকা", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতি ক্রয়মূল্য ৯০ টাকা বিক্রয়মূল্য ১২০ টাকা", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতি বিক্রি হবে একশো বিশ টাকায়, কেনা দাম ছিল নব্বই", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতি ১২০ টাকা খরচ ৯০ টাকা", "লাল বালতি", taka(120), taka(90), null),
+        Full("লাল বালতি কেনা নব্বই টাকা", "লাল বালতি", null, taka(90), null),
+        Full("কেনা দাম নব্বই টাকা", null, null, taka(90), null),
+        Full("লাল বালতি একশো বিশ টাকা কেনা ৯০ টাকা ৫০ পয়সা", "লাল বালতি", taka(120), 9_050, null),
+    )
+
+    @Test
+    fun aSecondPlainAmount_isNotGuessed() = checkAll(
+        Full("লাল বালতি একশো বিশ টাকা নব্বই টাকা", "লাল বালতি", taka(120), null, null),
+    )
+
+    @Test
+    fun unit_isFilledWhenSaidWithAPrice() = checkAll(
+        Full("চাল প্রতি কেজি ষাট টাকা", "চাল", taka(60), null, "কেজি"),
+        Full("চাল ষাট টাকা কেজি", "চাল", taka(60), null, "কেজি"),
+        Full("চাল কেজি ষাট টাকা", "চাল", taka(60), null, "কেজি"),
+        Full("চাল এক কেজি ষাট টাকা", "চাল", taka(60), null, "কেজি"),
+        Full("চাল কেজি প্রতি ষাট টাকা", "চাল", taka(60), null, "কেজি"),
+        Full("চাল ষাট টাকা কিলো", "চাল", taka(60), null, "কেজি"),
+        Full("ডিম একশো চল্লিশ টাকা ডজন", "ডিম", taka(140), null, "ডজন"),
+        Full("মোজা প্রতি জোড়া পঞ্চাশ টাকা", "মোজা", taka(50), null, "জোড়া"),
+        Full("কাপ প্লেট সেট পাঁচশো টাকা", "কাপ প্লেট", taka(500), null, "সেট"),
+        Full("লাল বালতি প্রতি পিস একশো বিশ টাকা", "লাল বালতি", taka(120), null, "পিস"),
+        Full("চাল একক কেজি", "চাল", null, null, "কেজি"),
+        Full("লাল বালতি একশো বিশ টাকা, কেনা নব্বই টাকা, প্রতি ডজন", "লাল বালতি", taka(120), taka(90), "ডজন"),
+        Full("চাল প্রতি কেজি বিক্রি ষাট টাকা কেনা পঞ্চান্ন টাকা", "চাল", taka(60), taka(55), "কেজি"),
+    )
+
+    @Test
+    fun unitWordsInTheName_stayInTheName() = checkAll(
+        Full("পাঁচ কেজি চালের বস্তা তিনশো টাকা", "পাঁচ কেজি চালের বস্তা", taka(300), null, null),
+        Full("চাল পাঁচ কেজি তিনশো টাকা", "চাল পাঁচ কেজি", taka(300), null, null),
+        Full("পাঁচ কেজি চালের বস্তা", "পাঁচ কেজি চালের বস্তা", null, null, null),
+    )
 
     @Test
     fun nameThenPriceInWords() = check(
@@ -133,6 +192,10 @@ class VoiceProductParserTest {
         val priceOnly = VoiceProductParser.parse(listOf("হ্যালো", "একশো বিশ টাকা"))!!
         assertEquals(taka(120), priceOnly.pricePaisa)
         assertNull(priceOnly.name)
+
+        val withCost = VoiceProductParser.parse(listOf("লাল বালতি", "লাল বালতি কেনা নব্বই টাকা"))!!
+        assertEquals(taka(90), withCost.costPaisa)
+        assertNull(withCost.pricePaisa)
 
         val nameOnly = VoiceProductParser.parse(listOf("লাল বালতি", "লাল বাটি"))!!
         assertEquals("লাল বালতি", nameOnly.name)

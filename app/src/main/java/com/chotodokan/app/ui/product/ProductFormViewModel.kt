@@ -62,19 +62,30 @@ data class ProductFormUiState(
     val voiceHeard: String? = null,
     /** What voice entry did, or why it did not work. */
     val voiceStatus: VoiceStatus? = null,
+    /** The fields the last "বলে লিখুন" filled (with [VoiceStatus.FILLED]), in form order. */
+    val voiceFilled: List<VoiceField> = emptyList(),
 ) {
     val canRemovePhoto: Boolean get() = photo != PhotoState.None && !isPhotoBusy
 }
 
-/** The outcome of the last "বলে লিখুন", shown under the button until the next one. */
+/**
+ * The outcome of the last "বলে লিখুন", shown under the button until the next one.
+ * [FILLED]'s message takes the list of [ProductFormUiState.voiceFilled] fields.
+ */
 enum class VoiceStatus(@StringRes val messageRes: Int) {
-    FILLED_BOTH(R.string.product_voice_filled_both),
-    FILLED_NAME(R.string.product_voice_filled_name),
-    FILLED_PRICE(R.string.product_voice_filled_price),
+    FILLED(R.string.product_voice_filled),
     NOT_UNDERSTOOD(R.string.product_voice_not_understood),
     UNAVAILABLE(R.string.product_voice_unavailable),
     NEEDS_NETWORK(R.string.product_voice_needs_network),
     FAILED(R.string.product_voice_failed),
+}
+
+/** A form field that "বলে লিখুন" can fill (decision A13). The photo is never filled by voice. */
+enum class VoiceField(@StringRes val labelRes: Int) {
+    NAME(R.string.product_voice_field_name),
+    SALE_PRICE(R.string.product_voice_field_sale),
+    COST_PRICE(R.string.product_voice_field_cost),
+    UNIT(R.string.product_voice_field_unit),
 }
 
 sealed interface ProductFormEvent {
@@ -82,10 +93,15 @@ sealed interface ProductFormEvent {
     data class FillFields(val name: String, val salePriceText: String, val costPriceText: String) : ProductFormEvent
 
     /**
-     * Put what was heard into the fields (Milestone 7). A null field is left as the user typed it.
-     * Nothing is saved: the user checks the fields and presses "সংরক্ষণ করুন".
+     * Put what was heard into the text fields (Milestone 7). A null field is left as the user
+     * typed it. The unit is set in [ProductFormUiState.selectedUnit]. Nothing is saved: the user
+     * checks the fields and presses "সংরক্ষণ করুন".
      */
-    data class FillFromVoice(val name: String?, val salePriceText: String?) : ProductFormEvent
+    data class FillFromVoice(
+        val name: String?,
+        val salePriceText: String?,
+        val costPriceText: String? = null,
+    ) : ProductFormEvent
 
     /** Open the camera app; it writes the photo to [uri]. */
     data class LaunchCamera(val uri: Uri) : ProductFormEvent
@@ -123,6 +139,8 @@ class ProductFormViewModel(
             voiceStatus = savedState.get<String>(KEY_VOICE_STATUS)?.let { name ->
                 VoiceStatus.entries.firstOrNull { it.name == name }
             },
+            voiceFilled = savedState.get<String>(KEY_VOICE_FILLED).orEmpty().split(',')
+                .mapNotNull { name -> VoiceField.entries.firstOrNull { it.name == name } },
         ),
     )
     val uiState: StateFlow<ProductFormUiState> = _uiState.asStateFlow()
@@ -252,8 +270,9 @@ class ProductFormViewModel(
     fun onVoiceUnavailable() = showVoiceStatus(VoiceStatus.UNAVAILABLE, heard = null)
 
     /**
-     * The recogniser returned. Fills the name and the sale price (only the parts that were
-     * understood); the cost price, unit and photo are never changed by voice.
+     * The recogniser returned. Fills the name, sale price, cost price and unit that were
+     * understood (decision A13); a part that was not heard is left as it is, and the photo is
+     * never changed by voice. Nothing is saved.
      */
     fun onVoiceResult(result: VoiceResult) {
         when (result) {
@@ -267,23 +286,29 @@ class ProductFormViewModel(
                     showVoiceStatus(VoiceStatus.NOT_UNDERSTOOD, heard = product?.heard ?: result.alternatives.firstOrNull())
                     return
                 }
-                val status = when {
-                    product.name != null && product.pricePaisa != null -> VoiceStatus.FILLED_BOTH
-                    product.name != null -> VoiceStatus.FILLED_NAME
-                    else -> VoiceStatus.FILLED_PRICE
+                val filled = buildList {
+                    if (product.name != null) add(VoiceField.NAME)
+                    if (product.pricePaisa != null) add(VoiceField.SALE_PRICE)
+                    if (product.costPaisa != null) add(VoiceField.COST_PRICE)
+                    if (product.unit != null) add(VoiceField.UNIT)
                 }
-                showVoiceStatus(status, heard = product.heard)
+                showVoiceStatus(VoiceStatus.FILLED, heard = product.heard, filled = filled)
+                product.unit?.let(::onUnitSelected)
                 _uiState.update {
                     it.copy(
+                        units = ProductUnits.choicesFor(it.selectedUnit),
                         nameError = if (product.name != null) null else it.nameError,
                         salePriceError = if (product.pricePaisa != null) null else it.salePriceError,
+                        costPriceError = if (product.costPaisa != null) null else it.costPriceError,
                     )
                 }
+                if (product.name == null && product.pricePaisa == null && product.costPaisa == null) return
                 viewModelScope.launch {
                     _events.send(
                         ProductFormEvent.FillFromVoice(
                             name = product.name,
                             salePriceText = product.pricePaisa?.let(MoneyFormatter::formatForInput),
+                            costPriceText = product.costPaisa?.let(MoneyFormatter::formatForInput),
                         ),
                     )
                 }
@@ -291,10 +316,11 @@ class ProductFormViewModel(
         }
     }
 
-    private fun showVoiceStatus(status: VoiceStatus, heard: String?) {
+    private fun showVoiceStatus(status: VoiceStatus, heard: String?, filled: List<VoiceField> = emptyList()) {
         savedState[KEY_VOICE_STATUS] = status.name
         savedState[KEY_VOICE_HEARD] = heard
-        _uiState.update { it.copy(voiceStatus = status, voiceHeard = heard) }
+        savedState[KEY_VOICE_FILLED] = filled.joinToString(",") { it.name }
+        _uiState.update { it.copy(voiceStatus = status, voiceHeard = heard, voiceFilled = filled) }
     }
 
     // --- archive ---
@@ -450,5 +476,6 @@ class ProductFormViewModel(
         private const val KEY_CAPTURE_URI = "captureUri"
         private const val KEY_VOICE_HEARD = "voiceHeard"
         private const val KEY_VOICE_STATUS = "voiceStatus"
+        private const val KEY_VOICE_FILLED = "voiceFilled"
     }
 }

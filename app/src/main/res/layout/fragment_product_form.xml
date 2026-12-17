@@ -142,7 +142,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_small"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
-                    tools:text="@string/product_voice_filled_both" />
+                    tools:text="@string/product_voice_filled_all" />
             </LinearLayout>
 
             <!-- Fields -->

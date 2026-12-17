@@ -395,7 +395,8 @@ wait_id settingsButton || fail "home not shown"
 
 log "Voice entry"
 # Emulators have no microphone. Without a recogniser the button must say so and typing still works;
-# then testing/fake-recognizer stands in for one and "hears" "লাল বালতি একশো বিশ টাকা".
+# then testing/fake-recognizer stands in for one and "hears"
+# "লাল বালতি একশো বিশ টাকা, কেনা নব্বই টাকা, প্রতি ডজন".
 # The result box sits under the button, often below the bottom of the screen, and uiautomator
 # only lists what is on screen, so the checks scroll the form up a little while they wait.
 recognisers() {
@@ -466,23 +467,24 @@ else
   leave_product_form
 
   if [ -n "$FAKE_RECOGNIZER_APK" ]; then
-    log "Fake recogniser fills name and sale price; the owner types the cost and saves"
+    log "Fake recogniser fills name, sale price, cost price and unit; the owner checks and saves"
     adb install -r "$FAKE_RECOGNIZER_APK"
     open_new_product_form
     tap_id "$PKG:id/voiceButton"
-    wait_text_scrolling "শুনেছি: “লাল বালতি একশো বিশ টাকা”" || fail "heard text not shown"
+    wait_text_scrolling "শুনেছি: “লাল বালতি একশো বিশ টাকা, কেনা নব্বই টাকা, প্রতি ডজন”" || fail "heard text not shown"
     wait_text_scrolling "লাল বালতি" || fail "voice did not fill the product name"
     wait_text_scrolling "১২০" || fail "voice did not fill the sale price"
+    wait_text_scrolling "৯০" || fail "voice did not fill the cost price"
+    wait_text_scrolling "বসানো হয়েছে: নাম, বিক্রি দাম, কেনা দাম আর একক (ডজন)। দেখে নিন, ঠিক থাকলে সংরক্ষণ করুন।" \
+      || fail "filled message not shown"
     adb logcat -d -s FakeRecognizer | tail -3
     adb logcat -d -s FakeRecognizer | grep -q "language=bn-BD preferOffline=true" \
       || fail "recogniser was not asked for bn-BD, offline preferred"
     screenshot 23-voice-filled
-    tap_id_scrolling "$PKG:id/costPriceInput"
-    adb shell input text "90"
-    hide_keyboard
     tap_id_scrolling "$PKG:id/saveButton"
     wait_id newProductButton || fail "did not return to the product list after saving the voice product"
     wait_text "লাল বালতি" || fail "voice product not listed"
+    wait_text "৳১২০ / ডজন" || fail "voice product not saved with its unit"
     screenshot 24-voice-product-list
     adb uninstall com.chotodokan.fakerecognizer >/dev/null || true
     tap_id "$PKG:id/homeFragment"

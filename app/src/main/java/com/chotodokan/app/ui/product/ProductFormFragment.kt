@@ -132,7 +132,7 @@ class ProductFormFragment : Fragment(R.layout.fragment_product_form) {
         b.voiceResultBox.isVisible = state.voiceStatus != null
         b.voiceHeardText.isVisible = state.voiceHeard != null
         b.voiceHeardText.text = state.voiceHeard?.let { getString(R.string.product_voice_heard, it) }
-        state.voiceStatus?.let { b.voiceMessageText.setText(it.messageRes) }
+        b.voiceMessageText.text = voiceMessage(state)
         b.voiceButton.isEnabled = !state.isSaving && !state.isLoading
 
         val busy = state.isSaving || state.isLoading
@@ -141,6 +141,22 @@ class ProductFormFragment : Fragment(R.layout.fragment_product_form) {
         b.restoreButton.isVisible = !state.isNew && state.isArchived
         b.archiveButton.isEnabled = !busy
         b.restoreButton.isEnabled = !busy
+    }
+
+    /** "বসানো হয়েছে: নাম, বিক্রি দাম আর কেনা দাম। …", or the problem with the last "বলে লিখুন". */
+    private fun voiceMessage(state: ProductFormUiState): String? {
+        val status = state.voiceStatus ?: return null
+        if (status != VoiceStatus.FILLED) return getString(status.messageRes)
+        val labels = state.voiceFilled.map { field ->
+            if (field == VoiceField.UNIT) getString(field.labelRes, state.selectedUnit) else getString(field.labelRes)
+        }
+        val list = if (labels.size <= 1) {
+            labels.joinToString()
+        } else {
+            getString(R.string.product_voice_list_and, labels.dropLast(1).joinToString(", "), labels.last())
+        }
+        val allPrices = state.voiceFilled.containsAll(listOf(VoiceField.NAME, VoiceField.SALE_PRICE, VoiceField.COST_PRICE))
+        return getString(if (allPrices) R.string.product_voice_filled_all else status.messageRes, list)
     }
 
     /** One large chip per unit; rebuilt only when the list of units changes. */
@@ -174,6 +190,7 @@ class ProductFormFragment : Fragment(R.layout.fragment_product_form) {
             is ProductFormEvent.FillFromVoice -> {
                 event.name?.let { b.nameInput.setText(it) }
                 event.salePriceText?.let { b.salePriceInput.setText(it) }
+                event.costPriceText?.let { b.costPriceInput.setText(it) }
             }
             is ProductFormEvent.LaunchCamera -> try {
                 takePicture.launch(event.uri)

@@ -27,8 +27,8 @@ public class ListenActivity extends Activity {
                 + " prompt=" + request.getStringExtra(RecognizerIntent.EXTRA_PROMPT));
 
         ArrayList<String> heard = new ArrayList<>();
-        heard.add("লাল বালতি একশো বিশ টাকা");
-        heard.add("লাল বালতি ১২০ টাকা");
+        heard.add("লাল বালতি একশো বিশ টাকা, কেনা নব্বই টাকা, প্রতি ডজন");
+        heard.add("লাল বালতি ১২০ টাকা কেনা ৯০ টাকা প্রতি ডজন");
         Intent answer = new Intent().putStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS, heard);
         setResult(RESULT_OK, answer);
         finish();
