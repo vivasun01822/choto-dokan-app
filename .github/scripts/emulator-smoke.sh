@@ -19,6 +19,10 @@ log() { echo "== $*"; }
 
 fail() {
   echo "::error::$*"
+  if [ -f "$OUT/ui.xml" ]; then
+    echo "on screen ($(focused_window)):"
+    grep -o 'text="[^"]\+"\|resource-id="[^"]\+"' "$OUT/ui.xml" | head -60 || true
+  fi
   adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
   exit 1
 }
@@ -392,14 +396,28 @@ wait_id settingsButton || fail "home not shown"
 log "Voice entry"
 # Emulators have no microphone. Without a recogniser the button must say so and typing still works;
 # then testing/fake-recognizer stands in for one and "hears" "লাল বালতি একশো বিশ টাকা".
-RECOGNIZERS="$(adb shell pm query-activities -a android.speech.action.RECOGNIZE_SPEECH 2>/dev/null | tr -d '\r' || true)"
-echo "recognisers on this emulator:"; echo "$RECOGNIZERS" | grep -E "packageName|name=" || echo "(none)"
+# The result box sits under the button, often below the bottom of the screen, and uiautomator
+# only lists what is on screen, so the checks scroll the form up a little while they wait.
+recognisers() {
+  adb shell pm query-activities -a android.speech.action.RECOGNIZE_SPEECH 2>/dev/null \
+    | tr -d '\r' | grep -o "packageName=[^ ]*" | cut -d= -f2 | sort -u || true
+}
+wait_text_scrolling() {
+  local i
+  for i in $(seq 1 15); do
+    has_text "$1" && return 0
+    if [ "$i" -le 2 ]; then adb shell input swipe 540 1300 540 900 300; fi
+    sleep 2
+  done
+  return 1
+}
 open_new_product_form() {
   tap_id "$PKG:id/productListFragment"
   wait_id newProductButton || fail "product list not shown"
   tap_id "$PKG:id/newProductButton"
   wait_id voiceButton || fail "voice button not shown on the product form"
 }
+# Back from the recogniser's screen (if any) to the product form.
 back_to_product_form() {
   local i
   for i in 1 2 3; do
@@ -409,53 +427,71 @@ back_to_product_form() {
   done
   wait_id voiceButton || fail "did not return to the product form"
 }
-if echo "$RECOGNIZERS" | grep -q "packageName="; then
-  log "This emulator has its own recogniser: tap, back out, check the form is still there"
+# Back from the (unsaved, empty) product form to the list, then to হোম.
+leave_product_form() {
+  hide_keyboard
+  adb shell input keyevent 4
+  sleep 1
+  wait_id newProductButton || fail "Back did not return to the product list"
+  tap_id "$PKG:id/homeFragment"
+  wait_id settingsButton || fail "home not shown"
+}
+
+OWN_RECOGNISERS="$(recognisers)"
+echo "recognisers on this emulator: ${OWN_RECOGNISERS:-(none)}"
+if [ -n "$OWN_RECOGNISERS" ]; then
+  log "The emulator's own recogniser opens and Back returns to the form"
   open_new_product_form
   tap_id "$PKG:id/voiceButton"
   sleep 4
+  echo "focused after tapping: $(focused_window)"
   screenshot 21-voice-own-recognizer
   back_to_product_form
-  wait_id saveButton || fail "product form gone after the recogniser"
+  has_id saveButton || fail "product form gone after the recogniser"
+  leave_product_form
+  # Switch them off for the checks below (switched back on at the end).
+  for p in $OWN_RECOGNISERS; do adb shell pm disable-user --user 0 "$p" || true; done
+  sleep 2
+fi
+
+if [ -n "$(recognisers)" ]; then
+  echo "could not switch off this emulator's recogniser; skipped the no-recogniser and fake checks"
 else
   log "No recogniser: the button says so"
   open_new_product_form
   tap_id "$PKG:id/voiceButton"
-  wait_text "এই ফোনে ভয়েস চালু নেই, হাতে লিখুন" || fail "no-voice message not shown"
+  wait_text_scrolling "এই ফোনে ভয়েস চালু নেই, হাতে লিখুন" || fail "no-voice message not shown"
   has_id saveButton || fail "left the product form after tapping the voice button"
-  screenshot 21-voice-unavailable
-  adb shell input keyevent 4
-  sleep 1
-  wait_id newProductButton || fail "Back did not return to the product list"
+  screenshot 22-voice-unavailable
+  leave_product_form
 
   if [ -n "$FAKE_RECOGNIZER_APK" ]; then
     log "Fake recogniser fills name and sale price; the owner types the cost and saves"
     adb install -r "$FAKE_RECOGNIZER_APK"
-    tap_id "$PKG:id/homeFragment"
-    wait_id settingsButton || fail "home not shown"
     open_new_product_form
     tap_id "$PKG:id/voiceButton"
-    wait_text "লাল বালতি" || fail "voice did not fill the product name"
-    wait_text "১২০" || fail "voice did not fill the sale price"
-    wait_text "শুনেছি: “লাল বালতি একশো বিশ টাকা”" || fail "heard text not shown"
+    wait_text_scrolling "শুনেছি: “লাল বালতি একশো বিশ টাকা”" || fail "heard text not shown"
+    wait_text_scrolling "লাল বালতি" || fail "voice did not fill the product name"
+    wait_text_scrolling "১২০" || fail "voice did not fill the sale price"
     adb logcat -d -s FakeRecognizer | tail -3
     adb logcat -d -s FakeRecognizer | grep -q "language=bn-BD preferOffline=true" \
       || fail "recogniser was not asked for bn-BD, offline preferred"
-    screenshot 22-voice-filled
+    screenshot 23-voice-filled
     tap_id_scrolling "$PKG:id/costPriceInput"
     adb shell input text "90"
     hide_keyboard
     tap_id_scrolling "$PKG:id/saveButton"
     wait_id newProductButton || fail "did not return to the product list after saving the voice product"
     wait_text "লাল বালতি" || fail "voice product not listed"
-    screenshot 23-voice-product-list
+    screenshot 24-voice-product-list
     adb uninstall com.chotodokan.fakerecognizer >/dev/null || true
+    tap_id "$PKG:id/homeFragment"
+    wait_id settingsButton || fail "home not shown"
   else
     echo "no fake recogniser APK given; skipped the filled-form check"
   fi
 fi
-tap_id "$PKG:id/homeFragment"
-wait_id settingsButton || fail "home not shown"
+for p in $OWN_RECOGNISERS; do adb shell pm enable --user 0 "$p" >/dev/null || true; done
 
 log "Logout returns to login"
 tap_id "$PKG:id/settingsButton"
