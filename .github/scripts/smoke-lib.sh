@@ -212,24 +212,28 @@ report_load_ms() {
 YEAR="$(adb shell date +%Y | tr -d '\r')"
 
 # A freshly booted emulator sometimes shows "<app> isn't responding" for the launcher (API 35),
-# focused or not. Press its "Wait" button (or Back) so it does not cover the app.
+# focused or not. For another app, press "Close app": pressing "Wait" lets it come back again and
+# again on a slow emulator. For Choto Dokan itself press "Wait", so a slow start is not killed.
 dismiss_anr() {
-  local i bounds
-  for i in 1 2 3; do
+  local i button bounds
+  for i in 1 2 3 4 5; do
     bounds=""
     if try_dump && grep -q 'resource-id="android:id/aerr_wait"' "$OUT/ui.xml"; then
-      bounds=$(grep -o 'resource-id="android:id/aerr_wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' "$OUT/ui.xml" \
+      button="aerr_close"
+      grep -q 'text="ছোট দোকান isn' "$OUT/ui.xml" && button="aerr_wait"
+      bounds=$(grep -o "resource-id=\"android:id/$button\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$OUT/ui.xml" \
         | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ') || true
     fi
     if [ -n "$bounds" ]; then
       set -- $bounds
       adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+      echo "answered a 'not responding' dialog: $button"
     elif focused_window | grep -q "Not Responding"; then
       adb shell input keyevent 4
+      echo "dismissed a 'not responding' dialog with Back"
     else
       return 0
     fi
-    echo "dismissed a 'not responding' dialog"
     sleep 3
   done
 }
@@ -270,10 +274,12 @@ focus_field() {
 }
 
 type_login() {
+  dismiss_anr
   focus_field "$PKG:id/usernameInput"
   adb shell input text "dokan"
   focus_field "$PKG:id/passwordInput"
   adb shell input text "$1"
+  dismiss_anr   # A dialog over the form would take the Enter key.
   adb shell input keyevent 66   # Enter submits the form.
   sleep 3
 }
