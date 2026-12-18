@@ -24,14 +24,21 @@ fail() {
   exit 1
 }
 
+# One try at a dump of the screen into $OUT/ui.xml. The old file is removed first so a dump that
+# silently fails (a freshly booted phone, a busy screen) is not read as the current screen.
+try_dump() {
+  adb shell rm -f /sdcard/ui.xml
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1 \
+    && adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null 2>&1
+}
+
 dump_ui() {
   local tries=0
-  until adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; do
+  until try_dump; do
     tries=$((tries + 1))
     [ "$tries" -ge 5 ] && fail "uiautomator dump failed"
     sleep 2
   done
-  adb pull /sdcard/ui.xml "$OUT/ui.xml" >/dev/null
 }
 
 has_id() { dump_ui; grep -q "resource-id=\"$PKG:id/$1\"" "$OUT/ui.xml"; }
@@ -172,6 +179,7 @@ expect_texts() {
   local text i found
   for text in "$@"; do
     found=0
+    scroll_to_top   # The screen may still be scrolled down from an earlier step.
     for i in $(seq 1 10); do
       if has_text "$text"; then found=1; break; fi
       if [ "$i" -ge 2 ] && [ "$i" -le 4 ]; then swipe_pct 63 41 300; fi
@@ -179,6 +187,10 @@ expect_texts() {
     done
     [ "$found" = 1 ] || fail "\"$text\" not shown"
   done
+  scroll_to_top
+}
+
+scroll_to_top() {
   swipe_pct 32 72 200
   swipe_pct 32 72 200
   sleep 1
@@ -204,18 +216,18 @@ YEAR="$(adb shell date +%Y | tr -d '\r')"
 dismiss_anr() {
   local i bounds
   for i in 1 2 3; do
-    dump_ui
-    if ! grep -q 'resource-id="android:id/aerr_wait"' "$OUT/ui.xml" \
-        && ! focused_window | grep -q "Not Responding"; then
-      return 0
+    bounds=""
+    if try_dump && grep -q 'resource-id="android:id/aerr_wait"' "$OUT/ui.xml"; then
+      bounds=$(grep -o 'resource-id="android:id/aerr_wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' "$OUT/ui.xml" \
+        | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ') || true
     fi
-    bounds=$(grep -o 'resource-id="android:id/aerr_wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' "$OUT/ui.xml" \
-      | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ') || true
     if [ -n "$bounds" ]; then
       set -- $bounds
       adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
-    else
+    elif focused_window | grep -q "Not Responding"; then
       adb shell input keyevent 4
+    else
+      return 0
     fi
     echo "dismissed a 'not responding' dialog"
     sleep 3

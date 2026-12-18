@@ -37,6 +37,7 @@ check_page() {
 tour() {
   local page=1 before after
   hide_keyboard
+  scroll_to_top
   while :; do
     check_page "$1-$page"
     before="$(md5sum < "$OUT/ui.xml")"
@@ -151,8 +152,9 @@ tap_id "$PKG:id/invoiceRow"
 wait_id numberText || fail "invoice details not shown"
 tour invoice-detail
 tap_id_scrolling "$PKG:id/cancelButton"
-# The reason box can be below the fold on a small phone, so wait for the heading.
-wait_id cancelHeading || fail "cancel screen not shown"
+# On a small phone the screen can open scrolled, so wait for its title in the top bar.
+wait_text "ইনভয়েস বাতিল" || fail "cancel screen not shown"
+scroll_to_top
 tour invoice-cancel
 start_app
 wait_id homeRoot || fail "home not shown"
