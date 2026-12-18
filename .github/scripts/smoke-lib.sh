@@ -21,6 +21,11 @@ fail() {
     grep -o 'text="[^"]\+"\|resource-id="[^"]\+"' "$OUT/ui.xml" | head -60 || true
   fi
   adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
+  # Why the app may have left the screen (a crash, a not-responding app, the system killing it),
+  # printed here so it shows in the job's log.
+  echo "app crashes, not-responding apps and ended processes in logcat:"
+  grep -E "FATAL EXCEPTION|AndroidRuntime|ANR in|am_anr|am_crash|am_kill.*$PKG|has died|Process $PKG .*(died|killed)|lowmemorykiller" \
+    "$OUT/logcat.txt" | head -40 || true
   exit 1
 }
 
