@@ -58,6 +58,8 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_medium"
             android:hint="@string/login_password_label"
+            app:endIconContentDescription="@string/login_password_toggle_description"
+            app:endIconMinSize="@dimen/touch_target_min"
             app:endIconMode="password_toggle">
 
             <com.google.android.material.textfield.TextInputEditText

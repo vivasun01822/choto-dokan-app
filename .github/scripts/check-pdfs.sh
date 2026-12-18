@@ -2,6 +2,7 @@
 # Checks the invoice PDFs that emulator-smoke.sh copied off the device (Milestone 6):
 # - each opens without errors in three independent PDF engines (qpdf, Poppler, MuPDF);
 # - every font is embedded, so other phones and printers show the same Bengali glyphs;
+# - the shop's name and address from সেটিংস head the invoice (Milestone 11);
 # - the one-line invoices have 1 page and the 50-line invoice has at least 2;
 # - page pictures are printed into the log as base64 PNG for a visual check of the Bengali
 #   conjuncts (decode the text between the BEGIN/END lines with `base64 -d`).
@@ -41,6 +42,11 @@ for pdf in "$DIR"/*.pdf; do
   echo "-- text (pdftotext)"
   pdftotext -layout "$pdf" - | head -80 || true
 done
+
+# The shop's details saved on সেটিংস head the invoice (Milestone 11; ASCII, typed by the smoke test).
+active_text="$(pdftotext -layout "$DIR/active-invoice.pdf" -)"
+grep -qF "Rahman Plastic" <<<"$active_text" || err "shop name not printed on the invoice"
+grep -qF "Station Road" <<<"$active_text" || err "shop address not printed on the invoice"
 
 [ "$(pages_of "$DIR/active-invoice.pdf")" = "1" ] || err "one-line invoice should have 1 page"
 [ "$(pages_of "$DIR/cancelled-invoice.pdf")" = "1" ] || err "cancelled one-line invoice should have 1 page"

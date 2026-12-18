@@ -12,11 +12,12 @@ import kotlinx.coroutines.withContext
  * for the invoice PDF header; the screen that edits them comes with the settings in Milestone 11.
  * Milestone 10 keeps the time of the last backup and a one-time notice shown after a restore
  * restarts the app. None of these values is replaced by a restore except the shop details.
+ * Milestone 11 adds the সেটিংস fields that edit the shop details ([ShopInfoStore]).
  */
 class SettingsStore(
     context: Context,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
-) {
+) : ShopInfoStore {
 
     private val prefs: SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -32,14 +33,14 @@ class SettingsStore(
     }
 
     /** Shop details for the invoice PDF header. Blank values are returned as null. */
-    fun shopInfo(): ShopInfo = ShopInfo(
+    override fun shopInfo(): ShopInfo = ShopInfo(
         name = prefs.getString(KEY_SHOP_NAME, null)?.trim()?.takeIf { it.isNotEmpty() },
         address = prefs.getString(KEY_SHOP_ADDRESS, null)?.trim()?.takeIf { it.isNotEmpty() },
         phone = prefs.getString(KEY_SHOP_PHONE, null)?.trim()?.takeIf { it.isNotEmpty() },
     )
 
     /** Saves the shop details. Returns false if they could not be written to disk. */
-    suspend fun setShopInfo(info: ShopInfo): Boolean = withContext(ioDispatcher) {
+    override suspend fun setShopInfo(info: ShopInfo): Boolean = withContext(ioDispatcher) {
         prefs.edit()
             .putString(KEY_SHOP_NAME, info.name)
             .putString(KEY_SHOP_ADDRESS, info.address)
@@ -77,6 +78,15 @@ class SettingsStore(
         private const val KEY_SHOP_ADDRESS = "shop_address"
         private const val KEY_SHOP_PHONE = "shop_phone"
     }
+}
+
+/** Reads and saves the shop details; [SettingsStore] in the app, a fake in screen tests (M11). */
+interface ShopInfoStore {
+    /** The saved details; blank values are null. */
+    fun shopInfo(): ShopInfo
+
+    /** Saves the details. Returns false if they could not be written to disk. */
+    suspend fun setShopInfo(info: ShopInfo): Boolean
 }
 
 /** The shop's own details, printed at the top of the invoice PDF. Phone is stored as typed (ASCII digits). */
