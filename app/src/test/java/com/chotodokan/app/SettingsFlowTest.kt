@@ -54,7 +54,8 @@ class SettingsFlowTest {
         activity.type(R.id.shopAddressInput, "১২ স্টেশন রোড, গাজীপুর")
         activity.type(R.id.shopPhoneInput, "০১৭১১-২২৩৩৪৪")
         activity.findViewById<View>(R.id.saveShopButton).performClick()
-        waitUntil { SettingsStore(context).shopInfo().name != null }
+        // The message comes after the write has finished, so wait for it rather than the write.
+        waitUntil { ShadowToast.getTextOfLatestToast() != null }
 
         assertEquals(
             ShopInfo("রহমান প্লাস্টিক", "১২ স্টেশন রোড, গাজীপুর", "01711223344"),
@@ -71,7 +72,6 @@ class SettingsFlowTest {
         assertEquals("রহমান প্লাস্টিক", reopened.text(R.id.shopNameInput))
         assertEquals("১২ স্টেশন রোড, গাজীপুর", reopened.text(R.id.shopAddressInput))
         assertEquals("০১৭১১২২৩৩৪৪", reopened.text(R.id.shopPhoneInput))
-
     }
 
     @Test

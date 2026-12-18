@@ -52,7 +52,9 @@ class LayoutAccessibilityTest {
             val minTextAtNormalSizePx = TypedValue.applyDimension(
                 TypedValue.COMPLEX_UNIT_DIP, MIN_TEXT_SP, activity.resources.displayMetrics,
             )
-            assertTrue("font scale 1.3 is not in effect", minTextPx > minTextAtNormalSizePx * 1.2f)
+            // Android 14 and newer grow large text less than small text (non-linear font scaling),
+            // so 18sp at 1.3× is less than 1.3 times as big there; it must still grow.
+            assertTrue("font scale 1.3 is not in effect", minTextPx > minTextAtNormalSizePx * 1.1f)
 
             val layouts = appLayouts()
             assertTrue("found only ${layouts.size} layouts", layouts.size >= 25)
@@ -190,13 +192,14 @@ class LayoutAccessibilityTest {
         const val MIN_TOUCH_DP = 56f
         val LATIN = Regex("[A-Za-z]")
 
-        /** Tappable views whose words are set when the screen opens (the date, the quantity, the unit, the dialog's field). */
+        /** Tappable views whose words are set when the screen opens (the date, the quantity, the unit, the dialog's field, the picker's search box). */
         val RUNTIME_LABELS = setOf(
             "fragment_report/startDateButton",
             "fragment_report/endDateButton",
             "item_invoice_line/quantityButton",
             "item_unit_chip/root",
             "dialog_text_input/dialogInput",
+            "fragment_pick_list/searchInput",
         )
 
         private var ids: Set<Int>? = null
