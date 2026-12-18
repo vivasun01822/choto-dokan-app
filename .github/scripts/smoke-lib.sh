@@ -69,20 +69,27 @@ tap_id() {
 }
 
 # Like tap_id, but scrolls the form up first when the view is below the screen (up to 6 times,
-# for long forms on a small phone with large text).
+# for long forms on a small phone with large text). An open keyboard is closed first, since it
+# covers the bottom of the screen (where the swipe would land) and pushes fields off it.
 tap_id_scrolling() {
   local i
-  for i in 1 2 3 4 5 6; do
+  for i in 1 2 3 4 5 6 7; do
     has_id "${1#$PKG:id/}" && { tap_id "$1"; return 0; }
+    if keyboard_shown; then
+      hide_keyboard
+      continue
+    fi
     swipe_pct 68 32 300
     sleep 1
   done
   tap_id "$1"
 }
 
+keyboard_shown() { adb shell dumpsys input_method | grep -q "mInputShown=true"; }
+
 # Hides the on-screen keyboard if it is showing (Back would leave the screen otherwise).
 hide_keyboard() {
-  if adb shell dumpsys input_method | grep -q "mInputShown=true"; then
+  if keyboard_shown; then
     adb shell input keyevent 4
     sleep 1
   fi
@@ -192,14 +199,17 @@ report_load_ms() {
 # The device's year, for invoice numbers (YYYY-NNNN) and PDF names.
 YEAR="$(adb shell date +%Y | tr -d '\r')"
 
-# A freshly booted emulator sometimes shows "<app> isn't responding" for the launcher (API 35).
-# Press its "Wait" button (or Back) so it does not cover the app.
+# A freshly booted emulator sometimes shows "<app> isn't responding" for the launcher (API 35),
+# focused or not. Press its "Wait" button (or Back) so it does not cover the app.
 dismiss_anr() {
   local i bounds
   for i in 1 2 3; do
-    focused_window | grep -q "Not Responding" || return 0
     dump_ui
-    bounds=$(grep -o 'text="Wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' "$OUT/ui.xml" \
+    if ! grep -q 'resource-id="android:id/aerr_wait"' "$OUT/ui.xml" \
+        && ! focused_window | grep -q "Not Responding"; then
+      return 0
+    fi
+    bounds=$(grep -o 'resource-id="android:id/aerr_wait"[^>]*bounds="\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]"' "$OUT/ui.xml" \
       | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ') || true
     if [ -n "$bounds" ]; then
       set -- $bounds
@@ -219,13 +229,27 @@ start_app() {
   sleep 2
 }
 
+# Starts the app and waits for the login screen, up to three times: a freshly booted emulator is
+# sometimes still busy or shows a "not responding" dialog for another app (API 35).
+open_login() {
+  local i
+  for i in 1 2 3; do
+    start_app
+    wait_id loginButton && return 0
+    echo "login not shown yet (try $i); focus: $(focused_window)"
+    screenshot "login-not-shown-$i"
+    sleep 10
+  done
+  fail "login screen not shown"
+}
+
 # Taps a text field until it has the focus, so typed text cannot land in the field before
 # it. Right after the first tap the keyboard is still opening and moves the form, which can
 # make the next tap miss (seen once on API 35: the password went into the username field).
 focus_field() {
   local i
   for i in 1 2 3; do
-    tap_id "$1"
+    tap_id_scrolling "$1"
     dump_ui
     grep -o "resource-id=\"$1\"[^>]*" "$OUT/ui.xml" | head -1 | grep -q 'focused="true"' && return 0
     sleep 1

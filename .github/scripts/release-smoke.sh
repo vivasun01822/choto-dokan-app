@@ -24,14 +24,10 @@ fi
 adb shell dumpsys package "$PKG" | grep -E "versionName|versionCode" | head -2
 
 log "Login"
-start_app
-if ! wait_id loginButton; then
-  screenshot r00-not-login
-  start_app
-  wait_id loginButton || fail "login screen not shown"
-fi
+open_login
 type_login "$PASSWORD"
 wait_id bottomNav || fail "home not shown after login"
+hide_keyboard
 screenshot r01-home
 
 log "সেটিংস: shop details saved and shown again, version shown"

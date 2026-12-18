@@ -54,6 +54,22 @@ tour() {
 
 back() { adb shell input keyevent 4; sleep 1; }
 
+# tap_chip <id> <first chip id>: taps a chip in a row that scrolls sideways, swiping the row left
+# (at the height of its first chip) until the chip is on screen. Large text can push it off the edge.
+tap_chip() {
+  local i bounds
+  for i in 1 2 3; do
+    has_id "$1" && { tap_id "$PKG:id/$1"; return 0; }
+    bounds=$(grep -o "resource-id=\"$PKG:id/$2\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$OUT/ui.xml" \
+      | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ') || true
+    [ -n "$bounds" ] || break
+    set -- "$1" "$2" $bounds
+    adb shell input swipe $(( SCREEN_W * 85 / 100 )) $(( ($4 + $6) / 2 )) $(( SCREEN_W * 15 / 100 )) $(( ($4 + $6) / 2 )) 300
+    sleep 1
+  done
+  tap_id "$PKG:id/$1"
+}
+
 log "Install, text size ${FONT_SCALE}x"
 adb install -r "$APK"
 adb shell settings put system font_scale "$FONT_SCALE"
@@ -61,11 +77,7 @@ adb shell settings get system font_scale
 adb logcat -c || true
 
 log "লগইন"
-start_app
-if ! wait_id loginButton; then
-  start_app
-  wait_id loginButton || fail "login screen not shown"
-fi
+open_login
 tour login
 type_login "$PASSWORD"
 wait_id bottomNav || fail "home not shown after login"
@@ -139,7 +151,8 @@ tap_id "$PKG:id/invoiceRow"
 wait_id numberText || fail "invoice details not shown"
 tour invoice-detail
 tap_id_scrolling "$PKG:id/cancelButton"
-wait_id reasonInput || fail "cancel screen not shown"
+# The reason box can be below the fold on a small phone, so wait for the heading.
+wait_id cancelHeading || fail "cancel screen not shown"
 tour invoice-cancel
 start_app
 wait_id homeRoot || fail "home not shown"
@@ -168,7 +181,7 @@ wait_id homeRoot || fail "home not shown"
 log "রিপোর্ট, হিসাব, ব্যাকআপ"
 open_report
 tour report
-tap_id "$PKG:id/periodCustom"
+tap_chip periodCustom periodToday
 sleep 1
 tour report-custom
 back
