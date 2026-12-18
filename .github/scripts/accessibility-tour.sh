@@ -189,8 +189,9 @@ tour report-custom
 back
 wait_id homeRoot || back
 tap_id_scrolling "$PKG:id/calculatorButton"
-wait_id keyEquals || fail "calculator screen not shown"
-for key in key1 key2 keyTimes key3 key5 keyEquals; do tap_id "$PKG:id/$key"; done
+# At 1.3x on a small phone the screen scrolls, so the lower keys may be below the fold.
+wait_id historyButton || fail "calculator screen not shown"
+for key in key1 key2 keyTimes key3 key5 keyEquals; do tap_id_scrolling "$PKG:id/$key"; done
 tour calculator
 tap_id "$PKG:id/historyButton"
 wait_id clearButton || fail "calculator history not shown"
