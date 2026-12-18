@@ -835,6 +835,32 @@ echo "after the restore: $AFTER_RESTORE"
 start_app
 wait_id homeRoot || fail "home not shown after the restore check"
 
+log "আগের তথ্য ফিরিয়ে আনুন: the empty shop from before the restore comes back"
+hide_keyboard
+tap_id_scrolling "$PKG:id/backupButton"
+wait_id restoreButton || fail "backup screen not shown after the restore"
+tap_id_scrolling "$PKG:id/safetyRestoreButton"
+wait_text "আগের তথ্য ফিরিয়ে আনবেন?" || fail "safety copy question not shown"
+wait_text "হ্যাঁ, ফিরিয়ে আনুন" || fail "safety copy yes button not shown"
+screenshot 43-safety-question
+tap_id "android:id/button1"
+wait_text "আগের তথ্য ফিরে এসেছে। রিস্টোরের আগে যা ছিল, সব আবার অ্যাপে আছে।" || fail "safety copy notice not shown after the restart"
+screenshot 44-safety-done
+tap_id "android:id/button1"
+wait_id homeRoot || fail "home not shown after bringing back the safety copy"
+tap_id "$PKG:id/productListFragment"
+wait_id newProductButton || fail "product list not shown after bringing back the safety copy"
+has_text "Bucket" && fail "restored products still there after bringing back the safety copy"
+tap_id "$PKG:id/homeFragment"
+wait_id homeRoot || fail "home not shown"
+db_copy_out
+AFTER_SAFETY="$(table_counts "$OUT/db/$DB")"
+echo "after bringing back the safety copy: $AFTER_SAFETY"
+[ "$AFTER_SAFETY" = "0 products, 0 customers, 0 invoices, 0 lines, 0 payments, 0 calculations" ] \
+  || fail "rows after bringing back the safety copy ($AFTER_SAFETY) are not the empty shop from before the restore"
+start_app
+wait_id homeRoot || fail "home not shown after the safety copy check"
+
 log "Logout returns to login"
 tap_id_scrolling "$PKG:id/settingsButton"
 wait_id logoutButton || fail "settings screen not shown"

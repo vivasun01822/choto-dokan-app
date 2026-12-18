@@ -28,13 +28,16 @@ import kotlinx.coroutines.launch
 import java.time.ZoneId
 
 /** What the screen is doing; the buttons and Back are blocked meanwhile. */
-enum class BackupBusy { BACKING_UP, CHECKING, RESTORING }
+enum class BackupBusy { BACKING_UP, CHECKING, CHECKING_SAFETY_COPY, RESTORING }
 
 /** Counts written with Bengali digits, for "পণ্য ১২০টি, কাস্টমার ৩৫ জন, …". */
 data class CountsText(val products: String, val customers: String, val invoices: String, val images: String)
 
-/** The question asked before a restore: when the backup was made and what it holds. */
-data class RestoreQuestion(val createdAt: String, val counts: CountsText)
+/**
+ * The question asked before a restore: when the backup (or the safety copy) was made and what it
+ * holds. [fromSafetyCopy] asks "আগের তথ্য ফিরিয়ে আনবেন?" instead of "রিস্টোর করবেন?".
+ */
+data class RestoreQuestion(val createdAt: String, val counts: CountsText, val fromSafetyCopy: Boolean = false)
 
 sealed interface BackupMessage {
     data class BackedUp(val counts: CountsText) : BackupMessage
@@ -47,6 +50,8 @@ data class BackupUiState(
     val busy: BackupBusy? = null,
     val message: BackupMessage? = null,
     val question: RestoreQuestion? = null,
+    /** When the safety copy kept before the last restore was made, or null when there is none. */
+    val safetyCopy: String? = null,
 )
 
 sealed interface BackupEvent {
@@ -60,6 +65,7 @@ sealed interface BackupEvent {
 /**
  * ব্যাকআপ (Milestone 10): "ব্যাকআপ নিন" saves a zip where the owner chooses; "রিস্টোর করুন" checks a
  * picked file first, asks with its date and contents, then replaces the data and restarts the app.
+ * "আগের তথ্য ফিরিয়ে আনুন" does the same with the safety copy kept before the last restore.
  */
 class BackupViewModel(
     private val operations: BackupOperations,
@@ -76,6 +82,13 @@ class BackupViewModel(
 
     /** The checked backup waiting for the owner's answer. */
     private var staged: StagedRestore? = null
+
+    init {
+        viewModelScope.launch {
+            val at = operations.safetyCopyAt()?.let { BanglaDates.dateTime(it, zone()) }
+            _uiState.update { it.copy(safetyCopy = at) }
+        }
+    }
 
     fun onBackupClicked() {
         if (_uiState.value.busy != null) return
@@ -114,17 +127,34 @@ class BackupViewModel(
         discardStaged()
         _uiState.update { it.copy(busy = BackupBusy.CHECKING, message = null, question = null) }
         viewModelScope.launch {
-            when (val result = operations.prepareRestore(source)) {
-                is RestoreCheckResult.Ready -> {
-                    staged = result.staged
-                    val question = RestoreQuestion(
-                        createdAt = BanglaDates.dateTime(result.staged.createdAt, zone()),
-                        counts = countsText(result.staged.counts),
-                    )
-                    _uiState.update { it.copy(busy = null, question = question) }
-                }
-                is RestoreCheckResult.Rejected ->
-                    _uiState.update { it.copy(busy = null, message = BackupMessage.Error(restoreErrorText(result.error))) }
+            showCheckResult(operations.prepareRestore(source), fromSafetyCopy = false)
+        }
+    }
+
+    /** "আগের তথ্য ফিরিয়ে আনুন": the safety copy is checked first, then the same question is asked. */
+    fun onSafetyRestoreClicked() {
+        if (_uiState.value.busy != null || _uiState.value.safetyCopy == null) return
+        discardStaged()
+        _uiState.update { it.copy(busy = BackupBusy.CHECKING_SAFETY_COPY, message = null, question = null) }
+        viewModelScope.launch {
+            showCheckResult(operations.prepareSafetyRestore(), fromSafetyCopy = true)
+        }
+    }
+
+    private fun showCheckResult(result: RestoreCheckResult, fromSafetyCopy: Boolean) {
+        when (result) {
+            is RestoreCheckResult.Ready -> {
+                staged = result.staged
+                val question = RestoreQuestion(
+                    createdAt = BanglaDates.dateTime(result.staged.createdAt, zone()),
+                    counts = countsText(result.staged.counts),
+                    fromSafetyCopy = fromSafetyCopy,
+                )
+                _uiState.update { it.copy(busy = null, question = question) }
+            }
+            is RestoreCheckResult.Rejected -> {
+                val text = if (fromSafetyCopy) safetyErrorText(result.error) else restoreErrorText(result.error)
+                _uiState.update { it.copy(busy = null, message = BackupMessage.Error(text)) }
             }
         }
     }
@@ -143,8 +173,10 @@ class BackupViewModel(
         _uiState.update { it.copy(busy = BackupBusy.RESTORING, question = null, message = null) }
         viewModelScope.launch {
             when (val result = operations.applyRestore(toRestore)) {
-                is RestoreApplyResult.NotStarted ->
-                    _uiState.update { it.copy(busy = null, message = BackupMessage.Error(restoreErrorText(result.error))) }
+                is RestoreApplyResult.NotStarted -> {
+                    val text = if (toRestore.fromSafetyCopy) safetyErrorText(result.error) else restoreErrorText(result.error)
+                    _uiState.update { it.copy(busy = null, message = BackupMessage.Error(text)) }
+                }
                 // The database is closed now; only a fresh start can show the data. The restarted
                 // app tells the owner how it went (SettingsStore.takeRestoreNotice).
                 RestoreApplyResult.Restored, RestoreApplyResult.RolledBack, RestoreApplyResult.Failed -> restarter.restart()
@@ -179,6 +211,14 @@ class BackupViewModel(
             RestoreError.NEWER_VERSION -> R.string.restore_error_newer
             RestoreError.STORAGE_FULL -> R.string.restore_error_storage_full
             RestoreError.FAILED -> R.string.restore_error_failed
+        }
+
+        /** The safety copy is not a file the owner picked, so "not a backup" would make no sense. */
+        @StringRes
+        fun safetyErrorText(error: RestoreError): Int = when (error) {
+            RestoreError.STORAGE_FULL -> R.string.restore_error_storage_full
+            RestoreError.FAILED -> R.string.restore_error_failed
+            RestoreError.CANNOT_OPEN, RestoreError.NOT_A_BACKUP, RestoreError.NEWER_VERSION -> R.string.safety_error_unusable
         }
     }
 }

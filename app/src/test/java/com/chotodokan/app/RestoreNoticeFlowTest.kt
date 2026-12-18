@@ -83,6 +83,19 @@ class RestoreNoticeFlowTest {
         )
     }
 
+    @Test
+    fun broughtBackTheSafetyCopy_saysTheEarlierDataIsBack() {
+        assertTrue(container.settingsStore.setRestoreNotice(RestoreNotice.SAFETY_RESTORED))
+
+        launch()
+
+        val dialog = ShadowDialog.getLatestDialog() as AlertDialog
+        assertEquals(
+            context.getString(R.string.safety_notice_done),
+            dialog.findViewById<TextView>(android.R.id.message)!!.text.toString(),
+        )
+    }
+
     private fun launch() {
         val newScenario = ActivityScenario.launch(MainActivity::class.java)
         scenario = newScenario

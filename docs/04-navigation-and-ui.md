@@ -65,7 +65,7 @@ flowchart TD
 | রিপোর্ট | Period chips (আজ / এই মাস / তারিখ বাছুন), start and end day buttons, totals table, cancelled note (M8) | — |
 | হিসাব | Display (the calculation, or "১২ × ৩৫ =" over the answer; an error in words; "উত্তর ইতিহাসে জমা হয়েছে"), "হিসাবের ইতিহাস" button, 4×5 big keys: মুছুন, ⌫ কাটুন, ÷, × / ৭ ৮ ৯ − / ৪ ৫ ৬ + / ১ ২ ৩ . / ০ ০০ = (M9, A15) | = |
 | হিসাবের ইতিহাস | "মোট ৩টি হিসাব, নতুনটি উপরে", rows "১২ × ৩৫ = ৪২০" with date and time, the empty text | সব মুছুন (then confirm) |
-| ব্যাকআপ | Last backup date ("শেষ ব্যাকআপ: …" or "এখনো কোনো ব্যাকআপ নেওয়া হয়নি"), what a backup holds and where to keep it, two big buttons, a progress line while working, the result or the reason it failed below (M10, A16) | ব্যাকআপ নিন / রিস্টোর করুন; the restore question "রিস্টোর করবেন?" with the backup's date and counts: হ্যাঁ, রিস্টোর করুন / না |
+| ব্যাকআপ | Last backup date ("শেষ ব্যাকআপ: …" or "এখনো কোনো ব্যাকআপ নেওয়া হয়নি"), what a backup holds and where to keep it, two big buttons, after a restore the time of the safety copy and "আগের তথ্য ফিরিয়ে আনুন", a progress line while working, the result or the reason it failed below (M10, A16) | ব্যাকআপ নিন / রিস্টোর করুন; the restore question "রিস্টোর করবেন?" with the backup's date and counts: হ্যাঁ, রিস্টোর করুন / না |
 | সেটিংস | Shop name, address, phone, version, লগ আউট | সংরক্ষণ করুন |
 
 ## 4.3 UI rules

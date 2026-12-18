@@ -84,6 +84,8 @@ data class StagedRestore(
     val dbVersion: Int,
     val counts: BackupCounts,
     val shop: BackupShop?,
+    /** True when this is the safety copy kept before the last restore, not a picked file. */
+    val fromSafetyCopy: Boolean = false,
 )
 
 sealed interface RestoreCheckResult {
@@ -112,6 +114,12 @@ interface BackupOperations {
     suspend fun prepareRestore(source: Uri): RestoreCheckResult
     suspend fun applyRestore(staged: StagedRestore): RestoreApplyResult
     fun discard(staged: StagedRestore)
+
+    /** When the safety copy kept before the last restore was made, or null when there is none. */
+    suspend fun safetyCopyAt(): Long?
+
+    /** Checks the safety copy like a picked backup, ready for [applyRestore] after the owner's "হ্যাঁ". */
+    suspend fun prepareSafetyRestore(): RestoreCheckResult
 }
 
 /** File renames, replaceable in tests to make a step fail on purpose. */
@@ -132,6 +140,10 @@ fun interface FileMover {
  * Room and swaps in the new database and photo folder by renaming. If the swap fails, the safety
  * copy is put back. After [applyRestore] returns anything but [RestoreApplyResult.NotStarted],
  * the database is closed and the caller must restart the app.
+ *
+ * The safety copy can also be brought back on its own ([prepareSafetyRestore], then
+ * [applyRestore]), for an owner who restored the wrong file. That is a restore like any other, so
+ * the data it replaces becomes the new safety copy.
  */
 class BackupRepository(
     context: Context,
@@ -284,7 +296,16 @@ class BackupRepository(
         val stagedDatabase = File(restoreDirectory, AppDatabase.FILE_NAME)
         val stagedImages = File(restoreDirectory, ImageStore.DIRECTORY).apply { mkdirs() }
         val manifestText = input.use { unzip(it, stagedDatabase, stagedImages) }
+        return checkStaged(manifestText, stagedDatabase, stagedImages, fromSafetyCopy = false)
+    }
 
+    /** The checks after unpacking, the same for a picked backup and for the safety copy. */
+    private fun checkStaged(
+        manifestText: String,
+        stagedDatabase: File,
+        stagedImages: File,
+        fromSafetyCopy: Boolean,
+    ): RestoreCheckResult {
         val manifest = BackupManifestJson.read(manifestText) ?: throw NotABackupException("manifest is not readable")
         when (BackupRules.check(manifest, AppDatabase.VERSION)) {
             ManifestProblem.NOT_A_BACKUP -> throw NotABackupException("manifest values")
@@ -313,6 +334,7 @@ class BackupRepository(
                 dbVersion = info.userVersion,
                 counts = info.counts.copy(images = imageCount),
                 shop = manifest.shop,
+                fromSafetyCopy = fromSafetyCopy,
             ),
         )
     }
@@ -402,6 +424,7 @@ class BackupRepository(
             if (imagesDirectory.isDirectory) {
                 writing { imagesDirectory.copyRecursively(File(newSafety, ImageStore.DIRECTORY), overwrite = true) }
             }
+            writeSafetyManifest(newSafety)
             incomingDatabase.delete()
             moveOrCopy(stagedDatabase, incomingDatabase)
             incomingImages.deleteRecursively()
@@ -443,7 +466,7 @@ class BackupRepository(
         File(appContext.cacheDir, InvoicePdfExporter.DIRECTORY).deleteRecursively()
         settingsStore.setRestoreNotice(
             when (result) {
-                RestoreApplyResult.Restored -> RestoreNotice.RESTORED
+                RestoreApplyResult.Restored -> if (staged.fromSafetyCopy) RestoreNotice.SAFETY_RESTORED else RestoreNotice.RESTORED
                 RestoreApplyResult.RolledBack -> RestoreNotice.ROLLED_BACK
                 else -> RestoreNotice.FAILED
             },
@@ -486,6 +509,73 @@ class BackupRepository(
     } catch (e: Exception) {
         Log.e(TAG, "could not put the old data back", e)
         false
+    }
+
+    // ---------------------------------------------------------------- the safety copy
+
+    /** When the copy was made and the shop details of that moment, in the backup's own format. */
+    private fun writeSafetyManifest(directory: File) {
+        val shop = settingsStore.shopInfo()
+        val manifest = BackupManifest(
+            appVersionCode = appVersionCode(),
+            dbVersion = AppDatabase.VERSION,
+            createdAt = clock(),
+            // Counted from the copy's own database when it is brought back.
+            counts = BackupCounts(0, 0, 0, 0),
+            shop = BackupShop(shop.name, shop.address, shop.phone),
+        )
+        writing { File(directory, BackupRules.MANIFEST_ENTRY).writeText(BackupManifestJson.write(manifest)) }
+    }
+
+    private fun safetyManifest(): BackupManifest? {
+        if (!File(safetyDirectory, AppDatabase.FILE_NAME).isFile) return null
+        val file = File(safetyDirectory, BackupRules.MANIFEST_ENTRY)
+        return try {
+            if (file.isFile) BackupManifestJson.read(file.readText()) else null
+        } catch (e: IOException) {
+            null
+        }
+    }
+
+    override suspend fun safetyCopyAt(): Long? = withContext(ioDispatcher) { safetyManifest()?.createdAt }
+
+    override suspend fun prepareSafetyRestore(): RestoreCheckResult = withContext(ioDispatcher) {
+        cleanLeftovers()
+        val result = try {
+            val manifestFile = File(safetyDirectory, BackupRules.MANIFEST_ENTRY)
+            val savedDatabase = File(safetyDirectory, AppDatabase.FILE_NAME)
+            if (safetyManifest() == null) {
+                RestoreCheckResult.Rejected(RestoreError.CANNOT_OPEN)
+            } else {
+                // Checked and applied from a copy in the cache, so the copy itself stays as it is
+                // until the swap has worked.
+                prepareFreshDirectory(restoreDirectory)
+                val stagedDatabase = File(restoreDirectory, AppDatabase.FILE_NAME)
+                val stagedImages = File(restoreDirectory, ImageStore.DIRECTORY).apply { mkdirs() }
+                writing {
+                    savedDatabase.copyTo(stagedDatabase, overwrite = true)
+                    val savedWal = File(savedDatabase.path + WAL_SUFFIX)
+                    if (savedWal.isFile) savedWal.copyTo(File(stagedDatabase.path + WAL_SUFFIX), overwrite = true)
+                    val savedImages = File(safetyDirectory, ImageStore.DIRECTORY)
+                    savedImages.listFiles { file -> file.isFile && BackupEntries.isImageFileName(file.name) }
+                        ?.forEach { it.copyTo(File(stagedImages, it.name), overwrite = true) }
+                }
+                checkStaged(manifestFile.readText(), stagedDatabase, stagedImages, fromSafetyCopy = true)
+            }
+        } catch (e: NoSpaceException) {
+            RestoreCheckResult.Rejected(RestoreError.STORAGE_FULL)
+        } catch (e: NotABackupException) {
+            Log.w(TAG, "safety copy unusable: ${e.message}")
+            RestoreCheckResult.Rejected(RestoreError.NOT_A_BACKUP)
+        } catch (e: SQLiteException) {
+            Log.w(TAG, "safety copy database unreadable", e)
+            RestoreCheckResult.Rejected(if (isNoSpace(e)) RestoreError.STORAGE_FULL else RestoreError.NOT_A_BACKUP)
+        } catch (e: IOException) {
+            Log.w(TAG, "safety copy unreadable", e)
+            RestoreCheckResult.Rejected(if (isNoSpace(e)) RestoreError.STORAGE_FULL else RestoreError.CANNOT_OPEN)
+        }
+        if (result !is RestoreCheckResult.Ready) restoreDirectory.deleteRecursively()
+        result
     }
 
     // ---------------------------------------------------------------- database files

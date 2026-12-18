@@ -16,7 +16,11 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chotodokan.app.data.countRows
 import com.chotodokan.app.data.db.AppDatabase
+import com.chotodokan.app.data.backup.BackupManifestJson
 import com.chotodokan.app.data.local.RestoreNotice
+import com.chotodokan.app.data.repository.BackupRepository
+import com.chotodokan.app.domain.backup.BackupCounts
+import com.chotodokan.app.domain.backup.BackupManifest
 import com.chotodokan.app.data.value
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -77,6 +81,9 @@ class BackupFlowTest {
         assertEquals(context.getString(R.string.backup_never), activity.text(R.id.lastBackupText))
         assertEquals(context.getString(R.string.backup_button), activity.text(R.id.takeBackupButton))
         assertEquals(context.getString(R.string.restore_button), activity.text(R.id.restoreButton))
+        // No restore yet, so there is no safety copy to bring back.
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.safetyRestoreButton).visibility)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.safetyExplainText).visibility)
 
         // ব্যাকআপ নিন: the system save screen opens with a dated name for a zip file.
         activity.click(R.id.takeBackupButton)
@@ -164,6 +171,51 @@ class BackupFlowTest {
         assertEquals(View.GONE, activity.findViewById<View>(R.id.progressRow).visibility)
         assertNull(container.settingsStore.lastBackupAt())
         assertTrue(activity.findViewById<View>(R.id.takeBackupButton).isEnabled)
+    }
+
+    @Test
+    fun theSafetyCopy_canBeBroughtBack_throughTheScreen() {
+        // The data from before an earlier restore, kept as the safety copy: one customer and a photo.
+        runBlocking { container.customerRepository.add("করিম").value() }
+        val safety = File(context.filesDir, BackupRepository.SAFETY_DIRECTORY).apply { mkdirs() }
+        runBlocking(Dispatchers.IO) {
+            container.database.openHelper.writableDatabase.query("PRAGMA wal_checkpoint(TRUNCATE)").use { it.moveToFirst() }
+        }
+        context.getDatabasePath(AppDatabase.FILE_NAME).copyTo(File(safety, AppDatabase.FILE_NAME))
+        val photoName = "1b4e28ba-2fa1-11d2-883f-0016d3cca427.jpg"
+        File(safety, "product_images").apply { mkdirs() }.resolve(photoName).writeBytes(ByteArray(500) { 3 })
+        val keptAt = 1_765_000_000_000L
+        File(safety, "manifest.json").writeText(
+            BackupManifestJson.write(
+                BackupManifest(appVersionCode = 1, dbVersion = AppDatabase.VERSION, createdAt = keptAt, counts = BackupCounts(0, 0, 0, 0)),
+            ),
+        )
+        // What the restore brought in afterwards.
+        runBlocking { container.customerRepository.add("ভুল ফাইলের").value() }
+
+        val activity = launch().openBackup()
+        activity.waitUntil { activity.findViewById<View>(R.id.safetyRestoreButton).visibility == View.VISIBLE }
+        assertEquals(context.getString(R.string.safety_button), activity.text(R.id.safetyRestoreButton))
+        assertTrue(activity.text(R.id.safetyExplainText).startsWith("শেষ রিস্টোরের আগে ফোনে যে তথ্য ছিল"))
+
+        activity.click(R.id.safetyRestoreButton)
+        val dialog = activity.waitForQuestion()
+        val message = dialog.findViewById<TextView>(android.R.id.message)!!.text.toString()
+        assertTrue(message, message.startsWith("এখনকার সব তথ্য মুছে শেষ রিস্টোরের আগের তথ্য আসবে।"))
+        assertTrue(message, message.endsWith("পণ্য ০টি, কাস্টমার ১ জন, ইনভয়েস ০টি, ছবি ১টি"))
+        assertEquals(context.getString(R.string.safety_confirm_yes), dialog.getButton(DialogInterface.BUTTON_POSITIVE).text.toString())
+
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        activity.waitUntil { restarts == 1 }
+
+        val reopened = Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.FILE_NAME).allowMainThreadQueries().build()
+        try {
+            assertEquals(1, reopened.countRows("customers"))
+        } finally {
+            reopened.close()
+        }
+        assertTrue(File(context.filesDir, "product_images/$photoName").isFile)
+        assertEquals(RestoreNotice.SAFETY_RESTORED, container.settingsStore.takeRestoreNotice())
     }
 
     // ------------------------------------------------------------------ helpers

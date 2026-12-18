@@ -499,6 +499,83 @@ class BackupRepositoryTest {
         repository().discard(staged)
     }
 
+    // ------------------------------------------------------------------ the safety copy
+
+    private fun prepareSafetyReady(): StagedRestore = when (val result = runBlocking { repository().prepareSafetyRestore() }) {
+        is RestoreCheckResult.Ready -> result.staged
+        is RestoreCheckResult.Rejected -> throw AssertionError("rejected: ${result.error}")
+    }
+
+    @Test
+    fun safetyCopy_isNoneUntilARestore() = runBlocking {
+        fillShop()
+        assertNull(repository().safetyCopyAt())
+        assertEquals(RestoreCheckResult.Rejected(RestoreError.CANNOT_OPEN), repository().prepareSafetyRestore())
+    }
+
+    @Test
+    fun safetyCopy_bringsBackTheDataFromBeforeTheRestore_andCanBeUndoneAgain() {
+        val shop = fillShop()
+        backUp()
+        // After the backup the owner adds a customer, a product with a photo, and changes the shop's name.
+        runBlocking { CustomerRepository(database).add("পরে যোগ").value() }
+        val laterPhoto = writePhoto(byteArrayOf(4, 5, 6))
+        runBlocking { ProductRepository(database.productDao(), ImageStore(context)).add("তেল", 19_000, 17_000, imageFile = laterPhoto).value() }
+        assertTrue(settings.setShopInfo(ShopInfo("নতুন নাম", "মিরপুর ১০, ঢাকা", "01711000000")))
+        val beforeRestore = counts()
+
+        // The wrong file is restored: the later work is gone, and a safety copy is kept.
+        assertEquals(RestoreApplyResult.Restored, runBlocking { repository().applyRestore(prepareReady(backupFile())) })
+        assertEquals(RestoreNotice.RESTORED, settings.takeRestoreNotice())
+        database = openDatabase()
+        assertNull(query("SELECT name FROM customers WHERE name = 'পরে যোগ'"))
+        assertEquals("রহিম স্টোর", settings.shopInfo().name)
+        assertEquals(now, runBlocking { repository().safetyCopyAt() })
+
+        // "আগের তথ্য ফিরিয়ে আনুন": checked first, with the copy's own counts and time.
+        val staged = prepareSafetyReady()
+        assertTrue(staged.fromSafetyCopy)
+        assertEquals(now, staged.createdAt)
+        assertEquals(beforeRestore, staged.counts)
+        assertTrue(database.isOpen)
+
+        assertEquals(RestoreApplyResult.Restored, runBlocking { repository().applyRestore(staged) })
+        assertEquals(RestoreNotice.SAFETY_RESTORED, settings.takeRestoreNotice())
+        database = openDatabase()
+        assertEquals(beforeRestore, counts())
+        assertEquals("পরে যোগ", query("SELECT name FROM customers WHERE name = 'পরে যোগ'"))
+        assertTrue(File(imagesDir, laterPhoto).isFile)
+        assertTrue(File(imagesDir, shop.photoName).isFile)
+        assertEquals("নতুন নাম", settings.shopInfo().name)
+
+        // Bringing it back was a restore too: the backup's data is now the safety copy.
+        val again = prepareSafetyReady()
+        assertEquals(2, again.counts.products)
+        runBlocking { repository().discard(again) }
+        assertFalse(File(context.cacheDir, BackupRepository.RESTORE_DIRECTORY).exists())
+        assertTrue(File(safetyDir, AppDatabase.FILE_NAME).isFile)
+    }
+
+    @Test
+    fun aDamagedSafetyCopy_isRejected_andDataIsUntouched() {
+        fillShop()
+        backUp()
+        runBlocking { repository().applyRestore(prepareReady(backupFile())) }
+        settings.takeRestoreNotice()
+        database = openDatabase()
+        File(safetyDir, AppDatabase.FILE_NAME).writeText("not a database")
+        File(safetyDir, AppDatabase.FILE_NAME + "-wal").delete()
+        val before = counts()
+
+        val result = runBlocking { repository().prepareSafetyRestore() }
+
+        assertEquals(RestoreCheckResult.Rejected(RestoreError.NOT_A_BACKUP), result)
+        assertTrue(database.isOpen)
+        assertEquals(before, counts())
+        assertFalse(File(context.cacheDir, BackupRepository.RESTORE_DIRECTORY).exists())
+        assertNull(settings.takeRestoreNotice())
+    }
+
     // ------------------------------------------------------------------ failures while applying
 
     @Test

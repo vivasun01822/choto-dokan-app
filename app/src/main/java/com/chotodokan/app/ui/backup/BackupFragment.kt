@@ -50,6 +50,7 @@ class BackupFragment : Fragment(R.layout.fragment_backup) {
         requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner, holdBack)
         b.takeBackupButton.setOnClickListener { viewModel.onBackupClicked() }
         b.restoreButton.setOnClickListener { viewModel.onRestoreClicked() }
+        b.safetyRestoreButton.setOnClickListener { viewModel.onSafetyRestoreClicked() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -80,10 +81,15 @@ class BackupFragment : Fragment(R.layout.fragment_backup) {
         holdBack.isEnabled = busy != null
         b.takeBackupButton.isEnabled = busy == null
         b.restoreButton.isEnabled = busy == null
+        b.safetyRestoreButton.isEnabled = busy == null
+        b.safetyExplainText.isVisible = state.safetyCopy != null
+        b.safetyRestoreButton.isVisible = state.safetyCopy != null
+        b.safetyExplainText.text = state.safetyCopy?.let { getString(R.string.safety_explain, it) }
         b.progressRow.isVisible = busy != null
         b.progressText.text = when (busy) {
             BackupBusy.BACKING_UP -> getString(R.string.backup_working)
             BackupBusy.CHECKING -> getString(R.string.restore_checking)
+            BackupBusy.CHECKING_SAFETY_COPY -> getString(R.string.safety_checking)
             BackupBusy.RESTORING -> getString(R.string.restore_working)
             null -> ""
         }
@@ -111,15 +117,16 @@ class BackupFragment : Fragment(R.layout.fragment_backup) {
             question?.dismiss()
             question = null
         } else if (question == null) {
+            val safety = asked.fromSafetyCopy
             question = MaterialAlertDialogBuilder(requireContext())
-                .setTitle(R.string.restore_confirm_title)
+                .setTitle(if (safety) R.string.safety_confirm_title else R.string.restore_confirm_title)
                 .setMessage(
                     getString(
-                        R.string.restore_confirm_message,
+                        if (safety) R.string.safety_confirm_message else R.string.restore_confirm_message,
                         asked.createdAt, asked.counts.products, asked.counts.customers, asked.counts.invoices, asked.counts.images,
                     ),
                 )
-                .setPositiveButton(R.string.restore_confirm_yes) { _, _ ->
+                .setPositiveButton(if (safety) R.string.safety_confirm_yes else R.string.restore_confirm_yes) { _, _ ->
                     question = null
                     viewModel.onRestoreConfirmed()
                 }

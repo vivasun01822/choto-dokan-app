@@ -51,6 +51,7 @@ class MainActivity : AppCompatActivity() {
     private fun showRestoreNotice(notice: RestoreNotice?) {
         val message = when (notice ?: return) {
             RestoreNotice.RESTORED -> R.string.restore_notice_done
+            RestoreNotice.SAFETY_RESTORED -> R.string.safety_notice_done
             RestoreNotice.ROLLED_BACK -> R.string.restore_notice_rolled_back
             RestoreNotice.FAILED -> R.string.restore_notice_failed
         }

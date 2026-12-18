@@ -273,6 +273,88 @@ class BackupViewModelTest {
         assertEquals(listOf(staged), fake.discarded)
     }
 
+    // ------------------------------------------------------------------ the safety copy
+
+    private val safetyStaged = staged.copy(createdAt = now, counts = BackupCounts(3, 2, 1, 2), fromSafetyCopy = true)
+
+    @Test
+    fun safetyCopy_isShownOnlyWhenThereIsOne_andIgnoredWithout() {
+        val none = viewModel()
+        assertNull(none.uiState.value.safetyCopy)
+        none.onSafetyRestoreClicked()
+        assertEquals(0, fake.safetyChecks)
+
+        store.clear()
+        fake.safetyAt = now
+        assertEquals("১৭/১২/২০২৬, ২১:০৫", viewModel().uiState.value.safetyCopy)
+    }
+
+    @Test
+    fun safetyCopy_isCheckedThenAsked_andYesRestoresAndRestarts() {
+        fake.safetyAt = now
+        val viewModel = viewModel()
+
+        viewModel.onSafetyRestoreClicked()
+        assertEquals(BackupBusy.CHECKING_SAFETY_COPY, viewModel.uiState.value.busy)
+        fake.safetyCheck.complete(RestoreCheckResult.Ready(safetyStaged))
+
+        assertEquals(
+            RestoreQuestion("১৭/১২/২০২৬, ২১:০৫", CountsText("৩", "২", "১", "২"), fromSafetyCopy = true),
+            viewModel.uiState.value.question,
+        )
+        viewModel.onRestoreConfirmed()
+        assertEquals(BackupBusy.RESTORING, viewModel.uiState.value.busy)
+        fake.apply.complete(RestoreApplyResult.Restored)
+
+        assertEquals(listOf(safetyStaged), fake.applied)
+        assertEquals(1, restarts)
+    }
+
+    @Test
+    fun safetyCopy_no_keepsEverything() {
+        fake.safetyAt = now
+        val viewModel = viewModel()
+        viewModel.onSafetyRestoreClicked()
+        fake.safetyCheck.complete(RestoreCheckResult.Ready(safetyStaged))
+
+        viewModel.onRestoreCancelled()
+
+        assertNull(viewModel.uiState.value.question)
+        assertEquals(listOf(safetyStaged), fake.discarded)
+        assertTrue(fake.applied.isEmpty())
+        assertEquals(0, restarts)
+    }
+
+    @Test
+    fun safetyCopyErrors_doNotTalkAboutAPickedFile() {
+        val cases = mapOf(
+            RestoreError.CANNOT_OPEN to R.string.safety_error_unusable,
+            RestoreError.NOT_A_BACKUP to R.string.safety_error_unusable,
+            RestoreError.STORAGE_FULL to R.string.restore_error_storage_full,
+        )
+        for ((error, text) in cases) {
+            store.clear()
+            fake.safetyAt = now
+            fake.safetyCheck = CompletableDeferred(RestoreCheckResult.Rejected(error))
+            val viewModel = viewModel()
+
+            viewModel.onSafetyRestoreClicked()
+
+            assertEquals(BackupMessage.Error(text), viewModel.uiState.value.message)
+            assertNull(viewModel.uiState.value.question)
+        }
+
+        // The copy was fine, but it could not be put in place: still nothing changed.
+        store.clear()
+        fake.safetyCheck = CompletableDeferred(RestoreCheckResult.Ready(safetyStaged))
+        fake.apply = CompletableDeferred(RestoreApplyResult.NotStarted(RestoreError.NOT_A_BACKUP))
+        val viewModel = viewModel()
+        viewModel.onSafetyRestoreClicked()
+        viewModel.onRestoreConfirmed()
+        assertEquals(BackupMessage.Error(R.string.safety_error_unusable), viewModel.uiState.value.message)
+        assertEquals(0, restarts)
+    }
+
     private class FakeOperations : BackupOperations {
         var lastBackup: Long? = null
         var backup = CompletableDeferred<BackupResult>()
@@ -302,6 +384,17 @@ class BackupViewModelTest {
 
         override fun discard(staged: StagedRestore) {
             discarded += staged
+        }
+
+        var safetyAt: Long? = null
+        var safetyCheck = CompletableDeferred<RestoreCheckResult>()
+        var safetyChecks = 0
+
+        override suspend fun safetyCopyAt(): Long? = safetyAt
+
+        override suspend fun prepareSafetyRestore(): RestoreCheckResult {
+            safetyChecks++
+            return safetyCheck.await()
         }
     }
 }

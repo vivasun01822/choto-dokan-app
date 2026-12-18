@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ব্যাকআপ (M10): when the last backup was made, what a backup holds and where to keep it, the big
-  "ব্যাকআপ নিন" button, then what a restore does and "রিস্টোর করুন". While working, a progress line
+  "ব্যাকআপ নিন" button, then what a restore does and "রিস্টোর করুন", and, once a restore has kept a
+  safety copy, when it was made and "আগের তথ্য ফিরিয়ে আনুন". While working, a progress line
   shows and both buttons are off. The result (or the reason it failed) is shown in words below.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
@@ -52,6 +53,23 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_medium"
             android:text="@string/restore_button" />
+
+        <TextView
+            android:id="@+id/safetyExplainText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/safetyRestoreButton"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:text="@string/safety_button"
+            android:visibility="gone" />
 
         <LinearLayout
             android:id="@+id/progressRow"

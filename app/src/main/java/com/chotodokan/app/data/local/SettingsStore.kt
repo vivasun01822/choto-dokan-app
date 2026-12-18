@@ -91,6 +91,9 @@ enum class RestoreNotice {
     /** The backup's data is now in the app. */
     RESTORED,
 
+    /** The safety copy kept before the last restore is back in the app. */
+    SAFETY_RESTORED,
+
     /** Replacing the data failed; the data from before the restore was put back. */
     ROLLED_BACK,
 

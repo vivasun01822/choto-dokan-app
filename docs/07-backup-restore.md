@@ -39,5 +39,12 @@ product_images/<uuid>.jpg ...
 7. On failure during step 6, put the safety backup back. Save a one-time notice (restored, put back, or failed), then restart the app process (`MainActivity` with a clear task); the restarted app shows the notice. Room runs migrations if the backup is older.
 8. Leftovers of a restore cut off by the app being killed are cleaned on the next restore check; photos moved aside and not yet replaced are moved back.
 
+## 7.3a Bringing back the safety copy (M10, owner's request 2026-12-18)
+Step 5 also writes `manifest.json` into `safety_backup/` (same format as 7.1: the time the copy was made, `dbVersion`, the shop details; counts are left at 0 and read from the copy's database instead). When `safety_backup/` holds a database and a readable manifest, the ব্যাকআপ screen shows the copy's time and "আগের তথ্য ফিরিয়ে আনুন".
+1. Copy the safety database (and its `-wal`) and its photos to `cacheDir/restore/`, so the copy itself is untouched until the swap works.
+2. Run the checks of 7.3 step 3 on that copy. A missing or damaged copy is refused with "আগের তথ্যের কপিটি খোলা যায়নি, তাই ফেরানো গেল না। বর্তমান তথ্য যেমন ছিল তেমনই আছে।".
+3. Ask "আগের তথ্য ফিরিয়ে আনবেন?" with the copy's time and counts.
+4. Apply exactly as 7.3 steps 5 to 7. The data being replaced becomes the new safety copy, so the owner can switch back again. The notice after the restart is "আগের তথ্য ফিরে এসেছে। …".
+
 ## 7.4 Not supported
 Merging two backups, automatic scheduled backups, cloud upload (the user may choose a Drive folder in the SAF picker, which is handled by the Drive app, not by Choto Dokan).
