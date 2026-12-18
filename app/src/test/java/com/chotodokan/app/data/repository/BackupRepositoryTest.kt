@@ -521,7 +521,7 @@ class BackupRepositoryTest {
         runBlocking { CustomerRepository(database).add("পরে যোগ").value() }
         val laterPhoto = writePhoto(byteArrayOf(4, 5, 6))
         runBlocking { ProductRepository(database.productDao(), ImageStore(context)).add("তেল", 19_000, 17_000, imageFile = laterPhoto).value() }
-        assertTrue(settings.setShopInfo(ShopInfo("নতুন নাম", "মিরপুর ১০, ঢাকা", "01711000000")))
+        assertTrue(runBlocking { settings.setShopInfo(ShopInfo("নতুন নাম", "মিরপুর ১০, ঢাকা", "01711000000")) })
         val beforeRestore = counts()
 
         // The wrong file is restored: the later work is gone, and a safety copy is kept.
