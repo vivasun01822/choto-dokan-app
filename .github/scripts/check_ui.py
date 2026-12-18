@@ -53,7 +53,9 @@ def main():
                 problems.append(f"{screen}: '{name}' is {y2 - y1}px high, under {MIN_DP}dp ({min_px + 2:.0f}px)")
             if not cut_h and x2 - x1 < min_px:
                 problems.append(f"{screen}: '{name}' is {x2 - x1}px wide, under {MIN_DP}dp ({min_px + 2:.0f}px)")
-            if "EditText" not in node.get("class", "") and not has_label(node):
+            # A row only peeking in at the edge of a list may show none of its text yet.
+            peeking = cut_v and y2 - y1 < min_px
+            if "EditText" not in node.get("class", "") and not peeking and not has_label(node):
                 problems.append(f"{screen}: '{name}' has nothing for TalkBack to read")
         for child in node.findall("node"):
             visit(child, frame)

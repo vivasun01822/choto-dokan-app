@@ -4,13 +4,21 @@
   words, and whether the answer went into the history), "হিসাবের ইতিহাস", then 4 × 5 big keys
   with Bengali digits. Every key has a text label; the symbol keys also say what they do to
   TalkBack (যোগ, বিয়োগ, গুণ, ভাগ, দশমিক). "=" is the primary action, at the bottom.
+  The whole screen scrolls only when it does not fit (M11: a small phone with large text), so the
+  keys never shrink below 56dp; otherwise the keypad fills the space under the display.
 -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
-    android:id="@+id/calculatorRoot"
+    android:id="@+id/calculatorScroll"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:fillViewport="true">
+
+<LinearLayout
+    android:id="@+id/calculatorRoot"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
     android:orientation="vertical"
     android:padding="@dimen/space_medium">
 
@@ -313,3 +321,4 @@
             android:text="@string/calculator_key_equals" />
     </GridLayout>
 </LinearLayout>
+</ScrollView>
