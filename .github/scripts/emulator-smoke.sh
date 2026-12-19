@@ -6,7 +6,9 @@
 # without a speech recogniser (Milestone 7), the home cards and the রিপোর্ট screen before and after
 # the cancel, and with 5,000 invoices added straight to the database, loading in under a second
 # (Milestone 8), the হিসাব calculator: an answer saved on "=", divide by zero, the history after a
-# restart and clearing it (Milestone 9), logout.
+# restart and clearing it (Milestone 9), ব্যাকআপ: a backup saved through the system save screen,
+# uninstall, install again, restore through the system file picker, and every row and photo back
+# (Milestone 10), logout.
 # The PDFs are copied to <output-dir>/pdf/ for check-pdfs.sh.
 # Usage: emulator-smoke.sh <apk> <output-dir> [fake-recognizer-apk]
 set -euo pipefail
@@ -245,6 +247,72 @@ type_login() {
   adb shell input text "$1"
   adb shell input keyevent 66   # Enter submits the form.
   sleep 3
+}
+
+# Row counts of the tables a restore must bring back, as one line, from a database file on this computer.
+table_counts() {
+  sqlite3 "$1" "SELECT (SELECT COUNT(*) FROM products) || ' products, ' ||
+    (SELECT COUNT(*) FROM customers) || ' customers, ' || (SELECT COUNT(*) FROM invoices) || ' invoices, ' ||
+    (SELECT COUNT(*) FROM invoice_items) || ' lines, ' || (SELECT COUNT(*) FROM customer_payments) || ' payments, ' ||
+    (SELECT COUNT(*) FROM calculations) || ' calculations'"
+}
+
+# Like wait_text, for a text that is part of a longer one (a message with numbers or line breaks).
+wait_text_part() {
+  local i
+  for i in $(seq 1 15); do
+    dump_ui
+    grep -qF "$1" "$OUT/ui.xml" && return 0
+    sleep 2
+  done
+  return 1
+}
+
+# Taps the first view whose text matches the extended regular expression $1 (any case),
+# or whose content description does when $2 is "desc". Returns 1 when none is on screen.
+tap_match() {
+  local attr="text" bounds
+  [ "${2:-}" = desc ] && attr="content-desc"
+  dump_ui
+  bounds=$(grep -oiE "$attr=\"($1)\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$OUT/ui.xml" \
+    | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ') || true
+  [ -n "$bounds" ] || return 1
+  set -- $bounds
+  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+  sleep 2
+}
+
+# The system file screens (DocumentsUI): opens the Downloads folder from the side list.
+docs_show_downloads() {
+  tap_match "Show roots" desc || return 1
+  sleep 1
+  tap_match "Downloads|Download"
+}
+
+# On the system save screen, saves in Downloads (Recent cannot take a new file).
+docs_save() {
+  local i
+  for i in 1 2 3; do
+    dump_ui
+    if grep -qiE 'text="save"[^>]*enabled="true"' "$OUT/ui.xml"; then
+      tap_match "save" || true
+      wait_focus "$PKG" && return 0
+    fi
+    docs_show_downloads || true
+    sleep 2
+  done
+  return 1
+}
+
+# On the system file picker, taps the file named $1, in Recent where it opens or else in Downloads.
+docs_pick() {
+  local name="${1//./\\.}" i
+  for i in 1 2 3 4; do
+    tap_match "$name" && return 0
+    if [ "$i" -ge 2 ]; then docs_show_downloads || true; fi
+    sleep 2
+  done
+  return 1
 }
 
 log "Install"
@@ -659,6 +727,139 @@ adb shell input keyevent 4
 sleep 1
 adb shell input keyevent 4
 wait_id homeRoot || fail "Back did not return to home from হিসাব"
+
+log "ব্যাকআপ: save a backup in Downloads through the system save screen"
+# A photo file for the backup to carry: the emulator has no camera, so it goes straight into the
+# app's photo folder (debug build, so run-as works).
+PHOTO=0f8fad5b-d9cb-469f-a165-70867728950e.jpg
+printf 'choto dokan smoke photo' > "$OUT/smoke-photo.jpg"
+adb push "$OUT/smoke-photo.jpg" /data/local/tmp/smoke-photo.jpg >/dev/null
+adb shell "cat /data/local/tmp/smoke-photo.jpg | run-as $PKG sh -c 'mkdir -p files/product_images && cat > files/product_images/$PHOTO'"
+adb shell rm -f /data/local/tmp/smoke-photo.jpg
+# What the database holds now, to compare after the restore.
+db_copy_out
+BEFORE_BACKUP="$(table_counts "$OUT/db/$DB")"
+echo "before the backup: $BEFORE_BACKUP"
+adb shell 'rm -f /sdcard/Download/choto-dokan-backup-*.zip'
+
+start_app
+wait_id homeRoot || fail "home not shown before ব্যাকআপ"
+tap_id_scrolling "$PKG:id/backupButton"
+wait_id takeBackupButton || fail "backup screen not shown"
+wait_text "এখনো কোনো ব্যাকআপ নেওয়া হয়নি" || fail "no-backup-yet line not shown"
+screenshot 36-backup-screen
+tap_id "$PKG:id/takeBackupButton"
+wait_focus 'documentsui' || fail "system save screen not shown"
+screenshot 37-backup-save-screen
+docs_save || fail "could not press Save on the system save screen"
+wait_focus "$PKG" || fail "did not return to the app after saving"
+wait_text_part "ব্যাকআপ সফল হয়েছে। ফাইলে আছে" || fail "backup success message not shown"
+wait_text_part "শেষ ব্যাকআপ: " || fail "last backup line not shown"
+screenshot 38-backup-done
+
+BACKUP_NAME="$(adb shell ls /sdcard/Download/ | tr -d '\r' | grep -E '^choto-dokan-backup-[0-9]{4}-[0-9]{2}-[0-9]{2}-[0-9]{4}\.zip$' | tail -1)"
+[ -n "$BACKUP_NAME" ] || fail "no choto-dokan-backup-YYYY-MM-DD-HHmm.zip in Downloads"
+adb pull "/sdcard/Download/$BACKUP_NAME" "$OUT/$BACKUP_NAME" >/dev/null || fail "could not copy the backup off the emulator"
+echo "saved $BACKUP_NAME ($(wc -c < "$OUT/$BACKUP_NAME") bytes)"
+python3 -I - "$OUT/$BACKUP_NAME" "$PHOTO" "$OUT/backup-db" <<'PY' || fail "the backup file is not what docs/07 describes"
+import json, sys, zipfile
+path, photo, db_out = sys.argv[1:4]
+with zipfile.ZipFile(path) as z:
+    names = z.namelist()
+    print("entries:", len(names), names[:3])
+    assert names[0] == "manifest.json" and names[1] == "database/choto_dokan.db", names[:2]
+    assert "product_images/" + photo in names, "photo missing"
+    assert z.read("product_images/" + photo) == b"choto dokan smoke photo"
+    m = json.loads(z.read("manifest.json"))
+    print("manifest:", m)
+    assert m["format"] == "choto-dokan-backup" and m["formatVersion"] == 1 and m["dbVersion"] >= 1
+    assert m["counts"]["images"] == sum(1 for n in names if n.startswith("product_images/"))
+    open(db_out, "wb").write(z.read("database/choto_dokan.db"))
+PY
+[ "$(table_counts "$OUT/backup-db")" = "$BEFORE_BACKUP" ] \
+  || fail "the backup's database ($(table_counts "$OUT/backup-db")) differs from the app's ($BEFORE_BACKUP)"
+
+log "Uninstall, install again: the app is empty"
+adb uninstall "$PKG" >/dev/null
+adb install "$APK" >/dev/null
+# Files saved in Downloads stay after an uninstall; put it back if this emulator removed it.
+if ! adb shell ls "/sdcard/Download/$BACKUP_NAME" >/dev/null 2>&1; then
+  echo "the backup was removed with the app; copying it back to Downloads"
+  adb push "$OUT/$BACKUP_NAME" "/sdcard/Download/$BACKUP_NAME" >/dev/null
+  adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d "file:///sdcard/Download/$BACKUP_NAME" >/dev/null || true
+  sleep 3
+fi
+start_app
+wait_id loginButton || fail "login not shown after installing again"
+type_login "$PASSWORD"
+wait_id bottomNav || fail "home not shown after logging in again"
+# The keyboard can stay up after logging in, and then home cannot scroll to the backup button.
+hide_keyboard
+tap_id "$PKG:id/productListFragment"
+wait_id newProductButton || fail "product list not shown after installing again"
+has_text "Bucket" && fail "old products still there after uninstalling"
+tap_id "$PKG:id/homeFragment"
+wait_id homeRoot || fail "home not shown"
+
+log "রিস্টোর: pick the backup, confirm, the app restarts with every row and photo back"
+hide_keyboard
+tap_id_scrolling "$PKG:id/backupButton"
+wait_id restoreButton || fail "backup screen not shown after installing again"
+tap_id "$PKG:id/restoreButton"
+wait_focus 'documentsui' || fail "system file picker not shown"
+screenshot 39-restore-picker
+docs_pick "$BACKUP_NAME" || fail "could not pick $BACKUP_NAME in the system file picker"
+wait_focus "$PKG" || fail "did not return to the app after picking the backup"
+wait_text "রিস্টোর করবেন?" || fail "restore question not shown"
+wait_text_part "বর্তমান সব তথ্য মুছে এই ব্যাকআপের তথ্য আসবে। নিশ্চিত?" || fail "restore question text not shown"
+wait_text "হ্যাঁ, রিস্টোর করুন" || fail "restore yes button not shown"
+screenshot 40-restore-question
+tap_id "android:id/button1"
+# The app closes itself and starts again, then says how it went.
+wait_text "রিস্টোর সফল হয়েছে। ব্যাকআপের সব তথ্য ফিরে এসেছে।" || fail "restore notice not shown after the restart"
+screenshot 41-restore-done
+tap_id "android:id/button1"
+wait_id homeRoot || fail "home not shown after the restore"
+expect_texts "${EXPECT[TODAY_SALES]}" "${EXPECT[HOME_INVOICES]}"
+screenshot 42-home-after-restore
+tap_id "$PKG:id/productListFragment"
+wait_text "Bucket" || fail "product not back after the restore"
+tap_id "$PKG:id/homeFragment"
+wait_id homeRoot || fail "home not shown"
+adb exec-out run-as "$PKG" cat "files/product_images/$PHOTO" > "$OUT/restored-photo.jpg"
+cmp -s "$OUT/smoke-photo.jpg" "$OUT/restored-photo.jpg" || fail "photo not back after the restore"
+db_copy_out
+AFTER_RESTORE="$(table_counts "$OUT/db/$DB")"
+echo "after the restore: $AFTER_RESTORE"
+[ "$AFTER_RESTORE" = "$BEFORE_BACKUP" ] || fail "rows after the restore ($AFTER_RESTORE) differ from before the backup ($BEFORE_BACKUP)"
+start_app
+wait_id homeRoot || fail "home not shown after the restore check"
+
+log "আগের তথ্য ফিরিয়ে আনুন: the empty shop from before the restore comes back"
+hide_keyboard
+tap_id_scrolling "$PKG:id/backupButton"
+wait_id restoreButton || fail "backup screen not shown after the restore"
+tap_id_scrolling "$PKG:id/safetyRestoreButton"
+wait_text "আগের তথ্য ফিরিয়ে আনবেন?" || fail "safety copy question not shown"
+wait_text "হ্যাঁ, ফিরিয়ে আনুন" || fail "safety copy yes button not shown"
+screenshot 43-safety-question
+tap_id "android:id/button1"
+wait_text "আগের তথ্য ফিরে এসেছে। রিস্টোরের আগে যা ছিল, সব আবার অ্যাপে আছে।" || fail "safety copy notice not shown after the restart"
+screenshot 44-safety-done
+tap_id "android:id/button1"
+wait_id homeRoot || fail "home not shown after bringing back the safety copy"
+tap_id "$PKG:id/productListFragment"
+wait_id newProductButton || fail "product list not shown after bringing back the safety copy"
+has_text "Bucket" && fail "restored products still there after bringing back the safety copy"
+tap_id "$PKG:id/homeFragment"
+wait_id homeRoot || fail "home not shown"
+db_copy_out
+AFTER_SAFETY="$(table_counts "$OUT/db/$DB")"
+echo "after bringing back the safety copy: $AFTER_SAFETY"
+[ "$AFTER_SAFETY" = "0 products, 0 customers, 0 invoices, 0 lines, 0 payments, 0 calculations" ] \
+  || fail "rows after bringing back the safety copy ($AFTER_SAFETY) are not the empty shop from before the restore"
+start_app
+wait_id homeRoot || fail "home not shown after the safety copy check"
 
 log "Logout returns to login"
 tap_id_scrolling "$PKG:id/settingsButton"

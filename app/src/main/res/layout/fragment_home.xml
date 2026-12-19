@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   হোম (M8): the নতুন ইনভয়েস button on top (the most used action), cards for আজকের বিক্রি,
-  আজকের লাভ and মোট বাকি, then রিপোর্ট, হিসাব (M9) and সেটিংস. On small screens the page scrolls.
-  ব্যাকআপ (M10) is added when its screen exists.
+  আজকের লাভ and মোট বাকি, then রিপোর্ট, হিসাব (M9), ব্যাকআপ (M10) and সেটিংস. On small screens the
+  page scrolls.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/homeRoot"
@@ -150,6 +150,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_medium"
             android:text="@string/home_calculator_button" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/backupButton"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:text="@string/home_backup_button" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/settingsButton"
