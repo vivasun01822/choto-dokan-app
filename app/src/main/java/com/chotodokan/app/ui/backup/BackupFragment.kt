@@ -12,6 +12,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.navigation.fragment.findNavController
 import com.chotodokan.app.R
 import com.chotodokan.app.databinding.FragmentBackupBinding
 import com.chotodokan.app.ui.common.appContainer
@@ -51,10 +52,20 @@ class BackupFragment : Fragment(R.layout.fragment_backup) {
         b.takeBackupButton.setOnClickListener { viewModel.onBackupClicked() }
         b.restoreButton.setOnClickListener { viewModel.onRestoreClicked() }
         b.safetyRestoreButton.setOnClickListener { viewModel.onSafetyRestoreClicked() }
+        b.autoBackupButton.setOnClickListener { findNavController().navigate(R.id.action_backup_to_autoBackup) }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch { viewModel.uiState.collect { render(b, it) } }
+                launch {
+                    appContainer.autoBackupStore.changes().collect { auto ->
+                        b.autoBackupSummaryText.text = if (auto.enabled && auto.accountName != null) {
+                            getString(R.string.auto_backup_summary_on, auto.accountName)
+                        } else {
+                            getString(R.string.auto_backup_summary_off)
+                        }
+                    }
+                }
                 viewModel.events.collect { event ->
                     when (event) {
                         is BackupEvent.PickSaveLocation -> pickSaveLocation.launch(event.fileName)
@@ -82,6 +93,7 @@ class BackupFragment : Fragment(R.layout.fragment_backup) {
         b.takeBackupButton.isEnabled = busy == null
         b.restoreButton.isEnabled = busy == null
         b.safetyRestoreButton.isEnabled = busy == null
+        b.autoBackupButton.isEnabled = busy == null
         b.safetyExplainText.isVisible = state.safetyCopy != null
         b.safetyRestoreButton.isVisible = state.safetyCopy != null
         b.safetyExplainText.text = state.safetyCopy?.let { getString(R.string.safety_explain, it) }

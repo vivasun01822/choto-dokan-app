@@ -507,4 +507,40 @@
     <string name="safety_error_unusable">আগের তথ্যের কপিটি খোলা যায়নি, তাই ফেরানো গেল না। বর্তমান তথ্য যেমন ছিল তেমনই আছে।</string>
     <string name="safety_notice_done">আগের তথ্য ফিরে এসেছে। রিস্টোরের আগে যা ছিল, সব আবার অ্যাপে আছে।</string>
     <string name="restore_notice_failed">রিস্টোর শেষ করা যায়নি, আর আগের তথ্যও পুরোপুরি ফেরানো যায়নি। ব্যাকআপ ফাইলটি দিয়ে আবার রিস্টোর করুন।</string>
+
+    <!-- Automatic Google Drive backup (ADR-19, docs/07-backup-restore.md 7.5) -->
+    <string name="title_auto_backup">Drive-এ অটো ব্যাকআপ</string>
+    <string name="auto_backup_open_button">Google Drive-এ অটো ব্যাকআপ</string>
+    <string name="auto_backup_summary_on">অটো ব্যাকআপ চালু: প্রতিদিন রাত ১২টায় Google Drive-এ (%1$s)</string>
+    <string name="auto_backup_summary_off">অটো ব্যাকআপ বন্ধ আছে</string>
+    <string name="auto_backup_status_on">অটো ব্যাকআপ চালু আছে</string>
+    <string name="auto_backup_status_off">অটো ব্যাকআপ বন্ধ আছে</string>
+    <string name="auto_backup_explain">চালু থাকলে প্রতিদিন রাত ১২টায় সব তথ্যের (ছবিসহ) একটা ব্যাকআপ আপনার Google Drive-এর "Choto Dokan backups" ফোল্ডারে যাবে। প্রতি মাসের ১ তারিখ রাত ১২টায় যাবে মাসের ব্যাকআপ; সেটা সফল হলে আগের দৈনিক ব্যাকআপগুলো মুছে যাবে (Drive-এর ট্র্যাশে যায়, ৩০ দিন ফেরানো যায়)। মাসের ব্যাকআপগুলো থেকে যাবে।
+
+রাত ১২টায় ফোন বন্ধ থাকলে বা ইন্টারনেট না থাকলে, ইন্টারনেট পেলেই ব্যাকআপ যাবে।</string>
+    <string name="auto_backup_account">Google অ্যাকাউন্ট: %1$s</string>
+    <string name="auto_backup_no_account">কোনো Google অ্যাকাউন্ট বাছা হয়নি</string>
+    <string name="auto_backup_turn_on_button">অ্যাকাউন্ট বেছে অটো ব্যাকআপ চালু করুন</string>
+    <string name="auto_backup_change_account_button">অ্যাকাউন্ট বদলান</string>
+    <string name="auto_backup_now_button">এখনই Drive-এ ব্যাকআপ নিন</string>
+    <string name="auto_backup_turn_off_button">অটো ব্যাকআপ বন্ধ করুন</string>
+    <string name="auto_backup_last_daily">শেষ দৈনিক ব্যাকআপ: %1$s</string>
+    <string name="auto_backup_last_monthly">শেষ মাসিক ব্যাকআপ: %1$s</string>
+    <string name="auto_backup_none_yet">এখনো কোনো ব্যাকআপ Drive-এ যায়নি</string>
+    <string name="auto_backup_problem">শেষ চেষ্টা (%1$s): %2$s</string>
+    <string name="auto_backup_running">Drive-এ ব্যাকআপ যাচ্ছে…</string>
+    <string name="auto_backup_connecting">Google-এর সাথে যোগাযোগ হচ্ছে…</string>
+    <string name="auto_backup_restore_help">Drive থেকে তথ্য ফেরাতে: আগের পাতায় "রিস্টোর করুন" চাপুন, তারপর বাঁ দিকের তালিকা থেকে Google Drive → Choto Dokan backups খুলে ফাইল বাছুন। সবচেয়ে নতুন ফাইলের নামে তারিখ সবচেয়ে বড়।</string>
+    <string name="auto_backup_turned_on">অটো ব্যাকআপ চালু হয়েছে। আজ রাত ১২টায় প্রথম ব্যাকআপ যাবে। এখনই একটা নিতে চাইলে "এখনই Drive-এ ব্যাকআপ নিন" চাপুন।</string>
+    <string name="auto_backup_turned_off">অটো ব্যাকআপ বন্ধ হয়েছে। Drive-এ আগে রাখা ব্যাকআপগুলো যেমন ছিল তেমনই থাকবে।</string>
+    <string name="auto_backup_queued">ব্যাকআপ শুরু হচ্ছে। ইন্টারনেট থাকলে কয়েক মিনিটের মধ্যে Drive-এ যাবে; এই পাতা বন্ধ করলেও চলবে।</string>
+    <string name="auto_backup_declined">Drive-এ রাখার অনুমতি দেওয়া হয়নি, তাই অটো ব্যাকআপ চালু হয়নি।</string>
+    <string name="auto_backup_problem_needs_owner">Google Drive-এ রাখার অনুমতি আবার দিতে হবে। "অ্যাকাউন্ট বদলান" চেপে একই অ্যাকাউন্ট বাছুন।</string>
+    <string name="auto_backup_problem_not_set_up">এই অ্যাপের জন্য Google Drive সংযোগ এখনো তৈরি হয়নি (অ্যাপ নির্মাতার কাজ)। ততদিন "ব্যাকআপ নিন" দিয়ে ফাইল রাখুন।</string>
+    <string name="auto_backup_problem_no_play_services">এই ফোনে Google Play সার্ভিস নেই বা কাজ করছে না, তাই Drive-এ ব্যাকআপ যেতে পারে না।</string>
+    <string name="auto_backup_problem_no_internet">ইন্টারনেট না থাকায় ব্যাকআপ Drive-এ যায়নি। ইন্টারনেট পেলে আবার চেষ্টা হবে।</string>
+    <string name="auto_backup_problem_drive_full">Google Drive-এ জায়গা নেই, তাই ব্যাকআপ যায়নি। Drive-এ জায়গা খালি করুন।</string>
+    <string name="auto_backup_problem_drive_error">Google Drive এবার ব্যাকআপ নিতে পারেনি। পরে নিজে থেকে আবার চেষ্টা হবে।</string>
+    <string name="auto_backup_problem_phone_full">ফোনে জায়গা নেই, তাই ব্যাকআপ ফাইল তৈরি করা যায়নি। জায়গা খালি করুন।</string>
+    <string name="auto_backup_problem_backup_failed">ব্যাকআপ ফাইল তৈরি করা যায়নি। আগের পাতার "ব্যাকআপ নিন" দিয়ে একবার চেষ্টা করে দেখুন।</string>
 </resources>

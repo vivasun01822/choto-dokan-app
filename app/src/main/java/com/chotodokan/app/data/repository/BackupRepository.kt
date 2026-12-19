@@ -26,6 +26,8 @@ import com.chotodokan.app.pdf.InvoicePdfExporter
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.BufferedOutputStream
 import java.io.EOFException
@@ -170,6 +172,11 @@ class BackupRepository(
     // ---------------------------------------------------------------- backup
 
     override suspend fun createBackup(target: Uri): BackupResult = withContext(ioDispatcher + NonCancellable) {
+        // The automatic Drive backup (ADR-19) may start while the owner is on this screen.
+        dataLock.withLock { createBackupLocked(target) }
+    }
+
+    private suspend fun createBackupLocked(target: Uri): BackupResult {
         val result = try {
             writeBackup(target)
         } catch (e: NoSpaceException) {
@@ -192,7 +199,7 @@ class BackupRepository(
             workDirectory.deleteRecursively()
         }
         if (result is BackupResult.Failed) deletePartialFile(target)
-        result
+        return result
     }
 
     private suspend fun writeBackup(target: Uri): BackupResult {
@@ -415,6 +422,11 @@ class BackupRepository(
     // ---------------------------------------------------------------- restore: apply
 
     override suspend fun applyRestore(staged: StagedRestore): RestoreApplyResult = withContext(ioDispatcher + NonCancellable) {
+        // Never swap the database while a backup (manual or automatic) is copying it.
+        dataLock.withLock { applyRestoreLocked(staged) }
+    }
+
+    private suspend fun applyRestoreLocked(staged: StagedRestore): RestoreApplyResult {
         val stagedDatabase = File(staged.directory, AppDatabase.FILE_NAME)
         val stagedImages = File(staged.directory, ImageStore.DIRECTORY)
         val incomingDatabase = File(databaseFile.path + INCOMING_SUFFIX)
@@ -449,7 +461,7 @@ class BackupRepository(
                 e is SQLiteException && isNoSpace(e) -> RestoreError.STORAGE_FULL
                 else -> RestoreError.FAILED
             }
-            return@withContext RestoreApplyResult.NotStarted(error)
+            return RestoreApplyResult.NotStarted(error)
         }
 
         // Step 5: close Room and swap. From here on the app must restart.
@@ -477,7 +489,7 @@ class BackupRepository(
                 else -> RestoreNotice.FAILED
             },
         )
-        result
+        return result
     }
 
     private fun swapIn(incomingDatabase: File, incomingImages: File) {
@@ -717,6 +729,9 @@ class BackupRepository(
 
     companion object {
         private const val TAG = "ChotoDokanBackup"
+
+        /** One backup or restore at a time in the process, whichever repository instance runs it. */
+        private val dataLock = Mutex()
 
         const val WORK_DIRECTORY = "backup"
         const val RESTORE_DIRECTORY = "restore"
