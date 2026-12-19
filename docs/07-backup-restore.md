@@ -48,4 +48,26 @@ Step 5 also writes `manifest.json` into `safety_backup/` (same format as 7.1: th
 4. Apply exactly as 7.3 steps 5 to 7. The data being replaced becomes the new safety copy, so the owner can switch back again. The notice after the restart is "আগের তথ্য ফিরে এসেছে। …".
 
 ## 7.4 Not supported
-Merging two backups, automatic scheduled backups, cloud upload (the user may choose a Drive folder in the SAF picker, which is handled by the Drive app, not by Choto Dokan).
+Merging two backups. Restoring straight from Drive inside the app: a Drive backup is restored through "রিস্টোর করুন", whose system file picker shows Google Drive (7.5).
+
+## 7.5 Automatic Google Drive backup (owner's request 2026-12-19, ADR-19)
+**What the owner asked:** a daily backup at 12:00 AM, a monthly backup on the 1st of each month at 12:00 AM, and after a successful monthly backup the earlier daily backup files deleted; the backups stored in Google Drive with an account that can be chosen and changed.
+
+**Where:** ব্যাকআপ → "Google Drive-এ অটো ব্যাকআপ" (`AutoBackupFragment`). Off until the owner turns it on. Turning on: Android's own account chooser (`AccountManager.newChooseAccountIntent`, Google accounts only, no account permission needed), then Google's own screen to allow Drive access (Play services Authorization API, scope `drive.file`). "অ্যাকাউন্ট বদলান" does the same again; a different account starts its own history and folder (backups already in the old account stay there). "এখনই Drive-এ ব্যাকআপ নিন" runs one backup now. "অটো ব্যাকআপ বন্ধ করুন" cancels the plan; the account is remembered. The screen shows the account, the last daily and monthly backup times, and the last problem in words. The ব্যাকআপ screen shows one line: on (with the account) or off.
+
+**What is uploaded:** exactly the manual backup zip (7.1, 7.2), made in `cacheDir/auto_backup/` and deleted after the upload. Name: `choto-dokan-daily-YYYY-MM-DD-HHmm.zip` or `choto-dokan-monthly-…`. Folder: "Choto Dokan backups" in the owner's My Drive (made by the app). Each file carries Drive `appProperties` `chotoDokan=backup`, `kind=daily|monthly`, `createdAt=<epoch ms>`; the folder carries `chotoDokan=backupFolder`. The clean-up goes by these tags, not by names.
+
+**Schedule (WorkManager, `AutoBackupScheduler`):** Android gives ordinary apps no exact timer that survives Doze without the "Alarms & reminders" special permission, so:
+- a one-time job set for the next local 12:00 AM (the phone's time zone; Asia/Dhaka for the owner), needing any internet connection;
+- a periodic check every hour, also needing internet, which makes up a backup that is still owed and plans the next midnight job.
+Both run `AutoBackupRunner`, which works from the history, not the clock: one daily backup per local day; on the first run of a month a monthly backup instead of the daily one (except in the month the auto backup was turned on). So a phone that is off or offline at midnight backs up as soon as it is on and online; a monthly backup missed on the 1st is made on the next run. **Timing limits:** usually within minutes of 12:00 AM; when the phone is idle and unplugged Android may hold background work until its next maintenance window (often within an hour, sometimes longer overnight); with battery saver or a phone maker's aggressive battery settings it can be later; force-stopping the app stops all its jobs until it is opened again. WorkManager keeps the plan across phone restarts.
+
+**Retention:** after every successful upload, if a monthly backup exists, each daily backup made before the latest monthly one is moved to Drive's bin (Drive empties it after 30 days, so a mistake can still be undone there). Doing it after every success, not only right after the monthly one, means a clean-up that failed is done the next night. Monthly backups are kept; the owner deletes old ones in Drive by hand if space runs short. At most about 31 daily files exist at a time.
+
+**Failure handling:** the zip is made only after a Drive token and the folder are ready. Every failure is recorded (`AutoBackupStore`) and shown on the screen: needs the owner (permission taken back or expired), not set up (no OAuth client, docs/09), no Play services, no internet, Drive full, other Drive error, phone storage full, backup not made. The hourly check tries again, at most 4 tries a day; the owner's "এখনই" always tries. A run cut off by Android leaves nothing behind but its cached zip, which the next run overwrites and deletes. A backup and a restore never run at the same time (one lock in `BackupRepository`); two auto runs never overlap (one lock in `AutoBackupRunner`).
+
+**Restore from Drive:** ব্যাকআপ → "রিস্টোর করুন" → in the system file picker, Google Drive → Choto Dokan backups → the file. It is then checked and restored exactly as 7.3 (with the safety copy). This needs the Google Drive app (on almost every Android phone with Google).
+
+**Kept on the phone, not in the backup:** the auto backup's account, times and Drive folder id are in their own preferences file (`choto_dokan_auto_backup`), so a restore does not turn the auto backup off or point it at another account.
+
+**Owner's one-time Google setup:** [09-google-drive-setup.md](09-google-drive-setup.md).

@@ -2,8 +2,6 @@ package com.chotodokan.app.data.drive
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chotodokan.app.domain.backup.AutoBackupKind
-import com.sun.net.httpserver.HttpExchange
-import com.sun.net.httpserver.HttpServer
 import org.json.JSONObject
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -15,12 +13,20 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
-import java.net.InetSocketAddress
+import java.io.BufferedInputStream
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.net.SocketException
+import java.net.URI
 import java.net.URLDecoder
+import kotlin.concurrent.thread
 
 /**
  * The Drive REST calls (ADR-19) against a small local HTTP server that answers like Drive v3.
- * Robolectric gives the test Android's own org.json.
+ * Robolectric gives the test Android's own org.json. (The JDK's own HTTP server is not on the
+ * Android unit-test class path, so the server below is a few lines over a [ServerSocket].)
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [35])
@@ -31,36 +37,78 @@ class DriveClientTest {
 
     private data class Call(val method: String, val path: String, val query: String, val headers: Map<String, String>, val body: ByteArray)
 
-    private lateinit var server: HttpServer
+    private lateinit var server: ServerSocket
     private val calls = mutableListOf<Call>()
     private var answer: (Call) -> Triple<Int, String, Map<String, String>> = { Triple(404, "{}", emptyMap()) }
-    private val base get() = "http://127.0.0.1:${server.address.port}"
+    private val base get() = "http://127.0.0.1:${server.localPort}"
 
     @Before
     fun start() {
-        server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
-        server.createContext("/") { exchange -> handle(exchange) }
-        server.start()
+        server = ServerSocket(0, 50, InetAddress.getByName("127.0.0.1"))
+        val socket = server
+        thread(isDaemon = true) {
+            while (true) {
+                val connection = try {
+                    socket.accept()
+                } catch (e: SocketException) {
+                    break // closed by stop()
+                }
+                connection.use { c ->
+                    val input = BufferedInputStream(c.getInputStream())
+                    val call = readCall(input) ?: return@use
+                    synchronized(calls) { calls += call }
+                    val (code, body, headers) = answer(call)
+                    val bytes = body.toByteArray()
+                    val head = buildString {
+                        append("HTTP/1.1 $code X\r\n")
+                        headers.forEach { (k, v) -> append("$k: $v\r\n") }
+                        append("Content-Type: application/json\r\n")
+                        append("Content-Length: ${bytes.size}\r\n")
+                        append("Connection: close\r\n\r\n")
+                    }
+                    c.getOutputStream().apply {
+                        write(head.toByteArray())
+                        write(bytes)
+                        flush()
+                    }
+                }
+            }
+        }
     }
 
     @After
-    fun stop() = server.stop(0)
+    fun stop() = server.close()
 
-    private fun handle(exchange: HttpExchange) {
-        val call = Call(
-            method = exchange.requestMethod,
-            path = exchange.requestURI.rawPath,
-            query = URLDecoder.decode(exchange.requestURI.rawQuery.orEmpty(), "UTF-8"),
-            headers = exchange.requestHeaders.mapValues { it.value.joinToString(",") }.mapKeys { it.key.lowercase() },
-            body = exchange.requestBody.readBytes(),
-        )
-        synchronized(calls) { calls += call }
-        val (code, body, headers) = answer(call)
-        headers.forEach { (k, v) -> exchange.responseHeaders.add(k, v) }
-        val bytes = body.toByteArray()
-        exchange.sendResponseHeaders(code, if (bytes.isEmpty()) -1 else bytes.size.toLong())
-        if (bytes.isNotEmpty()) exchange.responseBody.use { it.write(bytes) }
-        exchange.close()
+    private fun readLine(input: InputStream): String {
+        val out = ByteArrayOutputStream()
+        while (true) {
+            val b = input.read()
+            if (b == -1 || b == '\n'.code) break
+            if (b != '\r'.code) out.write(b)
+        }
+        return out.toString("UTF-8")
+    }
+
+    private fun readCall(input: InputStream): Call? {
+        val requestLine = readLine(input).takeIf { it.isNotBlank() } ?: return null
+        val (method, target) = requestLine.split(" ")
+        val headers = mutableMapOf<String, String>()
+        while (true) {
+            val line = readLine(input)
+            if (line.isEmpty()) break
+            val colon = line.indexOf(':')
+            headers[line.substring(0, colon).trim().lowercase()] = line.substring(colon + 1).trim()
+        }
+        val length = headers["content-length"]?.toInt() ?: 0
+        val body = ByteArray(length)
+        var read = 0
+        while (read < length) {
+            val n = input.read(body, read, length - read)
+            if (n == -1) break
+            read += n
+        }
+        val uri = URI(target)
+        return Call(method, uri.rawPath, URLDecoder.decode(uri.rawQuery.orEmpty(), "UTF-8"), headers, body)
     }
 
     private fun client() = DriveClient("token-1", base, timeoutMillis = 5_000)

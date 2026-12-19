@@ -44,13 +44,15 @@ flowchart TD
 
 **ADR-14 Backup format.** One `.zip` written/read through the Storage Access Framework. See [07-backup-restore.md](07-backup-restore.md). No storage permissions. **M10:** `data/repository/BackupRepository` does the work behind a `BackupOperations` interface (a fake in screen tests). The database is copied while Room's write lock is held (`runInTransaction`), so the copy is consistent even with the WAL, then the copy is opened on its own with `SQLiteDatabase`, its WAL folded in and checked. The zip is written with `java.util.zip` and the manifest with the platform's `org.json` (no new dependency). The manifest rules and entry-name checks are plain Kotlin in `domain/backup/` (`BackupRules`, `BackupEntries`, `BackupFileName`). A restore closes Room and swaps files by renaming, then restarts the process (`AppRestarter`: `Intent.makeRestartActivityTask` and `Runtime.exit(0)`); `SettingsStore` keeps a one-time `RestoreNotice` for the restarted app.
 
-**ADR-15 No network.** The manifest declares no `INTERNET` permission. Android's automatic cloud backup never copies shop data: `android:allowBackup="false"` (API 26-30) and `data_extraction_rules.xml` excluding every domain from cloud backup (API 31+). Phone-to-phone transfer on API 31+ stays allowed, since it never leaves the owner's devices. The app's own backup (ADR-14) is the main backup path.
+**ADR-15 No network.** The manifest declares no `INTERNET` permission. Android's automatic cloud backup never copies shop data: `android:allowBackup="false"` (API 26-30) and `data_extraction_rules.xml` excluding every domain from cloud backup (API 31+). Phone-to-phone transfer on API 31+ stays allowed, since it never leaves the owner's devices. The app's own backup (ADR-14) is the main backup path. **Changed by ADR-19 (2026-12-19):** the app now declares `INTERNET`, used only by the automatic Google Drive backup after the owner turns it on; every other feature still works offline and sends nothing.
 
 **ADR-16 Navigation start.** The nav graph always starts on হোম so the bottom tabs keep হোম as their root. Without a session, `MainActivity` replaces it with the login screen on a fresh start (`action_global_login`, which clears the back stack). Login → হোম pops the login screen; logout uses the same global action. Secondary screens (e.g. সেটিংস) hide the tabs and show a labelled "← ফিরে যান" button.
 
 **ADR-17 Edge-to-edge.** Android 15 forces edge-to-edge for `targetSdk 35`. The theme sets `android:windowOptOutEdgeToEdgeEnforcement` so layout and keyboard behaviour match API 26. This opt-out stops working at `targetSdk 36`; insets must be handled before raising targetSdk (risk R16).
 
-**ADR-18 Continuous integration.** GitHub Actions (`.github/workflows/android.yml`) runs `testDebugUnitTest`, checks the committed Room schema matches the generated one, runs `lintDebug`, `assembleDebug`, checks the APK has no `INTERNET` permission, then installs the APK on API 26 and API 35 emulators and runs the login flow and, since M3, adds a product and checks it after a restart (`.github/scripts/emulator-smoke.sh`). CI tooling is not an app dependency.
+**ADR-18 Continuous integration.** GitHub Actions (`.github/workflows/android.yml`) runs `testDebugUnitTest`, checks the committed Room schema matches the generated one, runs `lintDebug`, `assembleDebug`, checks the APK has no `INTERNET` permission, then installs the APK on API 26 and API 35 emulators and runs the login flow and, since M3, adds a product and checks it after a restart (`.github/scripts/emulator-smoke.sh`). CI tooling is not an app dependency. **Since ADR-19** the APK check is an allow-list (`.github/scripts/check-permissions.sh`: INTERNET, ACCESS_NETWORK_STATE, WAKE_LOCK, RECEIVE_BOOT_COMPLETED, FOREGROUND_SERVICE and the app's own receiver permission), and a manual run with `apk_in_log` prints the debug APK as base64 so it can be fetched from the log.
+
+**ADR-19 Automatic Google Drive backup (owner's request, 2026-12-19).** Daily at 12:00 AM and monthly on the 1st at 12:00 AM, older daily backups removed after a successful monthly one, to a Google account the owner picks (rules and limits in [07-backup-restore.md](07-backup-restore.md) 7.5). Choices: **WorkManager** (`androidx.work:work-runtime-ktx`) for the schedule, a one-time job at the next midnight plus an hourly catch-up check, both needing internet, because exact alarms need a special permission and still do not upload without a network; **Play services Authorization API** (`com.google.android.gms:play-services-auth`, `Identity.getAuthorizationClient`) for a `drive.file` access token, so the app sees only the files it made and never a password; the account is picked with `AccountManager.newChooseAccountIntent` (no `GET_ACCOUNTS`); **Drive REST v3 over `HttpURLConnection` and org.json** (`data/drive/DriveClient`, resumable upload) instead of the Google API client libraries, which would add several MB and their own HTTP stack. The rules are plain Kotlin (`domain/backup/AutoBackupPlan`); the run is `data/backup/AutoBackupRunner` (fake Drive and token in tests); settings and history are in `data/local/AutoBackupStore` (own SharedPreferences file, not in the backup). The developer must register an Android OAuth client in Google Cloud ([09-google-drive-setup.md](09-google-drive-setup.md)); without it the screen says the connection is not set up. Debug builds are signed with the committed test key `app/debug-test.keystore` so their SHA-1 matches that client and newer test builds install over older ones; the release key is never committed.
 
 ## 2.3 Build configuration
 - Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`), JDK 17, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.21. Versions are pinned in the catalog; libraries are added to the catalog only in the milestone that first uses them (Room and KSP arrived in M2; recyclerview, exifinterface and lifecycle-viewmodel-savedstate in M3; room-testing comes with the first migration).
@@ -67,9 +69,11 @@ flowchart TD
 | Database | room-runtime, room-ktx, room-compiler (KSP) |
 | Async | kotlinx-coroutines-android |
 | Image EXIF | androidx.exifinterface |
+| Background schedule (ADR-19) | androidx.work:work-runtime-ktx |
+| Google sign-in for Drive (ADR-19) | com.google.android.gms:play-services-auth |
 | Tests | junit4, kotlinx-coroutines-test, room-testing, robolectric, androidx.test core/ext-junit |
 
-Not used: Hilt, Compose, Retrofit, Glide/Coil, PDF libraries, DataStore, Firebase.
+Not used: Hilt, Compose, Retrofit, Glide/Coil, PDF libraries, DataStore, Firebase, Google API client libraries (Drive is called over plain HTTPS, ADR-19).
 
 ## 2.5 Package layout
 ```
@@ -80,8 +84,9 @@ com.chotodokan.app
 │   ├── entity    ProductEntity, CustomerEntity, InvoiceEntity, InvoiceItemEntity, CustomerPaymentEntity, CalculationEntity
 │   ├── dao       one DAO per aggregate
 │   ├── repository ProductRepository, CustomerRepository, InvoiceRepository, CalculationRepository, WriteResult (M2); ReportRepository (M8: `ReportDao` totals as `ReportTotals`), BackupRepository (M10)
-│   ├── local     ImageStore, SettingsStore
-│   └── backup    (M10) BackupManifestJson
+│   ├── local     ImageStore, SettingsStore, AutoBackupStore (ADR-19)
+│   ├── backup    (M10) BackupManifestJson; AutoBackupRunner, AutoBackupScheduler + AutoBackupWorker (ADR-19)
+│   └── drive     (ADR-19) DriveClient (Drive REST v3), DriveAuthorizer (Play services token)
 ├── domain        BanglaDigits, BanglaDates, PhoneNumbers, NameRules, money/ (MoneyFormatter, MoneyParser), invoice/ (InvoiceCalculator, InvoiceNumbers, InvoiceDraft, InvoiceFormValidator, QuantityInput, CancelReason, InvoiceDateFilter), product/ (ProductFormValidator, ProductUnits), customer/ (CustomerFormValidator, PaymentInputValidator, DueStatus), image/ (ImageSizing), pdf/ (InvoicePagination), voice/ (BanglaNumberParser, VoiceProductParser; M7), report/ (ReportPeriod, DayRange; M8), calculator/ (CalculatorEngine, CalculatorText; M9), backup/ (BackupManifest, BackupRules, BackupEntries, BackupFileName; M10), auth/
 ├── ui            auth, home, product, invoice, customer, report, calculator, backup, settings, common
 │                 home/ (M8): HomeFragment + HomeViewModel (today's totals and মোট বাকি, live); report/ (M8): ReportFragment + ReportViewModel (period and picked days in SavedStateHandle)
