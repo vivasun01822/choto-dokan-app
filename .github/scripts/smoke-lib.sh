@@ -81,19 +81,15 @@ tap_id() {
 }
 
 # Like tap_id, but scrolls the page up first when the view is below the screen, until the view
-# shows or the page stops moving (long pages on a small phone with large text). An open keyboard
-# is closed first, since it covers the bottom of the screen (where the swipe would land) and pushes
-# fields off it.
+# shows or the page stops moving (long pages on a small phone with large text). With the keyboard
+# up, the swipe stays in the upper part of the screen, above the keyboard. It never presses Back:
+# when the keyboard has already gone, Back would leave the screen (on the login screen, the app).
 tap_id_scrolling() {
   local i before
   for i in $(seq 1 15); do
     has_id "${1#$PKG:id/}" && { tap_id "$1"; return 0; }
-    if keyboard_shown; then
-      hide_keyboard
-      continue
-    fi
     before="$(md5sum < "$OUT/ui.xml")"
-    swipe_pct 68 32 300
+    if keyboard_shown; then swipe_pct 40 12 300; else swipe_pct 68 32 300; fi
     sleep 1
     dump_ui
     [ "$(md5sum < "$OUT/ui.xml")" = "$before" ] && break   # at the bottom already
