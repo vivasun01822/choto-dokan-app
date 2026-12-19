@@ -254,7 +254,18 @@
         android:id="@+id/settingsFragment"
         android:name="com.chotodokan.app.ui.settings.SettingsFragment"
         android:label="@string/title_settings"
-        tools:layout="@layout/fragment_settings" />
+        tools:layout="@layout/fragment_settings">
+        <action
+            android:id="@+id/action_settings_to_pdf_settings"
+            app:destination="@id/pdfSettingsFragment" />
+    </fragment>
+
+    <!-- ইনভয়েস PDF (M11): paper size, what is printed, the closing line. -->
+    <fragment
+        android:id="@+id/pdfSettingsFragment"
+        android:name="com.chotodokan.app.ui.settings.PdfSettingsFragment"
+        android:label="@string/title_pdf_settings"
+        tools:layout="@layout/fragment_pdf_settings" />
 
     <!-- Clears the whole back stack and shows the login screen (fresh start or logout). -->
     <action

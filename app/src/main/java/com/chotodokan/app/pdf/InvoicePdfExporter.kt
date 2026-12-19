@@ -2,8 +2,14 @@ package com.chotodokan.app.pdf
 
 import android.annotation.SuppressLint
 import android.content.Context
+import com.chotodokan.app.R
+import com.chotodokan.app.data.entity.InvoiceEntity
+import com.chotodokan.app.data.entity.InvoiceItemEntity
 import com.chotodokan.app.data.local.SettingsStore
+import com.chotodokan.app.data.repository.InvoiceDetail
 import com.chotodokan.app.data.repository.InvoiceRepository
+import com.chotodokan.app.domain.pdf.PdfSettings
+import com.chotodokan.app.domain.product.ProductUnits
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -29,6 +35,14 @@ interface InvoicePdfMaker {
 }
 
 /**
+ * Makes a made-up invoice's PDF with PDF choices that are not saved yet, so the owner can see
+ * them before saving (M11, "নমুনা দেখুন" on ইনভয়েস PDF).
+ */
+interface SamplePdfMaker {
+    suspend fun makeSample(settings: PdfSettings): PdfResult
+}
+
+/**
  * Makes an invoice PDF in `cacheDir/invoices/` (ADR-10) for sharing or printing.
  *
  * Never throws (except for coroutine cancellation): any failure becomes [PdfResult.Failed], and
@@ -43,21 +57,72 @@ class InvoicePdfExporter(
     private val render: (InvoicePdfContent, OutputStream) -> Int = InvoicePdfRenderer(context.applicationContext)::render,
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val clock: () -> Long = System::currentTimeMillis,
-) : InvoicePdfMaker {
+) : InvoicePdfMaker, SamplePdfMaker {
 
     private val appContext = context.applicationContext
     private val factory = InvoicePdfContentFactory({ id, args -> appContext.getString(id, *args) })
 
     val directory: File = File(appContext.cacheDir, DIRECTORY)
 
-    override suspend fun make(invoiceId: Long): PdfResult = try {
+    override suspend fun make(invoiceId: Long): PdfResult = safely {
         val detail = invoiceRepository.observeDetail(invoiceId).first()
         if (detail == null) {
             PdfResult.Failed(PdfError.NOT_FOUND)
         } else {
-            val content = factory.build(detail, settingsStore.shopInfo())
+            val content = factory.build(detail, settingsStore.shopInfo(), settingsStore.pdfSettings())
             withContext(ioDispatcher) { write(content) }
         }
+    }
+
+    /** The made-up invoice of [sampleDetail], with the saved shop details and [settings]. */
+    override suspend fun makeSample(settings: PdfSettings): PdfResult = safely {
+        val content = factory.build(sampleDetail(), settingsStore.shopInfo(), settings)
+            .copy(fileName = SAMPLE_FILE_NAME)
+        withContext(ioDispatcher) { write(content) }
+    }
+
+    /**
+     * Three lines, a discount, part paid and the customer's phone, so every choice shows. Nothing
+     * is read from or written to the database.
+     */
+    private fun sampleDetail(): InvoiceDetail {
+        val now = clock()
+        val lines = listOf(
+            Triple(R.string.pdf_sample_item_1, 5, 7_500L),
+            Triple(R.string.pdf_sample_item_2, 2, 12_000L),
+            Triple(R.string.pdf_sample_item_3, 1, 19_000L),
+        )
+        val items = lines.mapIndexed { index, (name, quantity, price) ->
+            InvoiceItemEntity(
+                invoiceId = 0,
+                productId = null,
+                productNameSnapshot = appContext.getString(name),
+                unitSnapshot = if (index == 0) ProductUnits.ALL.last() else ProductUnits.DEFAULT,
+                quantity = quantity,
+                unitPricePaisa = price,
+                unitCostPaisa = price,
+                lineTotalPaisa = price * quantity,
+            )
+        }
+        val subtotal = items.sumOf { it.lineTotalPaisa }
+        val discount = 1_500L
+        val invoice = InvoiceEntity(
+            invoiceNumber = appContext.getString(R.string.pdf_sample_number),
+            customerId = null,
+            customerNameSnapshot = appContext.getString(R.string.pdf_sample_customer),
+            customerPhoneSnapshot = SAMPLE_PHONE,
+            invoiceDate = now,
+            subtotalPaisa = subtotal,
+            discountPaisa = discount,
+            totalPaisa = subtotal - discount,
+            paidPaisa = 50_000L,
+            createdAt = now,
+        )
+        return InvoiceDetail(invoice, items, laterPaymentsPaisa = 0)
+    }
+
+    private suspend fun safely(block: suspend () -> PdfResult): PdfResult = try {
+        block()
     } catch (cancelled: CancellationException) {
         throw cancelled
     } catch (io: IOException) {
@@ -101,6 +166,8 @@ class InvoicePdfExporter(
     companion object {
         /** Must match `res/xml/file_paths.xml`. */
         const val DIRECTORY = "invoices"
+        const val SAMPLE_FILE_NAME = "invoice-sample.pdf"
+        private const val SAMPLE_PHONE = "01700000000"
         private const val TEMP_SUFFIX = ".tmp"
         private const val MAX_AGE_MILLIS = 24L * 60 * 60 * 1000
         private const val MIN_FREE_BYTES = 1L * 1024 * 1024

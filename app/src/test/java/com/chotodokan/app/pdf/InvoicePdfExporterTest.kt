@@ -8,8 +8,11 @@ import com.chotodokan.app.ChotoDokanApp
 import com.chotodokan.app.data.repository.NewInvoice
 import com.chotodokan.app.data.repository.NewInvoiceLine
 import com.chotodokan.app.data.value
+import com.chotodokan.app.domain.pdf.PdfPaperSize
+import com.chotodokan.app.domain.pdf.PdfSettings
 import com.chotodokan.app.testutil.resetFileProviderCache
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -88,6 +91,33 @@ class InvoicePdfExporterTest {
         assertTrue(container.settingsStore.setShopInfo(com.chotodokan.app.data.local.ShopInfo(name = "রাজ্জাক স্টোর")))
         exporter().make(sale())
         assertEquals("রাজ্জাক স্টোর", rendered.single().shopName)
+    }
+
+    @Test
+    fun savedPdfSettings_areUsed() = runBlocking {
+        assertTrue(container.settingsStore.setPdfSettings(PdfSettings(PdfPaperSize.A5, showPaymentLines = false, closingNote = "")))
+        exporter().make(sale())
+        val content = rendered.single()
+        assertEquals(PdfPaperSize.A5, content.paperSize)
+        assertEquals(3, content.totals.size)   // উপমোট, ছাড়, মোট only
+        assertEquals(null, content.closingLine)
+    }
+
+    @Test
+    fun sample_usesTheGivenChoices_andTheSavedShop_andTouchesNoInvoice() = runBlocking {
+        assertTrue(container.settingsStore.setShopInfo(com.chotodokan.app.data.local.ShopInfo(name = "রাজ্জাক স্টোর")))
+        val result = exporter().makeSample(PdfSettings(PdfPaperSize.A5, showCustomerPhone = false, closingNote = "আবার আসবেন"))
+            as PdfResult.Ready
+        assertEquals("invoice-sample.pdf", result.file.name)
+        val content = rendered.single()
+        assertEquals("রাজ্জাক স্টোর", content.shopName)
+        assertEquals(PdfPaperSize.A5, content.paperSize)
+        assertEquals("আবার আসবেন", content.closingLine)
+        assertEquals(listOf("চাল", "প্লাস্টিকের বালতি", "সয়াবিন তেল"), content.rows.map { it.name })
+        assertEquals("ইনভয়েস নং: নমুনা", content.detailLines.first())
+        assertTrue(content.detailLines.none { it.startsWith("মোবাইল") })
+        assertEquals("বাকি ৳২৯০", content.totals.last().let { "${it.label} ${it.amount}" })
+        assertTrue(container.invoiceRepository.observeDetail(1).first() == null)   // nothing was saved
     }
 
     @Test

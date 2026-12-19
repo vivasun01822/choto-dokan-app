@@ -1,5 +1,7 @@
 package com.chotodokan.app.domain.backup
 
+import com.chotodokan.app.domain.pdf.PdfSettings
+
 /** How many of each thing a backup holds (manifest.json "counts", docs/07-backup-restore.md §7.1). */
 data class BackupCounts(
     val products: Int,
@@ -29,6 +31,8 @@ data class BackupManifest(
     val counts: BackupCounts,
     /** Null when the backup carries no shop details. */
     val shop: BackupShop? = null,
+    /** The invoice PDF choices (M11); null in older backups, which leave the phone's own as they are. */
+    val pdf: PdfSettings? = null,
 )
 
 /** Why a backup file cannot be restored, judged from its manifest. */

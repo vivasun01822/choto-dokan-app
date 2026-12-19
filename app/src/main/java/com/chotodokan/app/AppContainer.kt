@@ -14,6 +14,7 @@ import com.chotodokan.app.data.repository.ReportRepository
 import com.chotodokan.app.domain.auth.AuthValidator
 import com.chotodokan.app.pdf.InvoicePdfExporter
 import com.chotodokan.app.pdf.InvoicePdfMaker
+import com.chotodokan.app.pdf.SamplePdfMaker
 
 /**
  * Holds the app's long-lived objects. Created once in [ChotoDokanApp] (ADR-03).
@@ -50,6 +51,9 @@ class AppContainer(context: Context) {
 
     /** Invoice PDFs for sharing and printing (M6). A `var` so screen tests can swap in a fake renderer. */
     var invoicePdfMaker: InvoicePdfMaker by LazyVar { InvoicePdfExporter(appContext, invoiceRepository, settingsStore) }
+
+    /** The made-up invoice shown by "নমুনা দেখুন" on ইনভয়েস PDF (M11). A `var` for screen tests. */
+    var samplePdfMaker: SamplePdfMaker by LazyVar { InvoicePdfExporter(appContext, invoiceRepository, settingsStore) }
 }
 
 /** A lazily created value that can be replaced, for test doubles. */

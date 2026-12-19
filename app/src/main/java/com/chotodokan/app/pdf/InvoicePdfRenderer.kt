@@ -12,10 +12,11 @@ import android.text.TextPaint
 import androidx.core.content.res.ResourcesCompat
 import com.chotodokan.app.R
 import com.chotodokan.app.domain.pdf.InvoicePagination
+import com.chotodokan.app.domain.pdf.PdfPaperSize
 import java.io.OutputStream
 
 /**
- * Draws an invoice as an A4 PDF with the platform's [PdfDocument] (ADR-10, no PDF library).
+ * Draws an invoice as an A4 or A5 PDF (the owner's choice, M11) with the platform's [PdfDocument] (ADR-10, no PDF library).
  *
  * Text goes through [StaticLayout] with the bundled Noto Sans Bengali font, so Bengali is shaped
  * by the platform (HarfBuzz/Minikin) exactly as on screen: conjuncts and vowel signs come out as
@@ -62,11 +63,12 @@ class InvoicePdfRenderer(context: Context) {
 
     /** Writes the PDF to [out] and returns its page count. Does not close [out]. */
     fun render(content: InvoicePdfContent, out: OutputStream): Int {
-        val header = HeaderBlock(content)
-        val table = TableLayouts(content)
-        val totals = TotalsBlock(content)
+        val g = Geometry.of(content.paperSize)
+        val header = HeaderBlock(content, g)
+        val table = TableLayouts(content, g)
+        val totals = TotalsBlock(content, g)
         val pages = InvoicePagination.paginate(
-            bodyHeight = BODY_HEIGHT,
+            bodyHeight = g.bodyHeight,
             headerHeight = header.height,
             tableHeaderHeight = table.headerHeight,
             rowHeights = table.rowHeights,
@@ -76,10 +78,10 @@ class InvoicePdfRenderer(context: Context) {
         val document = PdfDocument()
         try {
             pages.forEachIndexed { index, page ->
-                val info = PdfDocument.PageInfo.Builder(PAGE_WIDTH, PAGE_HEIGHT, index + 1).create()
+                val info = PdfDocument.PageInfo.Builder(g.pageWidth, g.pageHeight, index + 1).create()
                 val pdfPage = document.startPage(info)
                 val canvas = pdfPage.canvas
-                var y = MARGIN.toFloat()
+                var y = g.margin.toFloat()
                 if (page.hasHeader) {
                     header.draw(canvas, y)
                     y += header.height
@@ -89,8 +91,8 @@ class InvoicePdfRenderer(context: Context) {
                     for (row in page.rows) y = table.drawRow(canvas, row, y)
                 }
                 if (page.hasTotals) totals.draw(canvas, y)
-                drawFooter(canvas, content.pageLabel(index + 1, pages.size))
-                content.watermark?.let { drawWatermark(canvas, it) }
+                drawFooter(canvas, content.pageLabel(index + 1, pages.size), g)
+                content.watermark?.let { drawWatermark(canvas, it, g) }
                 document.finishPage(pdfPage)
             }
             document.writeTo(out)
@@ -120,14 +122,14 @@ class InvoicePdfRenderer(context: Context) {
     }
 
     /** Shop name, address and phone, the title and the invoice details. */
-    private inner class HeaderBlock(content: InvoicePdfContent) {
+    private inner class HeaderBlock(content: InvoicePdfContent, private val g: Geometry) {
         private val parts: List<Pair<StaticLayout, Float>> = buildList {
-            add(layout(content.shopName, shopNamePaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_CENTER) to 0f)
+            add(layout(content.shopName, shopNamePaint, g.contentWidth, Layout.Alignment.ALIGN_CENTER) to 0f)
             for (line in content.shopLines) {
-                add(layout(line, shopLinePaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_CENTER) to 1f)
+                add(layout(line, shopLinePaint, g.contentWidth, Layout.Alignment.ALIGN_CENTER) to 1f)
             }
-            add(layout(content.title, titlePaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_CENTER) to 10f)
-            add(layout(content.detailLines.joinToString("\n"), detailPaint, CONTENT_WIDTH) to 8f)
+            add(layout(content.title, titlePaint, g.contentWidth, Layout.Alignment.ALIGN_CENTER) to 10f)
+            add(layout(content.detailLines.joinToString("\n"), detailPaint, g.contentWidth) to 8f)
         }
 
         val height: Float = parts.sumOf { (layout, gapAbove) -> (layout.height + gapAbove).toDouble() }.toFloat() + 12f
@@ -136,20 +138,20 @@ class InvoicePdfRenderer(context: Context) {
             var y = top
             for ((layout, gapAbove) in parts) {
                 y += gapAbove
-                canvas.drawLayout(layout, MARGIN.toFloat(), y)
+                canvas.drawLayout(layout, g.margin.toFloat(), y)
                 y += layout.height
             }
         }
     }
 
     /** Column titles and every item row, measured once. */
-    private inner class TableLayouts(content: InvoicePdfContent) {
+    private inner class TableLayouts(content: InvoicePdfContent, private val g: Geometry) {
         private val widths = intArrayOf(
-            SERIAL_WIDTH,
-            CONTENT_WIDTH - SERIAL_WIDTH - QUANTITY_WIDTH - PRICE_WIDTH - TOTAL_WIDTH,
-            QUANTITY_WIDTH,
-            PRICE_WIDTH,
-            TOTAL_WIDTH,
+            g.serialWidth,
+            g.contentWidth - g.serialWidth - g.quantityWidth - g.priceWidth - g.totalWidth,
+            g.quantityWidth,
+            g.priceWidth,
+            g.totalWidth,
         )
         private val alignments = arrayOf(
             Layout.Alignment.ALIGN_CENTER,
@@ -172,21 +174,21 @@ class InvoicePdfRenderer(context: Context) {
 
         fun drawHeader(canvas: Canvas, top: Float): Float {
             val bottom = top + headerHeight
-            canvas.drawRect(MARGIN.toFloat(), top, (MARGIN + CONTENT_WIDTH).toFloat(), bottom, headerFill)
+            canvas.drawRect(g.margin.toFloat(), top, (g.margin + g.contentWidth).toFloat(), bottom, headerFill)
             drawCells(canvas, headerCells, top)
-            canvas.drawLine(MARGIN.toFloat(), bottom, (MARGIN + CONTENT_WIDTH).toFloat(), bottom, linePaint)
+            canvas.drawLine(g.margin.toFloat(), bottom, (g.margin + g.contentWidth).toFloat(), bottom, linePaint)
             return bottom
         }
 
         fun drawRow(canvas: Canvas, index: Int, top: Float): Float {
             val bottom = top + rowHeights[index]
             drawCells(canvas, rowCells[index], top)
-            canvas.drawLine(MARGIN.toFloat(), bottom, (MARGIN + CONTENT_WIDTH).toFloat(), bottom, linePaint)
+            canvas.drawLine(g.margin.toFloat(), bottom, (g.margin + g.contentWidth).toFloat(), bottom, linePaint)
             return bottom
         }
 
         private fun drawCells(canvas: Canvas, cells: List<StaticLayout>, top: Float) {
-            var x = MARGIN.toFloat()
+            var x = g.margin.toFloat()
             cells.forEachIndexed { i, cell ->
                 canvas.drawLayout(cell, x + CELL_PAD_X, top + CELL_PAD_Y)
                 x += widths[i]
@@ -195,16 +197,16 @@ class InvoicePdfRenderer(context: Context) {
     }
 
     /** Totals, the cancelled box and the closing line, kept together after the last row. */
-    private inner class TotalsBlock(content: InvoicePdfContent) {
+    private inner class TotalsBlock(content: InvoicePdfContent, private val g: Geometry) {
         private val rows: List<Pair<StaticLayout, StaticLayout>> = content.totals.map { row ->
             val paint = if (row.strong) totalStrongPaint else totalPaint
-            layout(row.label, paint, TOTAL_LABEL_WIDTH) to
-                layout(row.amount, paint, TOTAL_AMOUNT_WIDTH, Layout.Alignment.ALIGN_OPPOSITE)
+            layout(row.label, paint, g.totalLabelWidth) to
+                layout(row.amount, paint, g.totalAmountWidth, Layout.Alignment.ALIGN_OPPOSITE)
         }
         private val cancelled: StaticLayout? = content.cancelledLines.takeIf { it.isNotEmpty() }
-            ?.let { layout(it.joinToString("\n"), cancelPaint, CONTENT_WIDTH - 2 * BOX_PAD) }
+            ?.let { layout(it.joinToString("\n"), cancelPaint, g.contentWidth - 2 * BOX_PAD) }
         private val closing: StaticLayout? = content.closingLine
-            ?.let { layout(it, closingPaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_CENTER) }
+            ?.let { layout(it, closingPaint, g.contentWidth, Layout.Alignment.ALIGN_CENTER) }
 
         private fun rowHeight(row: Pair<StaticLayout, StaticLayout>) = maxOf(row.first.height, row.second.height) + TOTAL_ROW_GAP
 
@@ -215,57 +217,76 @@ class InvoicePdfRenderer(context: Context) {
 
         fun draw(canvas: Canvas, top: Float) {
             var y = top + TOTALS_GAP_ABOVE
-            val left = (MARGIN + CONTENT_WIDTH - TOTAL_LABEL_WIDTH - TOTAL_AMOUNT_WIDTH).toFloat()
+            val left = (g.margin + g.contentWidth - g.totalLabelWidth - g.totalAmountWidth).toFloat()
             for (row in rows) {
                 canvas.drawLayout(row.first, left, y)
-                canvas.drawLayout(row.second, left + TOTAL_LABEL_WIDTH, y)
+                canvas.drawLayout(row.second, left + g.totalLabelWidth, y)
                 y += rowHeight(row)
             }
             cancelled?.let {
                 y += BOX_GAP_ABOVE
                 val boxBottom = y + it.height + 2 * BOX_PAD
-                canvas.drawRect(MARGIN.toFloat(), y, (MARGIN + CONTENT_WIDTH).toFloat(), boxBottom, boxPaint)
-                canvas.drawLayout(it, (MARGIN + BOX_PAD).toFloat(), y + BOX_PAD)
+                canvas.drawRect(g.margin.toFloat(), y, (g.margin + g.contentWidth).toFloat(), boxBottom, boxPaint)
+                canvas.drawLayout(it, (g.margin + BOX_PAD).toFloat(), y + BOX_PAD)
                 y = boxBottom
             }
             closing?.let {
                 y += CLOSING_GAP_ABOVE
-                canvas.drawLayout(it, MARGIN.toFloat(), y)
+                canvas.drawLayout(it, g.margin.toFloat(), y)
             }
         }
     }
 
-    private fun drawFooter(canvas: Canvas, label: String) {
-        val footer = layout(label, footerPaint, CONTENT_WIDTH, Layout.Alignment.ALIGN_CENTER)
-        canvas.drawLayout(footer, MARGIN.toFloat(), (PAGE_HEIGHT - MARGIN - footer.height).toFloat())
+    private fun drawFooter(canvas: Canvas, label: String, g: Geometry) {
+        val footer = layout(label, footerPaint, g.contentWidth, Layout.Alignment.ALIGN_CENTER)
+        canvas.drawLayout(footer, g.margin.toFloat(), (g.pageHeight - g.margin - footer.height).toFloat())
     }
 
-    private fun drawWatermark(canvas: Canvas, text: String) {
+    private fun drawWatermark(canvas: Canvas, text: String, g: Geometry) {
+        watermarkPaint.textSize = g.watermarkSize
         val width = watermarkPaint.measureText(text)
         canvas.save()
-        canvas.rotate(-35f, PAGE_WIDTH / 2f, PAGE_HEIGHT / 2f)
-        canvas.drawText(text, (PAGE_WIDTH - width) / 2f, PAGE_HEIGHT / 2f + watermarkPaint.textSize / 3f, watermarkPaint)
+        canvas.rotate(-35f, g.pageWidth / 2f, g.pageHeight / 2f)
+        canvas.drawText(text, (g.pageWidth - width) / 2f, g.pageHeight / 2f + watermarkPaint.textSize / 3f, watermarkPaint)
         canvas.restore()
     }
 
-    companion object {
-        /** A4 in points. */
-        const val PAGE_WIDTH = 595
-        const val PAGE_HEIGHT = 842
-        const val MARGIN = 36
-        const val FOOTER_HEIGHT = 24
-        const val CONTENT_WIDTH = PAGE_WIDTH - 2 * MARGIN
-        val BODY_HEIGHT = (PAGE_HEIGHT - 2 * MARGIN - FOOTER_HEIGHT).toFloat()
+    /**
+     * Page size, margins and column widths for one paper size, in points. Text sizes are the same
+     * on both papers (they are printed at their real size); A5 has narrower columns and margins.
+     */
+    private class Geometry(
+        val pageWidth: Int,
+        val pageHeight: Int,
+        val margin: Int,
+        val serialWidth: Int,
+        val quantityWidth: Int,
+        val priceWidth: Int,
+        val totalWidth: Int,
+        val totalLabelWidth: Int,
+        val totalAmountWidth: Int,
+        val watermarkSize: Float,
+    ) {
+        val contentWidth = pageWidth - 2 * margin
+        val bodyHeight = (pageHeight - 2 * margin - FOOTER_HEIGHT).toFloat()
 
-        private const val SERIAL_WIDTH = 34
-        private const val QUANTITY_WIDTH = 80
-        private const val PRICE_WIDTH = 84
-        private const val TOTAL_WIDTH = 92
+        companion object {
+            private val A4 = Geometry(595, 842, 36, 34, 80, 84, 92, 150, 110, 130f)
+            private val A5 = Geometry(420, 595, 24, 26, 62, 72, 80, 130, 100, 92f)
+
+            fun of(size: PdfPaperSize): Geometry = when (size) {
+                PdfPaperSize.A4 -> A4
+                PdfPaperSize.A5 -> A5
+            }
+        }
+    }
+
+    companion object {
+        const val FOOTER_HEIGHT = 24
+
         private const val CELL_PAD_X = 4
         private const val CELL_PAD_Y = 4f
 
-        private const val TOTAL_LABEL_WIDTH = 150
-        private const val TOTAL_AMOUNT_WIDTH = 110
         private const val TOTAL_ROW_GAP = 2f
         private const val TOTALS_GAP_ABOVE = 10f
         private const val BOX_GAP_ABOVE = 12f

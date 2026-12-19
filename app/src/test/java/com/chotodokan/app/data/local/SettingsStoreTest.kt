@@ -3,6 +3,8 @@ package com.chotodokan.app.data.local
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.chotodokan.app.domain.pdf.PdfPaperSize
+import com.chotodokan.app.domain.pdf.PdfSettings
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -60,5 +62,17 @@ class SettingsStoreTest {
         assertEquals(RestoreNotice.ROLLED_BACK, restarted.takeRestoreNotice())
         assertNull(restarted.takeRestoreNotice())
         assertNull(SettingsStore(context, dispatcher).takeRestoreNotice())
+    }
+
+    @Test
+    fun pdfSettings_areTheDefaultsUntilSaved_thenKept_andCanGoBackToTheAppsOwnClosingLine() = runTest(dispatcher) {
+        assertEquals(PdfSettings(), SettingsStore(context, dispatcher).pdfSettings())
+
+        val chosen = PdfSettings(PdfPaperSize.A5, showCustomerPhone = false, showPaymentLines = false, closingNote = "")
+        assertTrue(SettingsStore(context, dispatcher).setPdfSettings(chosen))
+        assertEquals(chosen, SettingsStore(context, dispatcher).pdfSettings())   // "" = no closing line, kept apart from null
+
+        assertTrue(SettingsStore(context, dispatcher).setPdfSettings(PdfSettings(closingNote = null)))
+        assertEquals(PdfSettings(), SettingsStore(context, dispatcher).pdfSettings())
     }
 }
