@@ -13,3 +13,4 @@ exclude:
   - 06-android-risks.md
   - 07-backup-restore.md
   - 08-release-checklist.md
+  - 09-google-drive-setup.md
