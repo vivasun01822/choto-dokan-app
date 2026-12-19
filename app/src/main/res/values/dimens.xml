@@ -23,4 +23,12 @@
     <dimen name="product_row_min_height">96dp</dimen>
     <dimen name="product_thumbnail">72dp</dimen>
     <dimen name="product_photo_preview">200dp</dimen>
+
+    <!-- হিসাব (M9) -->
+    <dimen name="calculator_display_min_height">128dp</dimen>
+    <dimen name="calculator_main_height">72dp</dimen>
+    <dimen name="calculator_main_text_max">44sp</dimen>
+    <dimen name="calculator_keypad_min_height">320dp</dimen>
+    <dimen name="calculator_key_gap">4dp</dimen>
+    <dimen name="text_calculator_key">30sp</dimen>
 </resources>

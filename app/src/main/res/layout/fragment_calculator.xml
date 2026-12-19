@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  হিসাব (M9): the display (the calculation, or the line "১২ × ৩৫ =" over the answer, an error in
+  words, and whether the answer went into the history), "হিসাবের ইতিহাস", then 4 × 5 big keys
+  with Bengali digits. Every key has a text label; the symbol keys also say what they do to
+  TalkBack (যোগ, বিয়োগ, গুণ, ভাগ, দশমিক). "=" is the primary action, at the bottom.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/calculatorRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="@dimen/space_medium">
+
+    <com.google.android.material.card.MaterialCardView
+        style="@style/Widget.ChotoDokan.Card"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:minHeight="@dimen/calculator_display_min_height"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
+
+            <TextView
+                android:id="@+id/calcExpression"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                android:textColor="@color/text_secondary"
+                tools:text="১২ × ৩৫ =" />
+
+            <TextView
+                android:id="@+id/calcMain"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/calculator_main_height"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="end|center_vertical"
+                android:maxLines="2"
+                android:textColor="@color/text_primary"
+                android:textStyle="bold"
+                app:autoSizeMaxTextSize="@dimen/calculator_main_text_max"
+                app:autoSizeMinTextSize="@dimen/text_amount"
+                app:autoSizeStepGranularity="2sp"
+                app:autoSizeTextType="uniform"
+                tools:text="৪২০" />
+
+            <TextView
+                android:id="@+id/calcError"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:gravity="end"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+                android:textSize="@dimen/text_title"
+                android:textStyle="bold"
+                android:visibility="gone"
+                tools:text="@string/calculator_error_divide_by_zero" />
+
+            <TextView
+                android:id="@+id/calcSaved"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="end"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                android:textColor="@color/text_secondary"
+                android:visibility="invisible"
+                tools:text="@string/calculator_saved" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/historyButton"
+        style="@style/Widget.ChotoDokan.Button.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_marginBottom="@dimen/space_small"
+        android:text="@string/calculator_history_button" />
+
+    <!-- 4 columns × 5 rows; "=" spans two columns. Framework GridLayout, so no nested weights. -->
+    <GridLayout
+        android:id="@+id/keypad"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:minHeight="@dimen/calculator_keypad_min_height"
+        android:columnCount="4"
+        android:rowCount="5"
+        android:useDefaultMargins="false">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/keyClear"
+            style="@style/Widget.ChotoDokan.CalcKey.Word"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:contentDescription="@string/calculator_key_clear_description"
+            android:text="@string/calculator_key_clear" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/keyBackspace"
+            style="@style/Widget.ChotoDokan.CalcKey.Word"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:contentDescription="@string/calculator_key_backspace_description"
+            android:text="@string/calculator_key_backspace" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/keyDivide"
+            style="@style/Widget.ChotoDokan.CalcKey.Operator"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:contentDescription="@string/calculator_key_divide_description"
+            android:text="@string/calculator_key_divide" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/keyTimes"
+            style="@style/Widget.ChotoDokan.CalcKey.Operator"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:contentDescription="@string/calculator_key_times_description"
+            android:text="@string/calculator_key_times" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key7"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_7" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key8"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_8" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key9"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_9" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/keyMinus"
+            style="@style/Widget.ChotoDokan.CalcKey.Operator"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:contentDescription="@string/calculator_key_minus_description"
+            android:text="@string/calculator_key_minus" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key4"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_4" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key5"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_5" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key6"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_6" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/keyPlus"
+            style="@style/Widget.ChotoDokan.CalcKey.Operator"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:contentDescription="@string/calculator_key_plus_description"
+            android:text="@string/calculator_key_plus" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key1"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_1" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key2"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_2" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key3"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_3" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/keyPoint"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:contentDescription="@string/calculator_key_point_description"
+            android:text="@string/calculator_key_point" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key0"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_0" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/key00"
+            style="@style/Widget.ChotoDokan.CalcKey"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_gravity="fill"
+            android:text="@string/calculator_key_00" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/keyEquals"
+            style="@style/Widget.ChotoDokan.CalcKey.Equals"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:layout_margin="@dimen/calculator_key_gap"
+            android:layout_columnWeight="1"
+            android:layout_rowWeight="1"
+            android:layout_columnSpan="2"
+            android:layout_gravity="fill"
+            android:contentDescription="@string/calculator_key_equals_description"
+            android:text="@string/calculator_key_equals" />
+    </GridLayout>
+</LinearLayout>

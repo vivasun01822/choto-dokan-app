@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  হিসাবের ইতিহাস (M9): how many answers are kept, the answers newest first ("১২ × ৩৫ = ৪২০" and
+  the date and time), and "সব মুছুন" at the bottom, which asks first. Only shown when there is
+  something to clear.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/countText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingTop="@dimen/space_medium"
+        android:paddingEnd="@dimen/screen_padding"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        android:textColor="@color/text_secondary"
+        android:visibility="gone"
+        tools:text="মোট ৩টি হিসাব, নতুনটি উপরে" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/historyList"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:clipToPadding="false"
+            android:paddingTop="@dimen/space_small"
+            android:paddingBottom="@dimen/space_small"
+            android:scrollbars="vertical"
+            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
+
+        <TextView
+            android:id="@+id/emptyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:padding="@dimen/screen_padding"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/clearButton"
+        style="@style/Widget.ChotoDokan.Button.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_margin="@dimen/screen_padding"
+        android:text="@string/calculator_history_clear_button"
+        android:textColor="@color/error_red"
+        android:visibility="gone"
+        app:strokeColor="@color/error_red" />
+</LinearLayout>

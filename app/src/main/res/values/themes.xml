@@ -152,6 +152,46 @@
         <item name="android:minHeight">@dimen/bottom_nav_height</item>
     </style>
 
+    <!--
+      হিসাব keys (M9): big text, at least 56dp, filling the keypad. Digits are outlined, the
+      operators tinted, "=" filled (the primary action), মুছুন and ⌫ কাটুন in words at button size.
+    -->
+    <style name="Widget.ChotoDokan.CalcKey" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="android:textSize">@dimen/text_calculator_key</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="cornerRadius">12dp</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="strokeColor">@color/outline</item>
+    </style>
+
+    <style name="Widget.ChotoDokan.CalcKey.Operator">
+        <item name="backgroundTint">@color/brand_primary_container</item>
+        <item name="android:textColor">@color/brand_on_primary_container</item>
+        <item name="strokeColor">@color/brand_primary</item>
+    </style>
+
+    <style name="Widget.ChotoDokan.CalcKey.Word">
+        <item name="android:textSize">@dimen/text_button</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <style name="Widget.ChotoDokan.CalcKey.Equals" parent="Widget.Material3.Button">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="android:textSize">@dimen/text_calculator_key</item>
+        <item name="cornerRadius">12dp</item>
+    </style>
+
     <!-- Dialogs: large message and button text. -->
     <style name="ThemeOverlay.ChotoDokan.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
         <item name="materialAlertDialogBodyTextStyle">@style/TextAppearance.ChotoDokan.Dialog.Body</item>
