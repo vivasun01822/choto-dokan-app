@@ -14,6 +14,7 @@ import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.local.RestoreNotice
 import com.chotodokan.app.data.local.SettingsStore
 import com.chotodokan.app.data.local.ShopInfo
+import com.chotodokan.app.domain.pdf.PdfSettings
 import com.chotodokan.app.domain.backup.BackupCounts
 import com.chotodokan.app.domain.backup.BackupEntries
 import com.chotodokan.app.domain.backup.BackupEntry
@@ -84,6 +85,8 @@ data class StagedRestore(
     val dbVersion: Int,
     val counts: BackupCounts,
     val shop: BackupShop?,
+    /** The invoice PDF choices in the backup (M11), or null for an older backup. */
+    val pdf: PdfSettings? = null,
     /** True when this is the safety copy kept before the last restore, not a picked file. */
     val fromSafetyCopy: Boolean = false,
 )
@@ -208,6 +211,7 @@ class BackupRepository(
             createdAt = now,
             counts = info.counts.copy(images = images.size),
             shop = BackupShop(shop.name, shop.address, shop.phone),
+            pdf = settingsStore.pdfSettings(),
         )
         val output = appContext.contentResolver.openOutputStream(target, "w")
             ?: throw IOException("no output stream for the picked file")
@@ -334,6 +338,7 @@ class BackupRepository(
                 dbVersion = info.userVersion,
                 counts = info.counts.copy(images = imageCount),
                 shop = manifest.shop,
+                pdf = manifest.pdf,
                 fromSafetyCopy = fromSafetyCopy,
             ),
         )
@@ -454,6 +459,7 @@ class BackupRepository(
             staged.shop?.let { shop ->
                 settingsStore.setShopInfo(ShopInfo(shop.name, shop.address, shop.phone))
             }
+            staged.pdf?.let { settingsStore.setPdfSettings(it) }
             RestoreApplyResult.Restored
         } catch (e: Exception) {
             Log.e(TAG, "restore failed while replacing data; putting the old data back", e)
@@ -523,6 +529,7 @@ class BackupRepository(
             // Counted from the copy's own database when it is brought back.
             counts = BackupCounts(0, 0, 0, 0),
             shop = BackupShop(shop.name, shop.address, shop.phone),
+            pdf = settingsStore.pdfSettings(),
         )
         writing { File(directory, BackupRules.MANIFEST_ENTRY).writeText(BackupManifestJson.write(manifest)) }
     }

@@ -204,10 +204,15 @@ tour backup
 back
 wait_id homeRoot || back
 
-log "সেটিংস and the logout question"
+log "সেটিংস, ইনভয়েস PDF and the logout question"
 tap_id_scrolling "$PKG:id/settingsButton"
 wait_id shopNameInput || fail "settings screen not shown"
 tour settings
+tap_id_scrolling "$PKG:id/pdfSettingsButton"
+wait_id paperA4 || fail "PDF settings screen not shown"
+tour pdf-settings
+back
+wait_id shopNameInput || back
 tap_id_scrolling "$PKG:id/logoutButton"
 wait_text "হ্যাঁ, লগ আউট করুন" || fail "logout question not shown"
 check_page logout-question

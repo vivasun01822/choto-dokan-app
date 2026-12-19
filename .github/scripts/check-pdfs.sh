@@ -48,6 +48,20 @@ active_text="$(pdftotext -layout "$DIR/active-invoice.pdf" -)"
 grep -qF "Rahman Plastic" <<<"$active_text" || err "shop name not printed on the invoice"
 grep -qF "Station Road" <<<"$active_text" || err "shop address not printed on the invoice"
 
+# ইনভয়েস PDF settings (Milestone 11): A4 until changed; then A5 with the owner's own closing line,
+# for the sample (one page) and for the 50-line invoice (more pages than on A4).
+size_of() { pdfinfo "$1" | awk '/^Page size:/ {print $3 "x" $5}'; }
+[ "$(size_of "$DIR/active-invoice.pdf")" = "595x842" ] || err "invoice should be A4 before the PDF settings change"
+[ "$(size_of "$DIR/sample-a5.pdf")" = "420x595" ] || err "sample should be A5"
+[ "$(size_of "$DIR/fifty-lines-a5.pdf")" = "420x595" ] || err "invoice should be A5 after saving A5"
+[ "$(pages_of "$DIR/sample-a5.pdf")" = "1" ] || err "sample should have 1 page"
+grep -qF "Thank you for shopping" <<<"$(pdftotext -layout "$DIR/sample-a5.pdf" -)" || err "own closing line not on the sample"
+a5_text="$(pdftotext -layout "$DIR/fifty-lines-a5.pdf" -)"
+grep -qF "Thank you for shopping" <<<"$a5_text" || err "own closing line not on the A5 invoice"
+a5_pages="$(pages_of "$DIR/fifty-lines-a5.pdf")"
+echo "50-line invoice on A5: $a5_pages pages"
+[ "$a5_pages" -gt "$(pages_of "$DIR/fifty-lines.pdf")" ] || err "A5 should need more pages than A4"
+
 [ "$(pages_of "$DIR/active-invoice.pdf")" = "1" ] || err "one-line invoice should have 1 page"
 [ "$(pages_of "$DIR/cancelled-invoice.pdf")" = "1" ] || err "cancelled one-line invoice should have 1 page"
 long_pages="$(pages_of "$DIR/fifty-lines.pdf")"
@@ -58,6 +72,9 @@ echo "50-line invoice: $long_pages pages"
 pdftoppm -gray -png -r 60 -f 1 -l 1 "$DIR/active-invoice.pdf" "$PICS/active"
 pdftoppm -gray -png -r 60 -f 1 -l 1 "$DIR/cancelled-invoice.pdf" "$PICS/cancelled"
 pdftoppm -gray -png -r 60 "$DIR/fifty-lines.pdf" "$PICS/fifty"
+pdftoppm -gray -png -r 60 "$DIR/sample-a5.pdf" "$PICS/sample-a5"
+pdftoppm -gray -png -r 60 -f 1 -l 1 "$DIR/fifty-lines-a5.pdf" "$PICS/fifty-a5"
+pdftoppm -gray -png -r 60 -f "$a5_pages" -l "$a5_pages" "$DIR/fifty-lines-a5.pdf" "$PICS/fifty-a5-last"
 # Close-ups of the item table at 130 dpi, where conjuncts can be checked.
 pdftoppm -gray -png -r 130 -f 1 -l 1 -x 0 -y 250 -W 1075 -H 560 "$DIR/fifty-lines.pdf" "$PICS/fifty-closeup-a"
 pdftoppm -gray -png -r 130 -f 1 -l 1 -x 0 -y 800 -W 1075 -H 560 "$DIR/fifty-lines.pdf" "$PICS/fifty-closeup-b"
@@ -66,7 +83,7 @@ pdftoppm -gray -png -r 130 -f 1 -l 1 -x 0 -y 0 -W 1075 -H 560 "$DIR/cancelled-in
 for png in "$PICS"/*.png; do print_png "$png"; done
 
 # Screens from the smoke test, shrunk, for a look at the buttons, share sheet and print preview.
-for shot in "$1"/12-invoice-detail.png "$1"/share-*.png "$1"/18-print-preview.png; do
+for shot in "$1"/12-invoice-detail.png "$1"/share-*.png "$1"/18-print-preview.png "$1"/18a-pdf-settings.png "$1"/18b-pdf-sample-preview.png; do
   [ -f "$shot" ] || continue
   small="$PICS/screen-$(basename "$shot")"
   convert "$shot" -resize 30% -colorspace Gray "$small"

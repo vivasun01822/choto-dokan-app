@@ -22,7 +22,7 @@ import com.chotodokan.app.ui.common.savedStateViewModelFactory
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
-/** সেটিংস: shop details, offline voice note, version and logout. Renders [SettingsViewModel] only. */
+/** সেটিংস: shop details, the way to ইনভয়েস PDF, offline voice note, version and logout. Renders [SettingsViewModel] only. */
 class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private val viewModel: SettingsViewModel by viewModels {
@@ -48,6 +48,11 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 address = b.shopAddressInput.text?.toString().orEmpty(),
                 phone = b.shopPhoneInput.text?.toString().orEmpty(),
             )
+        }
+        b.pdfSettingsButton.setOnClickListener {
+            // A quick second tap would navigate from the new page and crash; ignore it.
+            val nav = findNavController()
+            if (nav.currentDestination?.id == R.id.settingsFragment) nav.navigate(R.id.action_settings_to_pdf_settings)
         }
         b.voiceSettingsButton.setOnClickListener { viewModel.onVoiceSettingsClicked() }
         b.logoutButton.setOnClickListener { confirmLogout() }

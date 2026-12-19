@@ -280,6 +280,42 @@ sleep 1
 tap_id "$PKG:id/homeFragment"
 wait_id homeRoot || fail "home not shown"
 
+log "ইনভয়েস PDF (M11): A5 paper, no জমা/বাকি lines, own closing line; the sample, then the real invoice"
+tap_id_scrolling "$PKG:id/settingsButton"
+wait_id shopNameInput || fail "settings screen not shown"
+tap_id_scrolling "$PKG:id/pdfSettingsButton"
+wait_id paperA4 || fail "PDF settings screen not shown"
+expect_texts "কেনাকাটার জন্য ধন্যবাদ"
+screenshot 18a-pdf-settings
+tap_id "$PKG:id/paperA5"
+tap_id_scrolling "$PKG:id/paymentLinesSwitch"
+focus_field "$PKG:id/closingNoteInput"
+# Empty the field (the cursor is at its end after the tap and Move End), then type (ASCII only).
+adb shell input keyevent 123
+adb shell input keyevent $(printf '67 %.0s' $(seq 1 60))
+adb shell input text "Thank%syou%sfor%sshopping"
+hide_keyboard
+tap_id_scrolling "$PKG:id/sampleButton"
+wait_focus 'printspooler' || fail "sample print preview not shown"
+sleep 4   # let the preview render the page
+screenshot 18b-pdf-sample-preview
+adb shell input keyevent 4
+wait_id saveButton || fail "did not return to the PDF settings after the sample"
+pull_pdf "invoice-sample.pdf" sample-a5
+tap_id "$PKG:id/saveButton"
+wait_id shopNameInput || fail "did not return to settings after saving the PDF choices"
+start_app
+wait_id bottomNav || fail "home not shown"
+tap_id "$PKG:id/invoiceListFragment"
+wait_text "সাধারণ ক্রেতা" || fail "50-line invoice not in today's list"
+tap_id "$PKG:id/invoiceRow"
+wait_text "কাস্টমার: সাধারণ ক্রেতা" || fail "50-line invoice details not shown"
+share_pdf "invoice-$YEAR-0900.pdf" fifty-lines-a5
+adb shell input keyevent 4
+sleep 1
+tap_id "$PKG:id/homeFragment"
+wait_id homeRoot || fail "home not shown"
+
 log "Add 5,000 invoices dated today to the database"
 # Straight into the database again (copy out, add rows, copy back). The seeder works out what
 # the screens should show, row by row, and prints it as KEY=VALUE lines.

@@ -4,6 +4,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chotodokan.app.domain.backup.BackupCounts
 import com.chotodokan.app.domain.backup.BackupManifest
 import com.chotodokan.app.domain.backup.BackupShop
+import com.chotodokan.app.domain.pdf.PdfPaperSize
+import com.chotodokan.app.domain.pdf.PdfSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -70,5 +72,23 @@ class BackupManifestJsonTest {
         assertNull(BackupManifestJson.read("""{"format": "choto-dokan-backup"}"""))
         assertNull(BackupManifestJson.read(BackupManifestJson.write(manifest).replace("\"counts\"", "\"totals\"")))
         assertNull(BackupManifestJson.read(BackupManifestJson.write(manifest).replace("\"dbVersion\": 1", "\"dbVersion\": \"one\"")))
+    }
+
+    @Test
+    fun pdfSettings_writeThenRead_withAndWithoutTheirOwnClosingLine() {
+        val own = manifest.copy(pdf = PdfSettings(PdfPaperSize.A5, showCustomerPhone = false, showPaymentLines = false, closingNote = "আবার আসবেন"))
+        assertEquals(own, BackupManifestJson.read(BackupManifestJson.write(own)))
+        val none = manifest.copy(pdf = PdfSettings(closingNote = ""))
+        assertEquals(none, BackupManifestJson.read(BackupManifestJson.write(none)))
+        val default = manifest.copy(pdf = PdfSettings())
+        assertEquals(default, BackupManifestJson.read(BackupManifestJson.write(default)))
+    }
+
+    @Test
+    fun pdfSettings_missingInAnOlderBackup_orUnknownValues_fallBackSafely() {
+        assertNull(BackupManifestJson.read(BackupManifestJson.write(manifest))!!.pdf)
+        val text = BackupManifestJson.write(manifest.copy(pdf = PdfSettings(PdfPaperSize.A5)))
+            .replace("\"A5\"", "\"LETTER\"")
+        assertEquals(PdfSettings(), BackupManifestJson.read(text)!!.pdf)
     }
 }

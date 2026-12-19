@@ -8,6 +8,8 @@ import com.chotodokan.app.data.entity.InvoiceItemEntity
 import com.chotodokan.app.data.entity.InvoiceStatus
 import com.chotodokan.app.data.local.ShopInfo
 import com.chotodokan.app.data.repository.InvoiceDetail
+import com.chotodokan.app.domain.pdf.PdfPaperSize
+import com.chotodokan.app.domain.pdf.PdfSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -86,6 +88,46 @@ class InvoicePdfContentFactoryTest {
         assertEquals("পৃষ্ঠা ২ / ১০", content.pageLabel(2, 10))
         assertEquals("invoice-2026-0001.pdf", content.fileName)
         assertEquals("ইনভয়েস ২০২৬-০০০১", content.documentTitle)
+        assertEquals(PdfPaperSize.A4, content.paperSize)   // the default PDF settings change nothing
+    }
+
+    @Test
+    fun pdfSettings_canLeaveOutTheCustomerPhone_andThePaymentLines() {
+        val detail = InvoiceDetail(invoice(), listOf(item("বালতি", 2, 12_000)), laterPaymentsPaisa = 0)
+        val content = factory.build(
+            detail,
+            ShopInfo(),
+            PdfSettings(paperSize = PdfPaperSize.A5, showCustomerPhone = false, showPaymentLines = false),
+        )
+        assertEquals(listOf("ইনভয়েস নং: ২০২৬-০০০১", "তারিখ: ১৬/১২/২০২৬, ১৪:৩০", "কাস্টমার: রহিম"), content.detailLines)
+        assertEquals(listOf("উপমোট ৳২৪০", "ছাড় ৳০", "মোট ৳২৪০ *"), totals(content))
+        assertEquals(PdfPaperSize.A5, content.paperSize)
+    }
+
+    @Test
+    fun pdfSettings_withoutPaymentLines_leaveOutLaterPaymentsToo_andCancelledKeepsItsRefundBox() {
+        val noPayments = PdfSettings(showPaymentLines = false)
+        val later = factory.build(InvoiceDetail(invoice(), listOf(item("বালতি", 2, 12_000)), 5_000), ShopInfo(), noPayments)
+        assertEquals(listOf("উপমোট ৳২৪০", "ছাড় ৳০", "মোট ৳২৪০ *"), totals(later))
+
+        val cancelled = factory.build(
+            InvoiceDetail(invoice(status = InvoiceStatus.CANCELLED, reason = "ভুল"), listOf(item("বালতি", 2, 12_000)), 0),
+            ShopInfo(),
+            noPayments,
+        )
+        assertEquals(listOf("উপমোট ৳২৪০", "ছাড় ৳০", "মোট ৳২৪০ *"), totals(cancelled))
+        assertTrue(cancelled.cancelledLines.any { it == "ফেরতের টাকা: ৳১০০" })
+    }
+
+    @Test
+    fun closingNote_ownWords_orNone_andNeverOnACancelledInvoice() {
+        val detail = InvoiceDetail(invoice(), listOf(item("বালতি", 2, 12_000)), 0)
+        assertEquals("আবার আসবেন", factory.build(detail, ShopInfo(), PdfSettings(closingNote = "আবার আসবেন")).closingLine)
+        assertNull(factory.build(detail, ShopInfo(), PdfSettings(closingNote = "")).closingLine)
+        assertEquals("কেনাকাটার জন্য ধন্যবাদ", factory.build(detail, ShopInfo(), PdfSettings(closingNote = null)).closingLine)
+
+        val cancelled = InvoiceDetail(invoice(status = InvoiceStatus.CANCELLED, reason = "ভুল"), listOf(item("বালতি", 2, 12_000)), 0)
+        assertNull(factory.build(cancelled, ShopInfo(), PdfSettings(closingNote = "আবার আসবেন")).closingLine)
     }
 
     @Test
