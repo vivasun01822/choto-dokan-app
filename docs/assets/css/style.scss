@@ -1,0 +1,9 @@
+---
+---
+
+@import "{{ site.theme }}";
+
+/* Number the Bangla guide's steps with Bangla digits (১, ২, ৩). */
+.bn ol {
+  list-style-type: bengali;
+}

@@ -1,0 +1,15 @@
+title: ছোট দোকান · Choto Dokan
+description: User guide for the Choto Dokan Android app, in English and Bangla.
+theme: jekyll-theme-primer
+
+# The numbered files in this folder are the developer documents.
+# They stay in the repository but are not part of the user guide site.
+exclude:
+  - 01-requirements.md
+  - 02-architecture.md
+  - 03-database-schema.md
+  - 04-navigation-and-ui.md
+  - 05-milestones.md
+  - 06-android-risks.md
+  - 07-backup-restore.md
+  - 08-release-checklist.md
