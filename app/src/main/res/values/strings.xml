@@ -163,8 +163,8 @@
     <string name="product_voice_list_and">%1$s আর %2$s</string>
     <string name="product_voice_not_understood">বুঝতে পারিনি। আবার বলুন, নয়তো হাতে লিখুন।</string>
     <string name="product_voice_unavailable">এই ফোনে ভয়েস চালু নেই, হাতে লিখুন</string>
-    <string name="product_voice_needs_network">এখন ভয়েস কাজ করছে না: ফোনে বাংলা অফলাইন ভাষা নামানো নেই, আর ইন্টারনেটও পাওয়া যায়নি। হাতে লিখুন।</string>
-    <string name="product_voice_closed">ভয়েস কিছু লেখেনি। Google যদি “Voice search isn\'t available” দেখায়, ইন্টারনেট চালু করে আবার “বলে লিখুন” চাপুন। ইন্টারনেট ছাড়া চালাতে সেটিংসে দেখানো বাংলা অফলাইন ভাষা নামান। নয়তো হাতে লিখুন।</string>
+    <string name="product_voice_needs_network">এখন ভয়েস কাজ করছে না, কারণ ইন্টারনেট পাওয়া যায়নি। ওয়াই-ফাই বা মোবাইল ডেটা চালু করে আবার চেষ্টা করুন, নয়তো হাতে লিখুন।</string>
+    <string name="product_voice_closed">ভয়েস কিছু লেখেনি। “বলে লিখুন” চলে Google দিয়ে, তাই ইন্টারনেট (ওয়াই-ফাই বা মোবাইল ডেটা) লাগে। Google যদি “Voice search isn\'t available” দেখায়, ইন্টারনেট চালু আছে কিনা দেখে আবার চাপুন। নয়তো হাতে লিখুন।</string>
     <string name="product_voice_failed">ভয়েস কাজ করেনি। আবার চেষ্টা করুন, নয়তো হাতে লিখুন।</string>
 
     <!-- Customer list (M4) -->
@@ -420,8 +420,8 @@
     <string name="pdf_sample_item_1">চাল</string>
     <string name="pdf_sample_item_2">প্লাস্টিকের বালতি</string>
     <string name="pdf_sample_item_3">সয়াবিন তেল</string>
-    <string name="settings_voice_heading">ইন্টারনেট ছাড়া বলে লেখা</string>
-    <string name="settings_voice_note">“বলে লিখুন” ফোনের Google ভয়েস দিয়ে চলে। ইন্টারনেট ছাড়া চালাতে ফোনে একবার বাংলা ভাষা নামিয়ে রাখুন: ফোনের সেটিংস → ভাষা ও ইনপুট → Google ভয়েস টাইপিং → অফলাইন স্পিচ রিকগনিশন → বাংলা (বাংলাদেশ) → ডাউনলোড। ফোনভেদে নামগুলো একটু আলাদা হতে পারে। নামানোর সময় একবার ইন্টারনেট লাগবে।</string>
+    <string name="settings_voice_heading">বলে লেখা (ভয়েস)</string>
+    <string name="settings_voice_note">“বলে লিখুন” ফোনের Google ভয়েস দিয়ে চলে, তাই সাধারণত ইন্টারনেট (ওয়াই-ফাই বা মোবাইল ডেটা) লাগে। কিছু ফোনে বাংলা অফলাইন ভাষা নামানো যায়, তখন ইন্টারনেট ছাড়াও চলে: ফোনের সেটিংস → ভাষা ও ইনপুট → Google ভয়েস টাইপিং → অফলাইন স্পিচ রিকগনিশন → বাংলা (বাংলাদেশ) → ডাউনলোড। অনেক ফোনের তালিকায় বাংলা নেই; সেসব ফোনে ইন্টারনেট চালু রাখুন।</string>
     <string name="settings_voice_button">ফোনের ভাষা ও ইনপুট সেটিংস খুলুন</string>
     <string name="settings_voice_open_failed">এই ফোনে সেটিংস খোলা গেল না। ফোনের সেটিংস অ্যাপ থেকে খুঁজে নিন।</string>
     <string name="settings_about_heading">অ্যাপের তথ্য</string>
