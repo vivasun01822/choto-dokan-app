@@ -212,7 +212,8 @@ tap_id_scrolling "$PKG:id/pdfSettingsButton"
 wait_id paperA4 || fail "PDF settings screen not shown"
 tour pdf-settings
 back
-wait_id shopNameInput || back
+# সেটিংস comes back scrolled to where its button was, so look for the button, not the top field.
+wait_id pdfSettingsButton || fail "did not return to settings from the PDF settings"
 tap_id_scrolling "$PKG:id/logoutButton"
 wait_text "হ্যাঁ, লগ আউট করুন" || fail "logout question not shown"
 check_page logout-question
