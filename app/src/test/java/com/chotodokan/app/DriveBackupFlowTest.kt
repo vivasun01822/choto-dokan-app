@@ -27,10 +27,15 @@ import org.robolectric.annotation.Config
  * Drive-এ অটো ব্যাকআপ (ADR-19) through the screens, on API 26 and 35: ব্যাকআপ → the auto backup
  * screen, the account chooser, and the answer on a phone without Google Play services (as on
  * Robolectric and the API 26 test phone). The Google sign-in itself needs a real phone.
+ *
+ * Named so it does not sort first in the test run: as with [RestoreNoticeFlowTest], when a new
+ * class became the JVM's first test, Robolectric 4.14 sometimes failed to load its API 35 native
+ * runtime after the API 26 run (FileSystemAlreadyExistsException in maybeCopyFonts), and every
+ * later API 35 test failed. [BackupFlowTest] has run first without this problem since M10.
  */
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [26, 35])
-class AutoBackupFlowTest {
+class DriveBackupFlowTest {
 
     private val context: Context = ApplicationProvider.getApplicationContext()
     private val container get() = (context as ChotoDokanApp).container
