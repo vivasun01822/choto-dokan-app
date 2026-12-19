@@ -447,8 +447,8 @@ else
     wait_text_scrolling "বসানো হয়েছে: নাম, বিক্রি দাম, কেনা দাম আর একক (ডজন)। দেখে নিন, ঠিক থাকলে সংরক্ষণ করুন।" \
       || fail "filled message not shown"
     adb logcat -d -s FakeRecognizer | tail -3
-    adb logcat -d -s FakeRecognizer | grep -q "language=bn-BD preferOffline=true" \
-      || fail "recogniser was not asked for bn-BD, offline preferred"
+    adb logcat -d -s FakeRecognizer | grep -q "language=bn-BD preferOffline=false" \
+      || fail "recogniser was not asked for bn-BD without forcing offline"
     screenshot 23-voice-filled
     tap_id_scrolling "$PKG:id/saveButton"
     wait_id newProductButton || fail "did not return to the product list after saving the voice product"

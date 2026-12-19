@@ -11,7 +11,7 @@ sealed interface VoiceResult {
     /** Recognised text, best guess first. */
     data class Heard(val alternatives: List<String>) : VoiceResult
 
-    /** The user closed the recogniser. Nothing changes. */
+    /** The recogniser closed without text (the owner closed it, or Google could not listen). */
     data object Cancelled : VoiceResult
 
     /** Speech was heard but not understood. */
@@ -26,7 +26,8 @@ sealed interface VoiceResult {
 
 /**
  * Bengali speech input through the system recogniser (ADR-11): `RecognizerIntent` asks another
- * app (usually Google's) to listen, so this app needs no microphone permission and no internet.
+ * app (usually Google's) to listen, so this app needs no microphone permission. Google's app
+ * uses the internet, or its Bengali offline pack when there is no connection.
  */
 object VoiceInput {
 
@@ -40,7 +41,10 @@ object VoiceInput {
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE, LANGUAGE)
             .putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, LANGUAGE)
-            .putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
+            // No EXTRA_PREFER_OFFLINE: with it, Google's recogniser on a phone without the Bengali
+            // offline pack shows "Voice search isn't available" instead of using the internet
+            // (found on the owner's phone, 2026-12-19). Without it Google uses the internet when
+            // there is a connection and the offline pack, if downloaded, when there is none.
             .putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, MAX_RESULTS)
             .putExtra(RecognizerIntent.EXTRA_PROMPT, prompt)
 

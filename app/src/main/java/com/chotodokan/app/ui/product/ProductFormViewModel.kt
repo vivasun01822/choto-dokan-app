@@ -78,6 +78,12 @@ enum class VoiceStatus(@StringRes val messageRes: Int) {
     UNAVAILABLE(R.string.product_voice_unavailable),
     NEEDS_NETWORK(R.string.product_voice_needs_network),
     FAILED(R.string.product_voice_failed),
+
+    /**
+     * Google's window closed with no text and nothing was shown before. On a phone where Google
+     * said "Voice search isn't available" this is all the app learns, so it says what to try.
+     */
+    CLOSED_EMPTY(R.string.product_voice_closed),
 }
 
 /** A form field that "বলে লিখুন" can fill (decision A13). The photo is never filled by voice. */
@@ -276,7 +282,9 @@ class ProductFormViewModel(
      */
     fun onVoiceResult(result: VoiceResult) {
         when (result) {
-            VoiceResult.Cancelled -> Unit
+            // An earlier result stays as it was; with none, say what to try (Google's own
+            // "Voice search isn't available" window also comes back as a plain close).
+            VoiceResult.Cancelled -> if (_uiState.value.voiceStatus == null) showVoiceStatus(VoiceStatus.CLOSED_EMPTY, heard = null)
             VoiceResult.NoMatch -> showVoiceStatus(VoiceStatus.NOT_UNDERSTOOD, heard = null)
             VoiceResult.NeedsNetwork -> showVoiceStatus(VoiceStatus.NEEDS_NETWORK, heard = null)
             VoiceResult.Failed -> showVoiceStatus(VoiceStatus.FAILED, heard = null)

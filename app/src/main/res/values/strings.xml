@@ -164,6 +164,7 @@
     <string name="product_voice_not_understood">বুঝতে পারিনি। আবার বলুন, নয়তো হাতে লিখুন।</string>
     <string name="product_voice_unavailable">এই ফোনে ভয়েস চালু নেই, হাতে লিখুন</string>
     <string name="product_voice_needs_network">এখন ভয়েস কাজ করছে না: ফোনে বাংলা অফলাইন ভাষা নামানো নেই, আর ইন্টারনেটও পাওয়া যায়নি। হাতে লিখুন।</string>
+    <string name="product_voice_closed">ভয়েস কিছু লেখেনি। Google যদি “Voice search isn\'t available” দেখায়, ইন্টারনেট চালু করে আবার “বলে লিখুন” চাপুন। ইন্টারনেট ছাড়া চালাতে সেটিংসে দেখানো বাংলা অফলাইন ভাষা নামান। নয়তো হাতে লিখুন।</string>
     <string name="product_voice_failed">ভয়েস কাজ করেনি। আবার চেষ্টা করুন, নয়তো হাতে লিখুন।</string>
 
     <!-- Customer list (M4) -->
