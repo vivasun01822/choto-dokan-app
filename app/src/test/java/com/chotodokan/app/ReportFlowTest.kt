@@ -120,8 +120,9 @@ class ReportFlowTest {
         // A new period or day is shown once the screen's previous query has stopped, which can
         // take a moment on a background thread, so these wait rather than read right away.
         activity.click(R.id.periodCustom)
+        // The date buttons hold their words before the period changes, so wait for the box too.
+        waitUntil { activity.findViewById<View>(R.id.customBox).visibility == View.VISIBLE }
         activity.waitForText(R.id.startDateButton, "শুরু: ${BanglaDates.day(today.withDayOfMonth(1))}")
-        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.customBox).visibility)
         assertEquals("শেষ: ${BanglaDates.day(today)}", activity.text(R.id.endDateButton))
         activity.pickDay(R.id.endDateButton, twoDaysAgo)
         activity.waitForText(R.id.endDateButton, "শেষ: ${BanglaDates.day(twoDaysAgo)}")

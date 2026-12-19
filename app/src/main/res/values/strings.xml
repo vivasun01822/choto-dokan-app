@@ -46,6 +46,8 @@
     <string name="login_subheading">ইউজারনেম ও পাসওয়ার্ড লিখে লগইন করুন</string>
     <string name="login_username_label">ইউজারনেম</string>
     <string name="login_password_label">পাসওয়ার্ড</string>
+    <!-- TalkBack label of the eye button that shows or hides the password (M11). -->
+    <string name="login_password_toggle_description">পাসওয়ার্ড দেখান বা লুকান</string>
     <string name="login_button">লগইন করুন</string>
     <string name="login_error_invalid">ইউজারনেম বা পাসওয়ার্ড ভুল হয়েছে</string>
     <string name="login_error_username_empty">ইউজারনেম লিখুন</string>
@@ -385,6 +387,46 @@
     <string name="cancel_already">এই ইনভয়েস আগেই বাতিল হয়েছে</string>
 
     <!-- Settings -->
+    <!-- সেটিংস (M11): shop details for the invoice PDF (A17), voice note (R1), version -->
+    <string name="settings_shop_heading">দোকানের তথ্য</string>
+    <string name="settings_shop_hint">এগুলো ইনভয়েসের PDF-এর একদম উপরে লেখা থাকবে। যেটা না দিতে চান, খালি রাখুন।</string>
+    <string name="settings_shop_name_label">দোকানের নাম</string>
+    <string name="settings_shop_name_helper">খালি রাখলে লেখা থাকবে “ছোট দোকান”</string>
+    <string name="settings_shop_address_label">দোকানের ঠিকানা (না থাকলে খালি রাখুন)</string>
+    <string name="settings_shop_phone_label">দোকানের মোবাইল নম্বর (না থাকলে খালি রাখুন)</string>
+    <string name="settings_shop_save_button">দোকানের তথ্য সংরক্ষণ করুন</string>
+    <string name="settings_shop_saved">দোকানের তথ্য সংরক্ষণ হয়েছে</string>
+    <string name="settings_shop_error_name_too_long">দোকানের নাম ১০০ অক্ষরের মধ্যে লিখুন</string>
+    <string name="settings_shop_error_address_too_long">ঠিকানা ২০০ অক্ষরের মধ্যে লিখুন</string>
+    <string name="settings_pdf_heading">ইনভয়েস PDF</string>
+    <string name="settings_pdf_hint">কাগজের মাপ, কাস্টমারের মোবাইল নম্বর, জমা ও বাকি আর শেষের লেখা ঠিক করুন।</string>
+    <string name="settings_pdf_button">ইনভয়েস PDF সাজান</string>
+    <string name="title_pdf_settings">ইনভয়েস PDF</string>
+    <string name="pdf_settings_hint">এখানে যা ঠিক করবেন, নতুন করে বানানো সব ইনভয়েস PDF সেভাবে হবে। দেখতে কেমন হবে, “নমুনা দেখুন” চেপে দেখে নিন।</string>
+    <string name="pdf_settings_paper_heading">কাগজের মাপ</string>
+    <string name="pdf_settings_paper_a4">A4 (সাধারণ বড় কাগজ)</string>
+    <string name="pdf_settings_paper_a5">A5 (ছোট কাগজ, A4-এর অর্ধেক)</string>
+    <string name="pdf_settings_show_heading">PDF-এ যা থাকবে</string>
+    <string name="pdf_settings_customer_phone">কাস্টমারের মোবাইল নম্বর</string>
+    <string name="pdf_settings_payment_lines">জমা ও বাকির হিসাব</string>
+    <string name="pdf_settings_closing_label">নিচে শেষের লেখা</string>
+    <string name="pdf_settings_closing_helper">খালি রাখলে কিছু লেখা থাকবে না। ১০০ অক্ষরের মধ্যে।</string>
+    <string name="pdf_settings_preview_button">নমুনা দেখুন</string>
+    <string name="pdf_settings_save_button">সংরক্ষণ করুন</string>
+    <string name="pdf_settings_saved">ইনভয়েস PDF-এর সেটিং সংরক্ষণ হয়েছে</string>
+    <string name="pdf_sample_number">নমুনা</string>
+    <string name="pdf_sample_customer">নমুনা কাস্টমার</string>
+    <string name="pdf_sample_item_1">চাল</string>
+    <string name="pdf_sample_item_2">প্লাস্টিকের বালতি</string>
+    <string name="pdf_sample_item_3">সয়াবিন তেল</string>
+    <string name="settings_voice_heading">ইন্টারনেট ছাড়া বলে লেখা</string>
+    <string name="settings_voice_note">“বলে লিখুন” ফোনের Google ভয়েস দিয়ে চলে। ইন্টারনেট ছাড়া চালাতে ফোনে একবার বাংলা ভাষা নামিয়ে রাখুন: ফোনের সেটিংস → ভাষা ও ইনপুট → Google ভয়েস টাইপিং → অফলাইন স্পিচ রিকগনিশন → বাংলা (বাংলাদেশ) → ডাউনলোড। ফোনভেদে নামগুলো একটু আলাদা হতে পারে। নামানোর সময় একবার ইন্টারনেট লাগবে।</string>
+    <string name="settings_voice_button">ফোনের ভাষা ও ইনপুট সেটিংস খুলুন</string>
+    <string name="settings_voice_open_failed">এই ফোনে সেটিংস খোলা গেল না। ফোনের সেটিংস অ্যাপ থেকে খুঁজে নিন।</string>
+    <string name="settings_about_heading">অ্যাপের তথ্য</string>
+    <string name="settings_version">সংস্করণ: %1$s</string>
+    <string name="settings_about_text">ছোট দোকান: দোকানের পণ্য, ইনভয়েস, বাকি আর লাভের হিসাব। ইন্টারনেট ছাড়াই চলে, সব তথ্য এই ফোনেই থাকে। মাঝে মাঝে ব্যাকআপ নিয়ে ফোনের বাইরে রাখুন।</string>
+    <string name="settings_font_credit">বাংলা ফন্ট: Noto Sans Bengali (SIL Open Font License)</string>
     <string name="settings_logout_hint">ফোন অন্য কাউকে দেওয়ার আগে লগ আউট করুন।</string>
     <string name="logout_button">লগ আউট</string>
     <string name="logout_confirm_message">আপনি কি লগ আউট করতে চান?</string>

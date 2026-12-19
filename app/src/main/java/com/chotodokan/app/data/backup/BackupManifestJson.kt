@@ -3,6 +3,8 @@ package com.chotodokan.app.data.backup
 import com.chotodokan.app.domain.backup.BackupCounts
 import com.chotodokan.app.domain.backup.BackupManifest
 import com.chotodokan.app.domain.backup.BackupShop
+import com.chotodokan.app.domain.pdf.PdfPaperSize
+import com.chotodokan.app.domain.pdf.PdfSettings
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -31,6 +33,14 @@ object BackupManifestJson {
             shop.phone?.let { shopJson.put("phone", it) }
             json.put("shop", shopJson)
         }
+        manifest.pdf?.let { pdf ->
+            val pdfJson = JSONObject()
+                .put("paperSize", pdf.paperSize.name)
+                .put("showCustomerPhone", pdf.showCustomerPhone)
+                .put("showPaymentLines", pdf.showPaymentLines)
+            pdf.closingNote?.let { pdfJson.put("closingNote", it) }
+            json.put("pdf", pdfJson)
+        }
         return json.toString(2)
     }
 
@@ -55,6 +65,21 @@ object BackupManifestJson {
                     name = shop.optText("name"),
                     address = shop.optText("address"),
                     phone = shop.optText("phone"),
+                )
+            },
+            pdf = json.optJSONObject("pdf")?.let { pdf ->
+                // Anything unknown or missing falls back to the default, so a later app's
+                // backup still restores here.
+                PdfSettings(
+                    paperSize = PdfPaperSize.entries.firstOrNull { it.name == pdf.optString("paperSize") }
+                        ?: PdfPaperSize.A4,
+                    showCustomerPhone = pdf.optBoolean("showCustomerPhone", true),
+                    showPaymentLines = pdf.optBoolean("showPaymentLines", true),
+                    closingNote = if (pdf.has("closingNote") && !pdf.isNull("closingNote")) {
+                        PdfSettings.cleanClosingNote(pdf.optString("closingNote"))
+                    } else {
+                        null
+                    },
                 )
             },
         )

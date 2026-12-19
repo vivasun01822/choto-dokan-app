@@ -55,7 +55,7 @@ flowchart TD
 ## 2.3 Build configuration
 - Gradle Kotlin DSL, version catalog (`gradle/libs.versions.toml`), JDK 17, Gradle 8.11.1, AGP 8.7.3, Kotlin 2.0.21. Versions are pinned in the catalog; libraries are added to the catalog only in the milestone that first uses them (Room and KSP arrived in M2; recyclerview, exifinterface and lifecycle-viewmodel-savedstate in M3; room-testing comes with the first migration).
 - `minSdk 26`, `targetSdk 35`, `compileSdk 35`, ViewBinding on, KSP for Room.
-- Release: R8 minify + resource shrink; signing configured locally (not committed).
+- Release: R8 minify + resource shrink. Signing (M11) is read from `keystore.properties` in the project root (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`) or from the environment variables `CHOTO_DOKAN_KEYSTORE`, `CHOTO_DOKAN_KEYSTORE_PASSWORD`, `CHOTO_DOKAN_KEY_ALIAS`, `CHOTO_DOKAN_KEY_PASSWORD`; the key and that file are ignored by git and never committed. Without them `assembleRelease` builds an unsigned APK. CI signs with a throwaway key made for each run, only to install the build on emulators. See [08-release-checklist.md](08-release-checklist.md).
 
 ## 2.4 Dependencies (complete list for v1)
 | Purpose | Library |

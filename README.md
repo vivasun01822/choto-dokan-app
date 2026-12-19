@@ -26,6 +26,7 @@ Built for a single, older user: Bengali UI, large text, large buttons, few steps
 5. [Milestones](docs/05-milestones.md)
 6. [Android risks](docs/06-android-risks.md)
 7. [Backup and restore](docs/07-backup-restore.md)
+8. [Release checklist](docs/08-release-checklist.md)
 
 ## Building
 Requires JDK 17 and the Android SDK (platform 35).
@@ -36,12 +37,17 @@ Requires JDK 17 and the Android SDK (platform 35).
 ```
 Every push runs the same commands on GitHub Actions, plus an install, login and add-a-product check on Android 8.0 (API 26) and Android 15 (API 35) emulators. See `.github/workflows/android.yml`.
 
+Release build (R8, signed with your own key, see [docs/08-release-checklist.md](docs/08-release-checklist.md)):
+```
+./gradlew assembleRelease
+```
+
 ## Database schema
 Room exports the schema to `app/schemas/`. After changing an entity, bump the database version, add a migration, build once and commit the new JSON file; CI fails if the committed schema is out of date.
 
 ## Login
 Version 1 has one fixed login (ADR-12). Development default: username `dokan`, password `123456`.
-Set the owner's real password before handing over the phone: put its SHA-256 in `app/src/main/java/com/chotodokan/app/domain/auth/AuthCredentials.kt` and update the password in `MainActivityFlowTest` and `.github/scripts/emulator-smoke.sh`.
+Set the owner's real password before handing over the phone: put its SHA-256 in `app/src/main/java/com/chotodokan/app/domain/auth/AuthCredentials.kt` and update the password in `MainActivityFlowTest` and in `.github/scripts/emulator-smoke.sh`, `release-smoke.sh` and `accessibility-tour.sh`.
 
 ## Third-party
 Noto Sans Bengali font, SIL Open Font License 1.1 (`third_party/noto-sans-bengali/OFL.txt`).

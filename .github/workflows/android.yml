@@ -62,6 +62,46 @@ jobs:
             exit 1
           fi
 
+      - name: Build release APK (R8 shrunk, signed with a throwaway key made for this run)
+        run: |
+          # A new key every run, never stored: only so the emulator can install the release build.
+          # The real key stays with the owner (docs/08-release-checklist.md).
+          KEY_PASS="$(openssl rand -hex 16)"
+          echo "::add-mask::$KEY_PASS"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/ci-release.jks" -alias ci -keyalg RSA -keysize 2048 \
+            -validity 365 -storepass "$KEY_PASS" -keypass "$KEY_PASS" -dname "CN=Choto Dokan CI test key" -noprompt
+          CHOTO_DOKAN_KEYSTORE="$RUNNER_TEMP/ci-release.jks" CHOTO_DOKAN_KEYSTORE_PASSWORD="$KEY_PASS" \
+            CHOTO_DOKAN_KEY_ALIAS=ci CHOTO_DOKAN_KEY_PASSWORD="$KEY_PASS" ./gradlew assembleRelease
+          rm -f "$RUNNER_TEMP/ci-release.jks"
+
+      - name: Check release APK (under 10 MB, signed, no INTERNET permission)
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
+          size=$(stat -c %s "$APK")
+          echo "release APK: $size bytes ($(( size / 1024 )) KB); debug APK: $(stat -c %s app/build/outputs/apk/debug/app-debug.apk) bytes"
+          echo "### Release APK: $(( size / 1024 )) KB (limit 10 MB)" >> "$GITHUB_STEP_SUMMARY"
+          [ "$size" -lt 10485760 ] || { echo "::error::release APK is $size bytes, over 10 MB"; exit 1; }
+          "${BT}apksigner" verify --print-certs "$APK"
+          "${BT}aapt2" dump badging "$APK" | grep -E "^package:|sdkVersion|targetSdkVersion"
+          "${BT}aapt2" dump permissions "$APK" | tee release-permissions.txt
+          if grep -q "android.permission.INTERNET" release-permissions.txt; then
+            echo "::error::The release APK requests android.permission.INTERNET"
+            exit 1
+          fi
+          if "${BT}aapt2" dump badging "$APK" | grep -q "application-debuggable"; then
+            echo "::error::The release APK is debuggable"
+            exit 1
+          fi
+
+      - name: Upload release APK (test key) and R8 mapping
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release
+          path: |
+            app/build/outputs/apk/release/app-release.apk
+            app/build/outputs/mapping/release/mapping.txt
+
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
         with:
@@ -141,3 +181,100 @@ jobs:
         with:
           name: smoke-api${{ matrix.api }}
           path: smoke-api${{ matrix.api }}/
+
+  release:
+    name: Release (R8) build flows on API ${{ matrix.api }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 26
+            target: default
+            arch: x86
+          - api: 35
+            target: google_apis
+            arch: x86_64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-release
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Run release smoke test on emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: pixel_3a
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/release-smoke.sh apk/release/app-release.apk release-api${{ matrix.api }}
+
+      - name: Upload screenshots and logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-api${{ matrix.api }}
+          path: release-api${{ matrix.api }}/
+
+  accessibility:
+    name: Every screen at text size 1.3x on a small phone, API ${{ matrix.api }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - api: 26
+            target: default
+            arch: x86
+          - api: 35
+            target: google_apis
+            arch: x86_64
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: app-debug
+
+      - name: Install database tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q sqlite3
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Tour every screen on a 480x800 phone
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: ${{ matrix.target }}
+          arch: ${{ matrix.arch }}
+          profile: Nexus S
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          disable-animations: true
+          script: bash .github/scripts/accessibility-tour.sh app-debug.apk a11y-api${{ matrix.api }}
+
+      - name: Upload screen pictures and checks
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-api${{ matrix.api }}
+          path: a11y-api${{ matrix.api }}/

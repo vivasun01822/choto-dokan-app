@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ইনভয়েস PDF (M11), opened from সেটিংস: the paper size, two on/off choices for what is printed,
+  and the closing line. "নমুনা দেখুন" shows a made-up invoice with the choices on screen in the
+  phone's print preview; "সংরক্ষণ করুন" stays at the bottom, above the keyboard, as on the forms.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <ScrollView
+        android:id="@+id/pdfSettingsScroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/screen_padding">
+
+            <TextView
+                android:id="@+id/pdfSettingsHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/pdf_settings_hint"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <!-- কাগজের মাপ -->
+            <TextView
+                android:id="@+id/paperHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_large"
+                android:accessibilityHeading="true"
+                android:text="@string/pdf_settings_paper_heading"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:targetApi="28" />
+
+            <RadioGroup
+                android:id="@+id/paperGroup"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:orientation="vertical">
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/paperA4"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/pdf_settings_paper_a4"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/paperA5"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:text="@string/pdf_settings_paper_a5"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+            </RadioGroup>
+
+            <!-- PDF-এ যা থাকবে -->
+            <TextView
+                android:id="@+id/showHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_large"
+                android:accessibilityHeading="true"
+                android:text="@string/pdf_settings_show_heading"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:targetApi="28" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/customerPhoneSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/pdf_settings_customer_phone"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/paymentLinesSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="@dimen/touch_target_min"
+                android:text="@string/pdf_settings_payment_lines"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/closingNoteLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:hint="@string/pdf_settings_closing_label">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/closingNoteInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionDone"
+                    android:inputType="text|textCapSentences"
+                    android:maxLength="100"
+                    android:maxLines="2"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_title" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/closingNoteHelper"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/pdf_settings_closing_helper"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/sampleButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_large"
+                android:text="@string/pdf_settings_preview_button" />
+        </LinearLayout>
+    </ScrollView>
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/saveButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="@dimen/screen_padding"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_marginEnd="@dimen/screen_padding"
+        android:layout_marginBottom="@dimen/space_medium"
+        android:text="@string/pdf_settings_save_button" />
+</LinearLayout>

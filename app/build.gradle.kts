@@ -1,7 +1,29 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.ksp)
+}
+
+/*
+ * Release signing (M11, docs/08-release-checklist.md). The key never goes into git: it is read
+ * from keystore.properties in the project root (ignored by git) or, on CI, from environment
+ * variables. Without either, assembleRelease still builds, unsigned (app-release-unsigned.apk).
+ */
+val releaseSigning: Map<String, String>? = run {
+    val file = rootProject.file("keystore.properties")
+    val fromFile = Properties().apply { if (file.isFile) file.inputStream().use { load(it) } }
+    fun value(property: String, env: String): String? =
+        fromFile.getProperty(property)?.takeIf { it.isNotBlank() }
+            ?: providers.environmentVariable(env).orNull?.takeIf { it.isNotBlank() }
+    val values = mapOf(
+        "storeFile" to value("storeFile", "CHOTO_DOKAN_KEYSTORE"),
+        "storePassword" to value("storePassword", "CHOTO_DOKAN_KEYSTORE_PASSWORD"),
+        "keyAlias" to value("keyAlias", "CHOTO_DOKAN_KEY_ALIAS"),
+        "keyPassword" to value("keyPassword", "CHOTO_DOKAN_KEY_PASSWORD"),
+    )
+    if (values.values.all { it != null }) values.mapValues { it.value!! } else null
 }
 
 android {
@@ -19,8 +41,20 @@ android {
         resourceConfigurations += listOf("bn")
     }
 
+    signingConfigs {
+        if (releaseSigning != null) {
+            create("release") {
+                storeFile = rootProject.file(releaseSigning.getValue("storeFile"))
+                storePassword = releaseSigning.getValue("storePassword")
+                keyAlias = releaseSigning.getValue("keyAlias")
+                keyPassword = releaseSigning.getValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (releaseSigning != null) signingConfig = signingConfigs.getByName("release")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(
