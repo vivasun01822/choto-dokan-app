@@ -80,19 +80,23 @@ tap_id() {
   sleep 1
 }
 
-# Like tap_id, but scrolls the form up first when the view is below the screen (up to 6 times,
-# for long forms on a small phone with large text). An open keyboard is closed first, since it
-# covers the bottom of the screen (where the swipe would land) and pushes fields off it.
+# Like tap_id, but scrolls the page up first when the view is below the screen, until the view
+# shows or the page stops moving (long pages on a small phone with large text). An open keyboard
+# is closed first, since it covers the bottom of the screen (where the swipe would land) and pushes
+# fields off it.
 tap_id_scrolling() {
-  local i
-  for i in 1 2 3 4 5 6 7; do
+  local i before
+  for i in $(seq 1 15); do
     has_id "${1#$PKG:id/}" && { tap_id "$1"; return 0; }
     if keyboard_shown; then
       hide_keyboard
       continue
     fi
+    before="$(md5sum < "$OUT/ui.xml")"
     swipe_pct 68 32 300
     sleep 1
+    dump_ui
+    [ "$(md5sum < "$OUT/ui.xml")" = "$before" ] && break   # at the bottom already
   done
   tap_id "$1"
 }
