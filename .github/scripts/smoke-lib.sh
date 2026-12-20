@@ -135,14 +135,16 @@ wait_focus() {
 }
 
 # Back from another app's screen (share sheet, print preview) to ইনভয়েস বিস্তারিত.
+# The details may be scrolled down (ইনভয়েস বাতিল করুন is at the end of the page), so look for
+# the PDF buttons fixed at the bottom rather than the number at the top.
 back_to_invoice() {
   local i
   for i in 1 2 3; do
-    has_id numberText && return 0
+    has_id shareButton && return 0
     adb shell input keyevent 4
     sleep 2
   done
-  wait_id numberText || fail "did not return to the invoice details"
+  wait_id shareButton || fail "did not return to the invoice details"
 }
 
 # Copies cache/invoices/$1 out of the app (debug build, so run-as works) to $OUT/pdf/$2.pdf.

@@ -39,7 +39,6 @@
             android:paddingTop="@dimen/space_small"
             android:paddingEnd="0dp"
             android:paddingBottom="@dimen/space_small"
-            android:ellipsize="end"
             android:maxLines="2"
             android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
             android:textColor="@color/brand_on_primary"

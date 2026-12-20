@@ -198,8 +198,15 @@ wait_id homeRoot || fail "home not shown"
 # ADR-20: the customer's invoice has a number, so it shows "কাস্টমারের নম্বরে পাঠান" and its choices.
 tap_id "$PKG:id/invoiceListFragment"
 wait_id newInvoiceButton || fail "invoice list not shown"
-# Its row is the second; at large text only its title line may be on screen.
-tap_match "ইনভয়েস [^ ]+-০০০১ · [^\"]*" || fail "the customer's invoice is not in the list"
+# Its row is the second; at large text on a small phone it may be below the fold, so scroll the
+# list a little at a time until its title line shows.
+found=0
+for _ in 1 2 3 4 5; do
+  if tap_match "ইনভয়েস [^ ]+-০০০১ · [^\"]*"; then found=1; break; fi
+  swipe_pct 70 45 400
+  sleep 1
+done
+[ "$found" = 1 ] || fail "the customer's invoice is not in the list"
 wait_id numberText || fail "the customer's invoice details not shown"
 # At large text on a small phone the fixed buttons fill most of the screen, so scroll the details
 # above them in small steps until the button shows.

@@ -77,8 +77,11 @@ class MainActivity : AppCompatActivity() {
             val isTopLevel = destination.id in topLevelDestinations
 
             binding.toolbar.isVisible = !isLogin
-            binding.toolbarTitle.text = destination.label
+            // Show or hide "← ফিরে যান" first, so the name is laid out for the width it really has
+            // (a long name then takes its second line instead of being cut).
             binding.backButton.isVisible = !isLogin && !isTopLevel
+            binding.toolbarTitle.text = destination.label
+            binding.toolbarTitle.requestLayout()
             binding.bottomNav.isVisible = isTopLevel
         }
     }
