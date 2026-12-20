@@ -16,6 +16,27 @@ mkdir -p "$OUT"
 
 source "$(dirname "$0")/smoke-lib.sh"
 
+# On a manual run with shots_in_log, every page picture goes into the log at the end (also when a
+# check fails), as a smaller JPEG in base64, for a person to look over where the job's files
+# cannot be downloaded.
+print_all_shots() {
+  local png name
+  for png in "$OUT"/a11y-*.png; do
+    [ -s "$png" ] || continue
+    name="$(basename "$png" .png)"
+    if command -v convert >/dev/null; then
+      convert "$png" -quality 55 "$OUT/$name.jpg" || cp "$png" "$OUT/$name.jpg"
+    else
+      cp "$png" "$OUT/$name.jpg"
+    fi
+    echo "=== BEGIN JPG $name.jpg"
+    base64 -w 0 "$OUT/$name.jpg"
+    echo
+    echo "=== END JPG $name.jpg"
+  done
+}
+[ -n "${SHOTS_IN_LOG:-}" ] && trap print_all_shots EXIT
+
 DPI="$(adb shell wm density | tr -d '\r' | grep -o '[0-9]*' | tail -1)"
 PROBLEMS="$OUT/problems.txt"
 : > "$PROBLEMS"
