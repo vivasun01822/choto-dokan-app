@@ -79,8 +79,8 @@ print_screenshot 03t3-tip-today
 guides_off
 wait_id homeRoot || fail "home not shown after turning the tips off"
 has_id guideText && fail "a tip is still showing"
-wait_id weekChart || fail "home graph not shown"
-expect_texts "গত ৭ দিনের বিক্রি" "এই ৭ দিনে কোনো বিক্রি নেই।"
+wait_id chartView || fail "home graph not shown"
+expect_texts "বিক্রির গ্রাফ" "এই সময়ে কোনো বিক্রি নেই।"
 screenshot 03t4-home-graph-empty
 print_screenshot 03t4-home-graph-empty
 
@@ -229,6 +229,20 @@ wait_id homeRoot || fail "home not shown"
 expect_texts "আজকের বিক্রি" "৳২৪০" "আজ ১টি ইনভয়েস" "আজকের লাভ" "৳৬০" "মোট বাকি" "৳১৪০"
 screenshot 25-home-cards
 print_screenshot 25-home-cards
+
+log "Home graph: এই মাস and তারিখ বাছুন (A20)"
+tap_id_scrolling "$PKG:id/chartMonth"
+wait_text "এই মাসে মোট বিক্রি ৳২৪০" || fail "this month's graph total not shown"
+screenshot 25a-home-graph-month
+print_screenshot 25a-home-graph-month
+tap_id_scrolling "$PKG:id/chartCustom"
+wait_id chartStartButton || fail "date buttons not shown for তারিখ বাছুন"
+wait_text_part "মোট বিক্রি ৳২৪০" || fail "picked dates' graph total not shown"
+screenshot 25b-home-graph-custom
+print_screenshot 25b-home-graph-custom
+tap_id_scrolling "$PKG:id/chartWeek"
+wait_text "৭ দিনে মোট বিক্রি ৳২৪০" || fail "7-day graph total not shown again"
+scroll_to_top
 
 log "Report for today"
 open_report

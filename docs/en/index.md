@@ -68,7 +68,7 @@ The home screen ("হোম") shows today's figures and the main actions.
 
 | On screen | What it means |
 |---|---|
-| "গত ৭ দিনের বিক্রি" | A bar graph of sales for today and the 6 days before. Today is picked at first; tap another day's bar to see its date and sales above the graph. The 7 days' total is under it |
+| "বিক্রির গ্রাফ" | A bar graph of sales. Pick "৭ দিন" (today and the 6 days before), "এই মাস" (the 1st to today) or "তারিখ বাছুন" (your own first and last day). The newest bar is picked at first; tap another bar to see its dates and sales above the graph. The period's total is under it. Up to 31 days show a bar a day; longer ranges a bar a week, or a month |
 | "আজকের বিক্রি" | Today's sales after discount, with today's invoice count |
 | "আজকের লাভ" | Today's profit: sales minus cost price. Shown as "আজকের লোকসান" in red when below zero |
 | "মোট বাকি" | Total all customers owe the shop |

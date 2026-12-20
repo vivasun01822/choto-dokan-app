@@ -1,11 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  হোম (M8): the নতুন ইনভয়েস button on top (the most used action), the গত ৭ দিনের বিক্রি graph (A20),
+  হোম (M8): the নতুন ইনভয়েস button on top (the most used action), the বিক্রির গ্রাফ (A20: ৭ দিন, এই মাস or তারিখ বাছুন),
   cards for আজকের বিক্রি, আজকের লাভ and মোট বাকি, then রিপোর্ট, হিসাব (M9), ব্যাকআপ (M10) and
   সেটিংস. The graph fills the width and keeps its height to a share of the screen; on small
   screens the page scrolls.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
@@ -40,9 +41,9 @@
             android:orientation="vertical"
             android:visibility="gone">
 
-        <!-- গত ৭ দিনের বিক্রি (A20) -->
+        <!-- বিক্রির গ্রাফ (A20): ৭ দিন / এই মাস / তারিখ বাছুন -->
         <com.google.android.material.card.MaterialCardView
-            android:id="@+id/weekCard"
+            android:id="@+id/chartCard"
             style="@style/Widget.ChotoDokan.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -52,56 +53,131 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical"
-                android:padding="@dimen/space_medium">
+                android:paddingTop="@dimen/space_medium"
+                android:paddingBottom="@dimen/space_medium">
 
                 <TextView
-                    android:id="@+id/weekTitle"
+                    android:id="@+id/chartTitle"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/space_medium"
+                    android:layout_marginEnd="@dimen/space_medium"
                     android:accessibilityHeading="true"
-                    android:text="@string/home_week_title"
+                    android:text="@string/home_chart_title"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
                     tools:targetApi="28" />
 
-                <TextView
-                    android:id="@+id/weekDayTitle"
+                <!-- Scrolls sideways when large text makes the chips wider than the card. -->
+                <HorizontalScrollView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_small"
-                    android:accessibilityLiveRegion="polite"
-                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
-                    tools:text="আজ, ২০ ডিসেম্বর" />
+                    android:scrollbars="none">
 
-                <TextView
-                    android:id="@+id/weekDayValue"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:accessibilityLiveRegion="polite"
-                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount"
-                    tools:text="৳১,২৫০" />
+                    <com.google.android.material.chip.ChipGroup
+                        android:id="@+id/chartPeriodGroup"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:paddingStart="@dimen/space_medium"
+                        android:paddingEnd="@dimen/space_medium"
+                        app:selectionRequired="true"
+                        app:singleLine="true"
+                        app:singleSelection="true">
 
-                <com.chotodokan.app.ui.home.WeekChartView
-                    android:id="@+id/weekChart"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_small" />
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chartWeek"
+                            style="@style/Widget.ChotoDokan.Chip.Choice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="true"
+                            android:checked="true"
+                            android:text="@string/home_chart_week" />
 
-                <TextView
-                    android:id="@+id/weekTotalText"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_small"
-                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
-                    android:textColor="@color/text_secondary"
-                    tools:text="৭ দিনে মোট বিক্রি ৳৫,৬০০" />
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chartMonth"
+                            style="@style/Widget.ChotoDokan.Chip.Choice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="true"
+                            android:text="@string/report_period_month" />
 
-                <TextView
-                    android:id="@+id/weekHint"
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/chartCustom"
+                            style="@style/Widget.ChotoDokan.Chip.Choice"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:checkable="true"
+                            android:text="@string/report_period_custom" />
+                    </com.google.android.material.chip.ChipGroup>
+                </HorizontalScrollView>
+
+                <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="@string/home_week_hint"
-                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
-                    android:textColor="@color/text_secondary" />
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_medium"
+                    android:paddingEnd="@dimen/space_medium">
+
+                    <!-- তারিখ বাছুন: the first and last day, each with the system date picker. -->
+                    <LinearLayout
+                        android:id="@+id/chartCustomBox"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:visibility="gone">
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/chartStartButton"
+                            style="@style/Widget.ChotoDokan.Button.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/chartEndButton"
+                            style="@style/Widget.ChotoDokan.Button.Outlined"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/chartBarTitle"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_small"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                        tools:text="আজ, ২০ ডিসেম্বর" />
+
+                    <TextView
+                        android:id="@+id/chartBarValue"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:accessibilityLiveRegion="polite"
+                        android:textAppearance="@style/TextAppearance.ChotoDokan.Amount"
+                        tools:text="৳১,২৫০" />
+
+                    <com.chotodokan.app.ui.home.SalesChartView
+                        android:id="@+id/chartView"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_small" />
+
+                    <TextView
+                        android:id="@+id/chartTotalText"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_small"
+                        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                        android:textColor="@color/text_secondary"
+                        tools:text="৭ দিনে মোট বিক্রি ৳৫,৬০০" />
+
+                    <TextView
+                        android:id="@+id/chartHint"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="@string/home_chart_hint"
+                        android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                        android:textColor="@color/text_secondary" />
+                </LinearLayout>
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 

@@ -51,6 +51,9 @@ tour() {
   done
   for _ in 1 2 3 4 5 6; do swipe_pct 30 80 150; done
   sleep 1
+  # On the slow small phone a quick swipe that starts on a search box can land as a tap and open
+  # the keyboard, which then hides the list under it.
+  hide_keyboard
 }
 
 back() { adb shell input keyevent 4; sleep 1; }

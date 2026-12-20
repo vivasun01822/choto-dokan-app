@@ -67,11 +67,14 @@
     <string name="home_report_button">রিপোর্ট</string>
     <string name="home_calculator_button">হিসাব</string>
     <string name="home_backup_button">ব্যাকআপ</string>
-    <string name="home_week_title">গত ৭ দিনের বিক্রি</string>
-    <string name="home_week_total">৭ দিনে মোট বিক্রি %1$s</string>
-    <string name="home_week_empty">এই ৭ দিনে কোনো বিক্রি নেই।</string>
-    <string name="home_week_hint">অন্য দিনের বিক্রি দেখতে গ্রাফে সেই দিনের উপর চাপুন।</string>
-    <string name="home_week_graph_description">গত ৭ দিনের বিক্রির গ্রাফ। %1$s</string>
+    <string name="home_chart_title">বিক্রির গ্রাফ</string>
+    <string name="home_chart_week">৭ দিন</string>
+    <string name="home_chart_total_week">৭ দিনে মোট বিক্রি %1$s</string>
+    <string name="home_chart_total_month">এই মাসে মোট বিক্রি %1$s</string>
+    <string name="home_chart_total_custom">%1$s: মোট বিক্রি %2$s</string>
+    <string name="home_chart_empty">এই সময়ে কোনো বিক্রি নেই।</string>
+    <string name="home_chart_hint">অন্য দিনের বিক্রি দেখতে গ্রাফে সেই দিনের উপর চাপুন।</string>
+    <string name="home_chart_description">বিক্রির গ্রাফ। %1$s</string>
 
     <!-- Report (M8) -->
     <string name="report_period_today">আজ</string>
@@ -569,7 +572,7 @@
     <string name="guide_save">সব ঠিক থাকলে এখানে চাপুন, তথ্য সেভ হবে।</string>
 
     <string name="guide_home_new_invoice">কিছু বিক্রি করলে এখানে চাপুন। কাস্টমার আর পণ্য বেছে ইনভয়েস তৈরি করুন।</string>
-    <string name="guide_home_week">গত ৭ দিনের বিক্রি এই গ্রাফে। কোনো দিনের উপর চাপলে সেই দিনের বিক্রি উপরে দেখাবে।</string>
+    <string name="guide_home_week">বিক্রির গ্রাফ: ৭ দিন, এই মাস বা নিজের বাছা তারিখের বিক্রি দেখুন। কোনো দিনের উপর চাপলে সেই দিনের বিক্রি উপরে দেখাবে।</string>
     <string name="guide_home_today">আজকের বিক্রি, আজকের লাভ আর কাস্টমারদের কাছে মোট বাকি এখানে দেখবেন।</string>
     <string name="guide_home_tabs">নিচের ঘরগুলো দিয়ে পণ্য, ইনভয়েস আর কাস্টমারের পাতায় যান। হোম চাপলে এই পাতায় ফিরবেন।</string>
     <string name="guide_home_backup">মাঝে মাঝে ব্যাকআপ নিন, যাতে ফোন হারালে বা নষ্ট হলেও হিসাব থাকে।</string>

@@ -12,26 +12,29 @@ import android.view.View
 import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import com.chotodokan.app.R
+import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
 /**
- * The home graph (A20): one bar a day for the last seven days, today on the right. It fills the
+ * The home graph (A20): one bar a day (or a week, or a month), oldest on the left. It fills the
  * width it is given, on any phone, and keeps its height to a share of the screen so the graph
- * and the buttons under it stay in view. The picked day is a solid bar with its label in bold;
- * the other days are light bars with a dark outline. A tap on a day picks it ([onDaySelected]).
+ * and the buttons under it stay in view. The picked bar is solid with its label in bold; the
+ * others are light bars with a dark outline. Labels that do not fit side by side are thinned
+ * out from the newest bar back. A tap on a bar picks it ([onBarSelected]).
  * Draws only; what to show comes from [HomeViewModel] through [setBars].
  */
-class WeekChartView @JvmOverloads constructor(
+class SalesChartView @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
 ) : View(context, attrs) {
 
-    /** Called with the index of the day the owner tapped. */
-    var onDaySelected: ((Int) -> Unit)? = null
+    /** Called with the index of the bar the owner tapped. */
+    var onBarSelected: ((Int) -> Unit)? = null
 
-    private var bars: List<WeekBar> = emptyList()
+    private var bars: List<GraphBar> = emptyList()
     private var selected = -1
 
     private val density = resources.displayMetrics.density
@@ -67,7 +70,7 @@ class WeekChartView @JvmOverloads constructor(
         isFocusable = false
     }
 
-    fun setBars(newBars: List<WeekBar>, newSelected: Int) {
+    fun setBars(newBars: List<GraphBar>, newSelected: Int) {
         val sizeChanged = newBars.size != bars.size
         bars = newBars
         selected = newSelected
@@ -104,11 +107,14 @@ class WeekChartView @JvmOverloads constructor(
         val maxSales = bars.maxOf { it.salesPaisa }.coerceAtLeast(1L)
         val barWidth = min(slot * BAR_SHARE, dp(MAX_BAR_WIDTH_DP))
         val radius = min(barWidth / 4, dp(6f))
+        outlinePaint.strokeWidth = min(dp(1.5f), barWidth / 4)
 
-        // Labels that do not fit side by side (large text on a narrow phone) are shown every other
-        // day; today's and the picked day's label always show.
-        val widest = bars.maxOf { labelPaint.measureText(it.label) }
-        val everyOther = widest > slot * 0.92f
+        // Labels that do not fit side by side (many bars, or large text on a narrow phone) show
+        // every [every]th bar, counted back from the newest; the picked bar's label always shows,
+        // and the thinned-out labels next to it make room for it.
+        labelPaint.typeface = bold
+        val widest = bars.maxOf { labelPaint.measureText(it.label) } + dp(LABEL_GAP_DP)
+        val every = ceil(widest / slot).toInt().coerceAtLeast(1)
 
         canvas.drawLine(left, baseline, right, baseline, baselinePaint)
         bars.forEachIndexed { i, bar ->
@@ -123,7 +129,8 @@ class WeekChartView @JvmOverloads constructor(
                 rect.inset(outlinePaint.strokeWidth / 2, outlinePaint.strokeWidth / 2)
                 canvas.drawRoundRect(rect, radius, radius, outlinePaint)
             }
-            val showLabel = !everyOther || i == selected || bar.isToday || (bars.lastIndex - i) % 2 == 0
+            val onGrid = (bars.lastIndex - i) % every == 0
+            val showLabel = i == selected || (onGrid && abs(i - selected) >= every)
             if (showLabel) {
                 val isPicked = i == selected
                 labelPaint.typeface = if (isPicked) bold else regular
@@ -141,7 +148,7 @@ class WeekChartView @JvmOverloads constructor(
                 val slot = (width - paddingLeft - paddingRight).toFloat() / bars.size
                 val index = ((event.x - paddingLeft) / slot).toInt().coerceIn(0, bars.lastIndex)
                 performClick()
-                onDaySelected?.invoke(index)
+                onBarSelected?.invoke(index)
                 return true
             }
         }

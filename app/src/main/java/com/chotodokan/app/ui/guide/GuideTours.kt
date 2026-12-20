@@ -70,7 +70,7 @@ object GuideTours {
         "home",
         listOf(
             GuideStep(R.id.newInvoiceButton, R.string.guide_home_new_invoice),
-            GuideStep(R.id.weekCard, R.string.guide_home_week),
+            GuideStep(R.id.chartCard, R.string.guide_home_week),
             GuideStep(R.id.todayCard, R.string.guide_home_today),
             GuideStep(R.id.bottomNav, R.string.guide_home_tabs),
             GuideStep(R.id.backupButton, R.string.guide_home_backup),
