@@ -52,12 +52,10 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/clearButton"
-        style="@style/Widget.ChotoDokan.Button.Outlined"
+        style="@style/Widget.ChotoDokan.Button.Danger"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/screen_padding"
         android:text="@string/calculator_history_clear_button"
-        android:textColor="@color/error_red"
-        android:visibility="gone"
-        app:strokeColor="@color/error_red" />
+        android:visibility="gone" />
 </LinearLayout>

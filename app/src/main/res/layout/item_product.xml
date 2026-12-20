@@ -5,16 +5,20 @@
     android:id="@+id/productRow"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:foreground="?attr/selectableItemBackground"
     android:focusable="true"
     android:clickable="true"
     android:gravity="center_vertical"
     android:minHeight="@dimen/product_row_min_height"
     android:orientation="horizontal"
-    android:paddingStart="@dimen/screen_padding"
-    android:paddingTop="@dimen/space_small"
-    android:paddingEnd="@dimen/screen_padding"
-    android:paddingBottom="@dimen/space_small">
+    android:layout_marginStart="@dimen/screen_padding"
+    android:layout_marginTop="@dimen/row_gap"
+    android:layout_marginEnd="@dimen/screen_padding"
+    android:layout_marginBottom="@dimen/row_gap"
+    android:background="@drawable/bg_row_card"
+    android:paddingStart="@dimen/space_medium"
+    android:paddingTop="@dimen/space_medium"
+    android:paddingEnd="@dimen/space_medium"
+    android:paddingBottom="@dimen/space_medium">
 
     <ImageView
         android:id="@+id/productPhoto"

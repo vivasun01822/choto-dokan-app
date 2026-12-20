@@ -216,7 +216,7 @@ expect_texts() {
     scroll_to_top   # The screen may still be scrolled down from an earlier step.
     for i in $(seq 1 10); do
       if has_text "$text"; then found=1; break; fi
-      if [ "$i" -ge 2 ] && [ "$i" -le 4 ]; then swipe_pct 63 41 300; fi
+      if [ "$i" -ge 2 ] && [ "$i" -le 8 ]; then swipe_pct 63 41 300; fi
       sleep 2
     done
     [ "$found" = 1 ] || fail "\"$text\" not shown"

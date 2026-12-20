@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- সেটিংস (M11): দোকানের তথ্য for the invoice PDF header, a button to the ইনভয়েস PDF page, the offline voice note, the app's
-     version, and লগ আউট (M1). One scrolling page; each section starts with a heading. -->
+     version, and লগ আউট (M1). One scrolling page; each section is a white card that starts with a heading. -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/settingsRoot"
     android:layout_width="match_parent"
@@ -14,223 +15,273 @@
         android:orientation="vertical"
         android:padding="@dimen/screen_padding">
 
-        <!-- দোকানের তথ্য -->
-        <TextView
-            android:id="@+id/shopHeading"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:accessibilityHeading="true"
-            android:text="@string/settings_shop_heading"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Headline"
-            tools:targetApi="28" />
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:text="@string/settings_shop_hint"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/shopNameLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_medium"
-            android:hint="@string/settings_shop_name_label">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/shopNameInput"
+            <!-- দোকানের তথ্য -->
+            <TextView
+                android:id="@+id/shopHeading"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:importantForAutofill="no"
-                android:imeOptions="actionNext"
-                android:inputType="text|textCapWords"
-                android:maxLines="2"
-                android:minHeight="@dimen/touch_target_min"
-                android:textSize="@dimen/text_title" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:accessibilityHeading="true"
+                android:text="@string/settings_shop_heading"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:targetApi="28" />
 
-        <TextView
-            android:id="@+id/shopNameNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="@string/settings_shop_name_helper"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
-
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/shopAddressLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_medium"
-            android:hint="@string/settings_shop_address_label">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/shopAddressInput"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:importantForAutofill="no"
-                android:imeOptions="actionNext"
-                android:inputType="textPostalAddress|textMultiLine"
-                android:maxLines="3"
-                android:minHeight="@dimen/touch_target_min"
-                android:textSize="@dimen/text_title" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/settings_shop_hint"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
-        <com.google.android.material.textfield.TextInputLayout
-            android:id="@+id/shopPhoneLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_medium"
-            android:hint="@string/settings_shop_phone_label">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:id="@+id/shopPhoneInput"
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/shopNameLayout"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:importantForAutofill="no"
-                android:imeOptions="actionDone"
-                android:inputType="phone"
-                android:maxLines="1"
+                android:layout_marginTop="@dimen/space_medium"
+                android:hint="@string/settings_shop_name_label">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/shopNameInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionNext"
+                    android:inputType="text|textCapWords"
+                    android:maxLines="2"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_title" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <TextView
+                android:id="@+id/shopNameNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="@string/settings_shop_name_helper"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/shopAddressLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:hint="@string/settings_shop_address_label"
+                app:helperText="@string/field_optional_helper">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/shopAddressInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionNext"
+                    android:inputType="textPostalAddress|textMultiLine"
+                    android:maxLines="3"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_title" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/shopPhoneLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:hint="@string/settings_shop_phone_label"
+                app:helperText="@string/field_optional_helper">
+
+                <com.google.android.material.textfield.TextInputEditText
+                    android:id="@+id/shopPhoneInput"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:importantForAutofill="no"
+                    android:imeOptions="actionDone"
+                    android:inputType="phone"
+                    android:maxLines="1"
+                    android:minHeight="@dimen/touch_target_min"
+                    android:textSize="@dimen/text_title" />
+            </com.google.android.material.textfield.TextInputLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/saveShopButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:text="@string/settings_shop_save_button" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
+
+            <!-- ইনভয়েস PDF: its own page, so this one stays short -->
+            <TextView
+                android:id="@+id/pdfHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_pdf_heading"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:targetApi="28" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/settings_pdf_hint"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/pdfSettingsButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/settings_pdf_button" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
+
+            <!-- ধাপে ধাপে টিপ (A20) -->
+            <TextView
+                android:id="@+id/guideHeading"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_guide_heading"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/guideHint"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/settings_guide_hint"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <com.google.android.material.materialswitch.MaterialSwitch
+                android:id="@+id/guideSwitch"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:checked="true"
                 android:minHeight="@dimen/touch_target_min"
-                android:textSize="@dimen/text_title" />
-        </com.google.android.material.textfield.TextInputLayout>
+                android:text="@string/settings_guide_switch"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+        </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/saveShopButton"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_medium"
-            android:text="@string/settings_shop_save_button" />
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
 
-        <!-- ইনভয়েস PDF: its own page, so this one stays short -->
-        <TextView
-            android:id="@+id/pdfHeading"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_large"
-            android:accessibilityHeading="true"
-            android:text="@string/settings_pdf_heading"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
-            tools:targetApi="28" />
+            <!-- ইন্টারনেট ছাড়া বলে লেখা (risk R1) -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_voice_heading"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:targetApi="28" />
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:text="@string/settings_pdf_hint"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+            <TextView
+                android:id="@+id/voiceNote"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/settings_voice_note"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/pdfSettingsButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:text="@string/settings_pdf_button" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/voiceSettingsButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/settings_voice_button" />
+        </LinearLayout>
 
-        <!-- ধাপে ধাপে টিপ (A20) -->
-        <TextView
-            android:id="@+id/guideHeading"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_large"
-            android:accessibilityHeading="true"
-            android:text="@string/settings_guide_heading"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
-            tools:targetApi="28" />
-
-        <TextView
-            android:id="@+id/guideHint"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:text="@string/settings_guide_hint"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
-
-        <com.google.android.material.materialswitch.MaterialSwitch
-            android:id="@+id/guideSwitch"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:checked="true"
-            android:minHeight="@dimen/touch_target_min"
-            android:text="@string/settings_guide_switch"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
-
-        <!-- ইন্টারনেট ছাড়া বলে লেখা (risk R1) -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_large"
-            android:accessibilityHeading="true"
-            android:text="@string/settings_voice_heading"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
-            tools:targetApi="28" />
-
-        <TextView
-            android:id="@+id/voiceNote"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:text="@string/settings_voice_note"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/voiceSettingsButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:text="@string/settings_voice_button" />
-
-        <!-- অ্যাপের তথ্য -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_large"
-            android:accessibilityHeading="true"
-            android:text="@string/settings_about_heading"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
-            tools:targetApi="28" />
-
-        <TextView
-            android:id="@+id/versionText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
-            tools:text="সংস্করণ: ১.০ (১)" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:text="@string/settings_about_text"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
-            android:text="@string/settings_font_credit"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
-
-        <!-- লগ আউট (M1) -->
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_large"
-            android:text="@string/settings_logout_hint"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/logoutButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_medium"
-            android:text="@string/logout_button" />
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
+
+            <!-- অ্যাপের তথ্য -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityHeading="true"
+                android:text="@string/settings_about_heading"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:targetApi="28" />
+
+            <TextView
+                android:id="@+id/versionText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                tools:text="সংস্করণ: ১.০ (১)" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/settings_about_text"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_small"
+                android:text="@string/settings_font_credit"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:background="@drawable/bg_panel"
+            android:orientation="vertical"
+            android:padding="@dimen/space_medium">
+
+            <!-- লগ আউট (M1) -->
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="@string/settings_logout_hint"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/logoutButton"
+                style="@style/Widget.ChotoDokan.Button.Outlined"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:text="@string/logout_button" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>

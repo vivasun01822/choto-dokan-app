@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The বাতিল box on a cancelled invoice: pale red with a red edge (and the word বাতিল, never colour alone). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/error_container" />
+    <stroke android:width="1.5dp" android:color="@color/error_red" />
+    <corners android:radius="16dp" />
+</shape>

@@ -9,47 +9,41 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <HorizontalScrollView
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/periodGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none">
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingTop="@dimen/space_small"
+        android:paddingEnd="@dimen/screen_padding"
+        app:selectionRequired="true"
+        app:singleLine="false"
+        app:singleSelection="true">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/periodGroup"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/periodToday"
+            style="@style/Widget.ChotoDokan.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingTop="@dimen/space_small"
-            android:paddingEnd="@dimen/screen_padding"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:checkable="true"
+            android:text="@string/report_period_today" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/periodToday"
-                style="@style/Widget.ChotoDokan.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="@string/report_period_today" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/periodMonth"
+            style="@style/Widget.ChotoDokan.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="@string/report_period_month" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/periodMonth"
-                style="@style/Widget.ChotoDokan.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="@string/report_period_month" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/periodCustom"
-                style="@style/Widget.ChotoDokan.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="@string/report_period_custom" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+        <com.google.android.material.chip.Chip
+            android:id="@+id/periodCustom"
+            style="@style/Widget.ChotoDokan.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="@string/report_period_custom" />
+    </com.google.android.material.chip.ChipGroup>
 
     <ScrollView
         android:id="@+id/reportScroll"
@@ -108,7 +102,12 @@
                 android:id="@+id/totalsTable"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:background="@drawable/bg_panel"
                 android:orientation="vertical"
+                android:paddingStart="@dimen/space_medium"
+                android:paddingEnd="@dimen/space_medium"
+                android:paddingBottom="@dimen/space_medium"
                 android:visibility="gone">
 
             <LinearLayout
@@ -130,8 +129,9 @@
 
                 <TextView
                     android:id="@+id/invoiceCountValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
                     android:gravity="end"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
@@ -155,8 +155,9 @@
 
                 <TextView
                     android:id="@+id/salesValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
                     android:gravity="end"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
@@ -180,8 +181,9 @@
 
                 <TextView
                     android:id="@+id/discountValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
                     android:gravity="end"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
@@ -205,8 +207,9 @@
 
                 <TextView
                     android:id="@+id/costValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
                     android:gravity="end"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
@@ -230,8 +233,9 @@
 
                 <TextView
                     android:id="@+id/profitValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
                     android:gravity="end"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
@@ -255,8 +259,9 @@
 
                 <TextView
                     android:id="@+id/duesCreatedValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
                     android:gravity="end"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
@@ -280,8 +285,9 @@
 
                 <TextView
                     android:id="@+id/duesCollectedValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1.25"
                     android:gravity="end"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>

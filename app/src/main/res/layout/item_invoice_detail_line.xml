@@ -33,7 +33,9 @@
             android:id="@+id/detailLineTotal"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:layout_marginStart="@dimen/space_small"
             android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+            android:textStyle="bold"
             tools:text="৳২৪০" />
     </LinearLayout>
 </LinearLayout>

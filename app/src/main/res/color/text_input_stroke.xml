@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Text box edge: teal while typing, dark grey otherwise (clear on white for an older user). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/brand_primary" android:state_focused="true" />
+    <item android:color="@color/outline" android:state_enabled="false" android:alpha="0.38" />
+    <item android:color="@color/outline" />
+</selector>

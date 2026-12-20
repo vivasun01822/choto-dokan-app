@@ -1,14 +1,31 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- High-contrast palette (WCAG AA on white). -->
+<!--
+  High-contrast palette (WCAG AA on white). Every Material 3 colour role is set, so no part of the
+  app falls back to the library's default purple (chips, the tab highlight, dialogs, switches).
+  Screens sit on a soft grey-green background; cards, lists and boxes are white on top of it.
+-->
 <resources>
     <color name="brand_primary">#FF00695C</color>
+    <color name="brand_primary_dark">#FF004D40</color>
     <color name="brand_on_primary">#FFFFFFFF</color>
     <color name="brand_primary_container">#FFB2DFDB</color>
     <color name="brand_on_primary_container">#FF00201C</color>
+    <!-- Soft teal for selected chips, the selected tab and quick-action tiles. -->
+    <color name="brand_secondary_container">#FFD7EEEA</color>
+    <color name="brand_on_secondary_container">#FF00201C</color>
+    <color name="accent_amber">#FF8A5300</color>
+    <color name="accent_amber_container">#FFFFE8C7</color>
+
+    <!-- White surfaces (cards, rows, boxes, dialogs) on a soft background. -->
     <color name="screen_background">#FFFFFFFF</color>
+    <color name="app_background">#FFF2F5F4</color>
     <color name="surface_soft">#FFF2F5F4</color>
     <color name="text_primary">#FF1B1B1B</color>
     <color name="text_secondary">#FF424242</color>
     <color name="error_red">#FFB3261E</color>
+    <color name="error_container">#FFFDE7E5</color>
     <color name="outline">#FF5F6368</color>
+    <!-- Card and row edges: light, the white on grey already sets them apart. -->
+    <color name="outline_soft">#FFD3DCD9</color>
+    <color name="divider">#FFE3E9E7</color>
 </resources>

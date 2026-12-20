@@ -4,15 +4,19 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
+    android:layout_marginStart="@dimen/screen_padding"
+    android:layout_marginTop="@dimen/space_medium"
+    android:layout_marginEnd="@dimen/screen_padding"
+    android:background="@drawable/bg_panel"
     android:orientation="vertical"
-    android:padding="@dimen/screen_padding">
+    android:padding="@dimen/space_medium">
 
     <TextView
         android:id="@+id/headerName"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:accessibilityHeading="true"
-        android:textAppearance="@style/TextAppearance.ChotoDokan.Headline"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
         tools:targetApi="28"
         tools:text="রহিম মিয়া" />
 
@@ -45,7 +49,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="@dimen/space_medium"
-        android:background="@color/surface_soft"
+        android:background="@drawable/bg_soft_box"
         android:orientation="vertical"
         android:padding="@dimen/space_medium">
 

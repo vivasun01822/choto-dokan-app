@@ -111,3 +111,18 @@ flowchart TD
 | Voice not available | এই ফোনে ভয়েস চালু নেই, হাতে লিখুন |
 | Photo missing | ছবি পাওয়া যায়নি |
 | Backup done | ব্যাকআপ সফল হয়েছে |
+
+## 4.6 Look and layout (2026-12-20, asked for by the owner: smoother, modern, easy, 100% responsive)
+One design for every screen, set in `themes.xml`, `colors.xml` and a few drawables, so new screens get it for free:
+- **Colours:** teal for actions, a soft grey-green page background (`app_background`), white cards, rows and boxes on it with round corners (16dp) and a light edge. Every Material 3 colour role is set, so nothing falls back to the library's purple (chips, the selected tab, dialogs, switches). Red stays only for বাতিল, errors and destructive buttons, always with words.
+- **Toolbar:** the screen's name at title size (22sp), up to two lines and never broken inside a word; "← ফিরে যান" is compact so the name has room.
+- **Lists:** each row is a white card with a small gap (`bg_row_card`), the whole card is the touch target.
+- **Fixed buttons at the bottom:** on a white bar with a thin line above (`bg_bottom_bar`). At most one row of two buttons side by side (secondary left, main right) plus, where needed, one full-width button, so the page keeps room on a small phone; a button's words may wrap onto a second line at large text, and the two stay the same height.
+- **ইনভয়েস বিস্তারিত:** customer, lines and totals in white boxes; "প্রিন্ট করুন" and "PDF শেয়ার করুন" side by side at the bottom, "টাকা জমা" under them; "ইনভয়েস বাতিল করুন" moved to the end of the page as a red-edged button (it still asks before cancelling).
+- **হোম:** "নতুন ইনভয়েস" with a + sign; today's sales card in soft teal; রিপোর্ট, হিসাব, ব্যাকআপ and সেটিংস as four tiles, two to a row, a picture over the word.
+- **Choice chips** (আজ / এই মাস / সব, ৭ দিন / এই মাস / তারিখ বাছুন) wrap onto a second line instead of running off the screen; the chosen one is filled teal with white words.
+- **Text boxes:** white with round corners; the box's name stays short ("ঠিকানা", "জমা (টাকা)") and the rest ("না থাকলে খালি রাখুন", "কিছু না দিলে ০ লিখুন") is shown under the box, so large text never cuts the name with "…".
+- **রিপোর্ট table:** the name and the amount each get a share of the width, so a big amount can no longer squeeze the name into a narrow column.
+- **Dialogs:** white, and long answers ("হ্যাঁ, লগ আউট করুন") wrap instead of being cut.
+- **Sizes:** every rule in 4.3 still holds (text ≥ 18sp, touch ≥ 56dp, words on every button, text grows with the phone's text size). On wide screens (≥ 600dp, ≥ 840dp: tablets, a phone turned sideways) the side margin grows (`values-w600dp`, `values-w840dp`) so forms and lists don't stretch edge to edge.
+- **Checked on:** the CI large-text tour (480×800 phone at 1.3× text, API 26 and 35) with every page's picture; a manual run with `shots_in_log` prints the pictures into the log.

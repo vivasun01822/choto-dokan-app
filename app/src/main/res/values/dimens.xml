@@ -19,6 +19,15 @@
     <dimen name="space_small">8dp</dimen>
     <dimen name="space_medium">16dp</dimen>
     <dimen name="space_large">24dp</dimen>
+    <!-- Gap above and below each list row card, and the corner of cards and boxes. -->
+    <dimen name="row_gap">5dp</dimen>
+    <!-- Space above and below the fixed buttons at the bottom of a screen. -->
+    <dimen name="bottom_bar_padding">12dp</dimen>
+    <!-- Space between the home quick-action tiles. -->
+    <dimen name="tile_gap">12dp</dimen>
+    <dimen name="tile_gap_half">6dp</dimen>
+    <!-- Wide screens (tablets, phones turned sideways) keep forms and lists from stretching edge
+         to edge: values-w600dp and values-w840dp make screen_padding larger. -->
 
     <dimen name="product_row_min_height">96dp</dimen>
     <dimen name="product_thumbnail">72dp</dimen>

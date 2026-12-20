@@ -2,8 +2,8 @@
 <!--
   হোম (M8): the নতুন ইনভয়েস button on top (the most used action), the বিক্রির গ্রাফ (A20: ৭ দিন, এই মাস or তারিখ বাছুন),
   cards for আজকের বিক্রি, আজকের লাভ and মোট বাকি, then রিপোর্ট, হিসাব (M9), ব্যাকআপ (M10) and
-  সেটিংস. The graph fills the width and keeps its height to a share of the screen; on small
-  screens the page scrolls.
+  সেটিংস as four tiles, two to a row, each a word under a picture. The graph fills the width and
+  keeps its height to a share of the screen; on small screens the page scrolls.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -23,8 +23,11 @@
             android:id="@+id/newInvoiceButton"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/space_large"
-            android:text="@string/home_new_invoice_button" />
+            android:layout_marginBottom="@dimen/space_medium"
+            android:text="@string/home_new_invoice_button"
+            app:icon="@drawable/ic_add"
+            app:iconGravity="textStart"
+            app:iconSize="28dp" />
 
         <TextView
             android:id="@+id/statusText"
@@ -67,48 +70,42 @@
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
                     tools:targetApi="28" />
 
-                <!-- Scrolls sideways when large text makes the chips wider than the card. -->
-                <HorizontalScrollView
+                <!-- The chips wrap onto a second line when large text makes them wider than the card. -->
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/chartPeriodGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:scrollbars="none">
+                    android:paddingStart="@dimen/space_medium"
+                    android:paddingEnd="@dimen/space_medium"
+                    app:selectionRequired="true"
+                    app:singleLine="false"
+                    app:singleSelection="true">
 
-                    <com.google.android.material.chip.ChipGroup
-                        android:id="@+id/chartPeriodGroup"
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chartWeek"
+                        style="@style/Widget.ChotoDokan.Chip.Choice"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:paddingStart="@dimen/space_medium"
-                        android:paddingEnd="@dimen/space_medium"
-                        app:selectionRequired="true"
-                        app:singleLine="true"
-                        app:singleSelection="true">
+                        android:checkable="true"
+                        android:checked="true"
+                        android:text="@string/home_chart_week" />
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chartWeek"
-                            style="@style/Widget.ChotoDokan.Chip.Choice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:checkable="true"
-                            android:checked="true"
-                            android:text="@string/home_chart_week" />
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chartMonth"
+                        style="@style/Widget.ChotoDokan.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/report_period_month" />
 
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chartMonth"
-                            style="@style/Widget.ChotoDokan.Chip.Choice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:checkable="true"
-                            android:text="@string/report_period_month" />
-
-                        <com.google.android.material.chip.Chip
-                            android:id="@+id/chartCustom"
-                            style="@style/Widget.ChotoDokan.Chip.Choice"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:checkable="true"
-                            android:text="@string/report_period_custom" />
-                    </com.google.android.material.chip.ChipGroup>
-                </HorizontalScrollView>
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chartCustom"
+                        style="@style/Widget.ChotoDokan.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:checkable="true"
+                        android:text="@string/report_period_custom" />
+                </com.google.android.material.chip.ChipGroup>
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -183,7 +180,7 @@
 
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/todayCard"
-            style="@style/Widget.ChotoDokan.Card"
+            style="@style/Widget.ChotoDokan.Card.Accent"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">
 
@@ -279,37 +276,62 @@
 
         </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/reportButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_large"
-            android:text="@string/home_report_button" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/calculatorButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
+        <!-- Quick actions: two tiles to a row, the same height even when large text wraps one. -->
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_medium"
-            android:text="@string/home_calculator_button" />
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/backupButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/reportButton"
+                style="@style/Widget.ChotoDokan.Button.Tile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="@dimen/tile_gap_half"
+                android:text="@string/home_report_button"
+                app:icon="@drawable/ic_report" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/calculatorButton"
+                style="@style/Widget.ChotoDokan.Button.Tile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="@dimen/tile_gap_half"
+                android:text="@string/home_calculator_button"
+                app:icon="@drawable/ic_calculator" />
+        </LinearLayout>
+
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_medium"
-            android:text="@string/home_backup_button" />
+            android:layout_marginTop="@dimen/tile_gap"
+            android:baselineAligned="false"
+            android:orientation="horizontal">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/settingsButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_medium"
-            android:text="@string/home_settings_button" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/backupButton"
+                style="@style/Widget.ChotoDokan.Button.Tile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginEnd="@dimen/tile_gap_half"
+                android:text="@string/home_backup_button"
+                app:icon="@drawable/ic_backup" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settingsButton"
+                style="@style/Widget.ChotoDokan.Button.Tile"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_marginStart="@dimen/tile_gap_half"
+                android:text="@string/home_settings_button"
+                app:icon="@drawable/ic_settings" />
+        </LinearLayout>
 
     </LinearLayout>
 </ScrollView>
