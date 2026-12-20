@@ -49,6 +49,8 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:maxLines="3"
+            android:paddingStart="@dimen/space_small"
+            android:paddingEnd="@dimen/space_small"
             android:layout_marginEnd="@dimen/space_small"
             android:text="@string/customer_edit_button" />
 
@@ -58,6 +60,8 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:maxLines="3"
+            android:paddingStart="@dimen/space_small"
+            android:paddingEnd="@dimen/space_small"
             android:layout_marginStart="@dimen/space_small"
             android:text="@string/customer_pay_button" />
     </LinearLayout>

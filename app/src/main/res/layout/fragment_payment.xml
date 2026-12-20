@@ -51,6 +51,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_large"
                 android:hint="@string/payment_amount_label"
+                app:helperText="@string/payment_amount_helper"
                 app:prefixText="@string/currency_prefix">
 
                 <com.google.android.material.textfield.TextInputEditText

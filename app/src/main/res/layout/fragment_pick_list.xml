@@ -85,6 +85,8 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:maxLines="3"
+            android:paddingStart="@dimen/space_small"
+            android:paddingEnd="@dimen/space_small"
             android:layout_marginEnd="@dimen/space_small"
             android:text="@string/pick_walk_in_button" />
 
@@ -95,6 +97,8 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:maxLines="3"
+            android:paddingStart="@dimen/space_small"
+            android:paddingEnd="@dimen/space_small"
             android:layout_marginStart="@dimen/space_small"
             android:text="@string/customer_new_button" />
     </LinearLayout>

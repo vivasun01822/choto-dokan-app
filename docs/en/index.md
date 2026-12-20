@@ -145,7 +145,7 @@ payments are kept, and "সরানো কাস্টমার দেখুন
 
 1. On the customer's account tap "টাকা জমা". You can also tap "টাকা জমা" on one of their invoices
    to record the payment against that invoice.
-2. Enter "জমার পরিমাণ (টাকা)" and an optional note.
+2. Enter "জমার পরিমাণ" (in taka) and an optional note.
 3. Tap "জমা সংরক্ষণ করুন".
 
 You cannot take more than the customer owes; the screen shows the most you can take.

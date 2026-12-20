@@ -239,7 +239,7 @@
     <string name="payment_for_invoice">ইনভয়েস %1$s এর জন্য</string>
     <!-- %1$s: the most that can be paid now -->
     <string name="payment_limit">সর্বোচ্চ জমা নেওয়া যাবে: %1$s</string>
-    <string name="payment_amount_label">জমার পরিমাণ (টাকা)</string>
+    <string name="payment_amount_label">জমার পরিমাণ</string>
     <string name="payment_note_label">নোট</string>
     <string name="payment_save_button">জমা সংরক্ষণ করুন</string>
     <string name="payment_saved">টাকা জমা হয়েছে</string>
@@ -305,6 +305,7 @@
     <!-- Under a box that may stay empty; the box's own name stays short so large text never cuts it. -->
     <string name="field_optional_helper">না থাকলে খালি রাখুন</string>
     <string name="invoice_paid_helper">কিছু না দিলে ০ লিখুন</string>
+    <string name="payment_amount_helper">টাকায় লিখুন</string>
     <string name="invoice_full_paid_button">পুরো টাকা জমা</string>
     <string name="invoice_create_button">ইনভয়েস তৈরি করুন</string>
     <string name="invoice_saved">ইনভয়েস তৈরি হয়েছে</string>

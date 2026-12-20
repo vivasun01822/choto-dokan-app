@@ -245,6 +245,8 @@
                 android:layout_marginEnd="@dimen/space_small"
                 android:layout_weight="1"
                 android:maxLines="3"
+                android:paddingStart="@dimen/space_small"
+                android:paddingEnd="@dimen/space_small"
                 android:text="@string/pdf_print_button" />
 
             <com.google.android.material.button.MaterialButton
@@ -254,6 +256,8 @@
                 android:layout_marginStart="@dimen/space_small"
                 android:layout_weight="1"
                 android:maxLines="3"
+                android:paddingStart="@dimen/space_small"
+                android:paddingEnd="@dimen/space_small"
                 android:text="@string/pdf_share_button" />
         </LinearLayout>
 

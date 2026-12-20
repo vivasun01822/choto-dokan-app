@@ -297,9 +297,10 @@ screenshot 25a-home-graph-month
 print_screenshot 25a-home-graph-month
 tap_id_scrolling "$PKG:id/chartCustom"
 wait_id chartStartButton || fail "date buttons not shown for তারিখ বাছুন"
-wait_text_part "মোট বিক্রি ৳২৪০" || fail "picked dates' graph total not shown"
+wait_text_part_scrolling "মোট বিক্রি ৳২৪০" || fail "picked dates' graph total not shown"
 screenshot 25b-home-graph-custom
 print_screenshot 25b-home-graph-custom
+scroll_to_top
 tap_id_scrolling "$PKG:id/chartWeek"
 wait_text "৭ দিনে মোট বিক্রি ৳২৪০" || fail "7-day graph total not shown again"
 scroll_to_top

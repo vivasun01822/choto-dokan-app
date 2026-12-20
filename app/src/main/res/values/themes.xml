@@ -126,12 +126,6 @@
         <item name="strokeColor">@color/brand_primary_container</item>
     </style>
 
-    <!-- Small grey heading above a group of fields or a card ("পণ্য", "হিসাব"). -->
-    <style name="TextAppearance.ChotoDokan.Section" parent="TextAppearance.ChotoDokan.Body">
-        <item name="android:textColor">@color/text_secondary</item>
-        <item name="android:textStyle">bold</item>
-    </style>
-
     <!-- Home quick actions (রিপোর্ট, হিসাব, ব্যাকআপ, সেটিংস): soft teal tiles, icon over the word. -->
     <style name="Widget.ChotoDokan.Button.Tile" parent="Widget.Material3.Button.TonalButton">
         <item name="android:minHeight">88dp</item>
