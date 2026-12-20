@@ -96,6 +96,15 @@ class AutoBackupViewModelTest {
             assertTrue(vm.uiState.value.messageIsError)
         }
         assertEquals(0, scheduler.ensured)
+
+        // Another refusal keeps Google's code for the owner, and is not called "no internet".
+        vm.onAccountPicked("rahim.store@gmail.com")
+        vm.onAuthorizationResult(DriveToken.Failed(8))
+        assertEquals(R.string.auto_backup_auth_failed, vm.uiState.value.message)
+        assertEquals(8, vm.uiState.value.googleCode)
+        vm.onAccountPicked("rahim.store@gmail.com")
+        vm.onAuthorizationResult(DriveToken.NotSetUp, googleCode = 10)
+        assertEquals(10, vm.uiState.value.googleCode)
     }
 
     @Test

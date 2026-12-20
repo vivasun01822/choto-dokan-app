@@ -21,6 +21,11 @@ import com.chotodokan.app.databinding.FragmentAutoBackupBinding
 import com.chotodokan.app.ui.common.appContainer
 import com.chotodokan.app.ui.common.savedStateViewModelFactory
 import com.google.android.gms.auth.api.identity.Identity
+import com.google.android.gms.common.api.ApiException
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.widget.Toast
+import com.chotodokan.app.data.drive.AppSignature
 import kotlinx.coroutines.launch
 
 /**
@@ -45,18 +50,22 @@ class AutoBackupFragment : Fragment(R.layout.fragment_auto_backup) {
     }
 
     private val allowDrive = registerForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
-        val token = if (result.resultCode == Activity.RESULT_OK) {
-            try {
-                GoogleDriveAuthorizer.fromResult(
-                    Identity.getAuthorizationClient(requireActivity()).getAuthorizationResultFromIntent(result.data),
-                )
-            } catch (e: Exception) {
-                GoogleDriveAuthorizer.fromError(e)
-            }
-        } else {
-            DriveToken.NeedsOwner // the owner closed Google's screen or said no
+        // Read Google's answer even when the screen came back "cancelled": a setup problem (no
+        // OAuth client for this package and SHA-1, an account that is not a test user) also
+        // comes back that way, and only the answer inside tells it apart from the owner's Cancel.
+        val data = result.data
+        if (data == null) {
+            viewModel.onAuthorizationResult(DriveToken.NeedsOwner) // closed with nothing to read
+            return@registerForActivityResult
         }
-        viewModel.onAuthorizationResult(token)
+        try {
+            val answer = Identity.getAuthorizationClient(requireActivity()).getAuthorizationResultFromIntent(data)
+            viewModel.onAuthorizationResult(GoogleDriveAuthorizer.fromResult(answer))
+        } catch (e: ApiException) {
+            viewModel.onAuthorizationResult(GoogleDriveAuthorizer.fromError(e), e.statusCode)
+        } catch (e: Exception) {
+            viewModel.onAuthorizationResult(GoogleDriveAuthorizer.fromError(e))
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -66,6 +75,18 @@ class AutoBackupFragment : Fragment(R.layout.fragment_auto_backup) {
         b.autoChangeAccountButton.setOnClickListener { viewModel.onChooseAccountClicked() }
         b.autoBackupNowButton.setOnClickListener { viewModel.onBackupNowClicked() }
         b.autoTurnOffButton.setOnClickListener { viewModel.onTurnOffClicked() }
+
+        // The one-time Google Cloud steps, with this build's own package name and SHA-1.
+        val sha1 = AppSignature.sha1(requireContext())
+        b.autoSetupPackageText.text = getString(R.string.auto_backup_setup_package, requireContext().packageName)
+        b.autoSetupSha1Text.text = sha1?.let { getString(R.string.auto_backup_setup_sha1, it) }
+            ?: getString(R.string.auto_backup_setup_sha1_unknown)
+        b.autoCopySha1Button.isEnabled = sha1 != null
+        b.autoCopySha1Button.setOnClickListener {
+            val clipboard = requireContext().getSystemService(ClipboardManager::class.java)
+            clipboard?.setPrimaryClip(ClipData.newPlainText("SHA-1", sha1))
+            Toast.makeText(requireContext(), R.string.auto_backup_sha1_copied, Toast.LENGTH_LONG).show()
+        }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -114,7 +135,7 @@ class AutoBackupFragment : Fragment(R.layout.fragment_auto_backup) {
                 }
             }
             .addOnFailureListener(activity) { error ->
-                viewModel.onAuthorizationResult(GoogleDriveAuthorizer.fromError(error))
+                viewModel.onAuthorizationResult(GoogleDriveAuthorizer.fromError(error), (error as? ApiException)?.statusCode)
             }
     }
 
@@ -146,7 +167,10 @@ class AutoBackupFragment : Fragment(R.layout.fragment_auto_backup) {
         b.autoProgressText.setText(if (state.connecting) R.string.auto_backup_connecting else R.string.auto_backup_running)
 
         b.autoMessageText.isVisible = state.message != null
-        state.message?.let { b.autoMessageText.setText(it) }
+        state.message?.let { res ->
+            b.autoMessageText.text = state.googleCode?.let { getString(res) + "\n" + getString(R.string.auto_backup_google_code, it.toString()) }
+                ?: getString(res)
+        }
         b.autoMessageText.setTextColor(
             ContextCompat.getColor(requireContext(), if (state.messageIsError) R.color.error_red else R.color.brand_primary),
         )

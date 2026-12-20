@@ -4,6 +4,8 @@ The automatic Google Drive backup (ADR-19, [07-backup-restore.md](07-backup-rest
 
 Until this is done, the app shows "এই অ্যাপের জন্য Google Drive সংযোগ এখনো তৈরি হয়নি …" when someone turns the automatic backup on. Everything else in the app works as before.
 
+The same steps are on the phone, in Bengali, at the bottom of ব্যাকআপ → Google Drive-এ অটো ব্যাকআপ, with the installed build's own package name and SHA-1 (read from the phone, so it is right for whichever key signed that APK) and a button that copies the SHA-1.
+
 ## 9.1 One-time setup in Google Cloud
 
 1. Open <https://console.cloud.google.com/> with the Google account that will own the app's registration, and create a project (for example "Choto Dokan").
@@ -39,7 +41,8 @@ No client ID, secret or JSON file is needed in the app.
 | What the screen says | Usual cause |
 |---|---|
 | Google Drive সংযোগ এখনো তৈরি হয়নি | No Android client with this package name and this APK's SHA-1, or the Drive API is not enabled (9.1). A build signed with another key needs its own client. |
-| অনুমতি দেওয়া হয়নি | The owner pressed Cancel on Google's screen, or the account is not a test user while the app is in Testing. |
+| অনুমতি দেওয়া হয়নি | The owner pressed Cancel on Google's screen, or Google showed "Access blocked" because the account is not a test user while the app is in Testing. |
+| Google অনুমতি দিতে পারেনি, with "Google-এর কোড: N" | Any other refusal. Google's status code is shown so it can be looked up (for example 8 internal error, 5 invalid account). Check the SHA-1, the Drive API and the test users. |
 | Google Play সার্ভিস নেই | The phone has no Google Play services (some phones sold without Google apps). The automatic backup cannot work there; the manual backup still can. |
 | ইন্টারনেট না থাকায় … | No internet at the time; the hourly check tries again (up to 4 times a day). |
 | Google Drive-এ জায়গা নেই | The account's 15 GB (or its plan) is full; monthly backups are kept, so old ones can be deleted by hand in Drive. |

@@ -139,5 +139,45 @@
             android:layout_marginTop="@dimen/space_medium"
             android:text="@string/auto_backup_restore_help"
             android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <!-- The one-time Google Cloud steps (docs/09), with this build's package name and SHA-1. -->
+        <TextView
+            android:id="@+id/autoSetupTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:text="@string/auto_backup_setup_title"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Title" />
+
+        <TextView
+            android:id="@+id/autoSetupStepsText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/auto_backup_setup_steps"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+
+        <TextView
+            android:id="@+id/autoSetupPackageText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+
+        <TextView
+            android:id="@+id/autoSetupSha1Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/auto_backup_setup_sha1_unknown"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/autoCopySha1Button"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:text="@string/auto_backup_copy_sha1_button" />
     </LinearLayout>
 </ScrollView>

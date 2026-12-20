@@ -31,6 +31,9 @@ sealed interface DriveToken {
 
     /** No connection, or Google did not answer. Worth trying again. */
     data object Unreachable : DriveToken
+
+    /** Google refused for another reason; [code] is Google's status code, shown to the owner. */
+    data class Failed(val code: Int) : DriveToken
 }
 
 /** Gets a Drive access token without showing anything (the background run). */
@@ -71,6 +74,10 @@ class GoogleDriveAuthorizer(context: Context) : DriveAuthorizer {
         private const val TIMEOUT_SECONDS = 60L
         private const val GOOGLE_ACCOUNT_TYPE = "com.google"
 
+        /** Play services must be updated (CommonStatusCodes 2) or is turned off (3). */
+        private const val SERVICE_VERSION_UPDATE_REQUIRED = 2
+        private const val SERVICE_DISABLED = 3
+
         fun request(accountName: String): AuthorizationRequest = AuthorizationRequest.builder()
             .setRequestedScopes(listOf(Scope(DriveClient.DRIVE_FILE_SCOPE)))
             .setAccount(Account(accountName, GOOGLE_ACCOUNT_TYPE))
@@ -91,9 +98,14 @@ class GoogleDriveAuthorizer(context: Context) : DriveAuthorizer {
             return when (code) {
                 // 10: no OAuth client matches this package and signing key in Google Cloud.
                 CommonStatusCodes.DEVELOPER_ERROR -> DriveToken.NotSetUp
-                CommonStatusCodes.SIGN_IN_REQUIRED, CommonStatusCodes.RESOLUTION_REQUIRED -> DriveToken.NeedsOwner
-                CommonStatusCodes.API_NOT_CONNECTED -> DriveToken.NoPlayServices
-                else -> DriveToken.Unreachable
+                // 16: the owner closed Google's screen or pressed Cancel.
+                CommonStatusCodes.SIGN_IN_REQUIRED, CommonStatusCodes.RESOLUTION_REQUIRED, CommonStatusCodes.CANCELED,
+                -> DriveToken.NeedsOwner
+                CommonStatusCodes.API_NOT_CONNECTED, SERVICE_VERSION_UPDATE_REQUIRED, SERVICE_DISABLED,
+                -> DriveToken.NoPlayServices
+                CommonStatusCodes.NETWORK_ERROR, CommonStatusCodes.TIMEOUT, CommonStatusCodes.INTERRUPTED -> DriveToken.Unreachable
+                // Anything else is not an internet problem; keep Google's code so it can be looked up.
+                else -> DriveToken.Failed(code)
             }
         }
     }

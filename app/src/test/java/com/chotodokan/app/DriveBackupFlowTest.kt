@@ -64,6 +64,11 @@ class DriveBackupFlowTest {
         assertEquals(context.getString(R.string.auto_backup_no_account), activity.text(R.id.autoAccountText))
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.autoTurnOnButton).visibility)
         assertEquals(View.GONE, activity.findViewById<View>(R.id.autoBackupNowButton).visibility)
+        // The one-time Google Cloud steps, with this app's package name and the copy button.
+        assertEquals(context.getString(R.string.auto_backup_setup_title), activity.text(R.id.autoSetupTitle))
+        assertEquals("প্যাকেজ নাম: com.chotodokan.app", activity.text(R.id.autoSetupPackageText))
+        assertTrue(activity.text(R.id.autoSetupSha1Text).startsWith("SHA-1: "))
+        assertEquals(context.getString(R.string.auto_backup_copy_sha1_button), activity.text(R.id.autoCopySha1Button))
 
         // Android's own account chooser opens, for Google accounts.
         activity.click(R.id.autoTurnOnButton)

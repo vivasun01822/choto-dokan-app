@@ -96,6 +96,7 @@ class AutoBackupRunner(
                 DriveToken.NotSetUp -> return fail(AutoBackupProblem.NOT_SET_UP)
                 DriveToken.NoPlayServices -> return fail(AutoBackupProblem.NO_PLAY_SERVICES)
                 DriveToken.Unreachable -> return fail(AutoBackupProblem.NO_INTERNET)
+                is DriveToken.Failed -> return fail(AutoBackupProblem.NEEDS_OWNER)
             }
             val drive = driveFor(token)
             val folderId = drive.backupFolder(settings.folderId)

@@ -37,6 +37,8 @@ data class AutoBackupUiState(
     val connecting: Boolean = false,
     @StringRes val message: Int? = null,
     val messageIsError: Boolean = false,
+    /** Google's status code for a failed "allow Drive", so the owner can report or look it up. */
+    val googleCode: Int? = null,
 )
 
 sealed interface AutoBackupEvent {
@@ -60,7 +62,12 @@ class AutoBackupViewModel(
     private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : ViewModel() {
 
-    private data class Local(val connecting: Boolean = false, @StringRes val message: Int? = null, val isError: Boolean = false)
+    private data class Local(
+        val connecting: Boolean = false,
+        @StringRes val message: Int? = null,
+        val isError: Boolean = false,
+        val googleCode: Int? = null,
+    )
 
     private val local = MutableStateFlow(Local())
     private val _events = Channel<AutoBackupEvent>(Channel.BUFFERED)
@@ -89,8 +96,11 @@ class AutoBackupViewModel(
         _events.trySend(AutoBackupEvent.Authorize(accountName))
     }
 
-    /** The answer from Google, after its own screen if it showed one. */
-    fun onAuthorizationResult(result: DriveToken) {
+    /**
+     * The answer from Google, after its own screen if it showed one. [googleCode] is Google's
+     * status code when it refused, shown under the message.
+     */
+    fun onAuthorizationResult(result: DriveToken, googleCode: Int? = null) {
         val account = pendingAccount
         pendingAccount = null
         if (account == null) {
@@ -103,10 +113,11 @@ class AutoBackupViewModel(
                 scheduler.ensureScheduled()
                 local.value = Local(message = R.string.auto_backup_turned_on)
             }
-            DriveToken.NeedsOwner -> local.value = Local(message = R.string.auto_backup_declined, isError = true)
-            DriveToken.NotSetUp -> local.value = Local(message = R.string.auto_backup_problem_not_set_up, isError = true)
-            DriveToken.NoPlayServices -> local.value = Local(message = R.string.auto_backup_problem_no_play_services, isError = true)
-            DriveToken.Unreachable -> local.value = Local(message = R.string.auto_backup_problem_no_internet, isError = true)
+            DriveToken.NeedsOwner -> local.value = Local(message = R.string.auto_backup_declined, isError = true, googleCode = googleCode)
+            DriveToken.NotSetUp -> local.value = Local(message = R.string.auto_backup_problem_not_set_up, isError = true, googleCode = googleCode)
+            DriveToken.NoPlayServices -> local.value = Local(message = R.string.auto_backup_problem_no_play_services, isError = true, googleCode = googleCode)
+            DriveToken.Unreachable -> local.value = Local(message = R.string.auto_backup_problem_no_internet, isError = true, googleCode = googleCode)
+            is DriveToken.Failed -> local.value = Local(message = R.string.auto_backup_auth_failed, isError = true, googleCode = result.code)
         }
     }
 
@@ -140,6 +151,7 @@ class AutoBackupViewModel(
             connecting = l.connecting,
             message = l.message,
             messageIsError = l.isError,
+            googleCode = l.googleCode,
         )
     }
 
