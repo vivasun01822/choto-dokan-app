@@ -164,7 +164,14 @@ wait_id newInvoiceButton || fail "invoice list not shown"
 # Its row is the second; at large text only its title line may be on screen.
 tap_match "ইনভয়েস [^ ]+-০০০১ · [^\"]*" || fail "the customer's invoice is not in the list"
 wait_id numberText || fail "the customer's invoice details not shown"
-tap_id_scrolling "$PKG:id/sendCustomerButton"
+# At large text on a small phone the fixed buttons fill most of the screen, so scroll the details
+# above them in small steps until the button shows.
+for _ in 1 2 3 4 5 6 7 8; do
+  has_id sendCustomerButton && break
+  swipe_pct 32 16 400
+  sleep 1
+done
+tap_id "$PKG:id/sendCustomerButton"
 if wait_id smsButton; then
   check_page send-choices
   back
