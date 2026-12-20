@@ -155,14 +155,14 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_small"
             android:text="@string/auto_backup_setup_steps"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
         <TextView
             android:id="@+id/autoSetupPackageText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_medium"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
         <TextView
             android:id="@+id/autoSetupSha1Text"
@@ -170,7 +170,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_small"
             android:text="@string/auto_backup_setup_sha1_unknown"
-            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/autoCopySha1Button"
