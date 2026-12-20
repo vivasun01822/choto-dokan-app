@@ -29,8 +29,10 @@ adb install -r "$APK"
 adb logcat -c || true
 
 log "Permissions"
-if adb shell dumpsys package "$PKG" | grep -q "android.permission.INTERNET"; then
-  fail "INTERNET permission is present"
+# INTERNET is allowed only for the Drive auto backup (ADR-19; the APK's list is checked in the build job).
+# Nothing that reads the owner's camera, microphone, files, contacts, accounts or location.
+if adb shell dumpsys package "$PKG" | grep -E "android.permission.(CAMERA|RECORD_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|GET_ACCOUNTS|READ_CONTACTS|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION)"; then
+  fail "a permission the app must not ask for is present"
 fi
 
 log "First start shows login"
@@ -445,8 +447,8 @@ else
     wait_text_scrolling "বসানো হয়েছে: নাম, বিক্রি দাম, কেনা দাম আর একক (ডজন)। দেখে নিন, ঠিক থাকলে সংরক্ষণ করুন।" \
       || fail "filled message not shown"
     adb logcat -d -s FakeRecognizer | tail -3
-    adb logcat -d -s FakeRecognizer | grep -q "language=bn-BD preferOffline=true" \
-      || fail "recogniser was not asked for bn-BD, offline preferred"
+    adb logcat -d -s FakeRecognizer | grep -q "language=bn-BD preferOffline=false" \
+      || fail "recogniser was not asked for bn-BD without forcing offline"
     screenshot 23-voice-filled
     tap_id_scrolling "$PKG:id/saveButton"
     wait_id newProductButton || fail "did not return to the product list after saving the voice product"

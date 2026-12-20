@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- No INTERNET permission: the app is fully offline (ADR-15). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
+
+    <!--
+      INTERNET is used for one thing only: the automatic Google Drive backup (ADR-19), and only
+      after the owner turns it on and picks a Google account. Everything else in the app works
+      offline and sends nothing anywhere (ADR-15). WorkManager adds ACCESS_NETWORK_STATE,
+      WAKE_LOCK, RECEIVE_BOOT_COMPLETED and FOREGROUND_SERVICE for the midnight schedule.
+    -->
+    <uses-permission android:name="android.permission.INTERNET" />
 
     <!--
       Android 11+ hides other apps unless the app says what it looks for. "বলে লিখুন" (ADR-11)

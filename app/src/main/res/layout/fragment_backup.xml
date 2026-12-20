@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   ব্যাকআপ (M10): when the last backup was made, what a backup holds and where to keep it, the big
-  "ব্যাকআপ নিন" button, then what a restore does and "রিস্টোর করুন", and, once a restore has kept a
+  "ব্যাকআপ নিন" button, whether the automatic Drive backup (ADR-19) is on with the button to its
+  screen, then what a restore does and "রিস্টোর করুন", and, once a restore has kept a
   safety copy, when it was made and "আগের তথ্য ফিরিয়ে আনুন". While working, a progress line
   shows and both buttons are off. The result (or the reason it failed) is shown in words below.
 -->
@@ -37,6 +38,22 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="@dimen/space_large"
             android:text="@string/backup_button" />
+
+        <TextView
+            android:id="@+id/autoBackupSummaryText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:text="@string/auto_backup_summary_off"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/autoBackupButton"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:text="@string/auto_backup_open_button" />
 
         <TextView
             android:id="@+id/restoreExplainText"

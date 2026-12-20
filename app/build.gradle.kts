@@ -42,6 +42,19 @@ android {
     }
 
     signingConfigs {
+        /*
+         * Test builds (debug) are signed with app/debug-test.keystore, which is committed on purpose:
+         * every debug APK then has the same signature, so a newer test build installs over an older
+         * one on the owner's phone, and the Google Drive sign-in (ADR-19) keeps working, because
+         * Google ties the app's OAuth client to this certificate's SHA-1. It is a test key only;
+         * the release key is never committed (see release signing above).
+         */
+        getByName("debug") {
+            storeFile = file("debug-test.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
         if (releaseSigning != null) {
             create("release") {
                 storeFile = rootProject.file(releaseSigning.getValue("storeFile"))
@@ -125,6 +138,9 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
     ksp(libs.androidx.room.compiler)
+    // Automatic Google Drive backup (ADR-19): the midnight schedule and the Drive sign-in.
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.play.services.auth)
 
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)

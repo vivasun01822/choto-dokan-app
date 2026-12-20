@@ -1,7 +1,14 @@
 package com.chotodokan.app
 
 import android.content.Context
+import com.chotodokan.app.data.backup.AutoBackupRunner
+import com.chotodokan.app.data.backup.AutoBackupScheduler
+import com.chotodokan.app.data.backup.WorkManagerAutoBackupScheduler
 import com.chotodokan.app.data.db.AppDatabase
+import com.chotodokan.app.data.drive.DriveAuthorizer
+import com.chotodokan.app.data.drive.DriveClient
+import com.chotodokan.app.data.drive.GoogleDriveAuthorizer
+import com.chotodokan.app.data.local.AutoBackupStore
 import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.local.SettingsStore
 import com.chotodokan.app.data.repository.BackupOperations
@@ -15,6 +22,7 @@ import com.chotodokan.app.domain.auth.AuthValidator
 import com.chotodokan.app.pdf.InvoicePdfExporter
 import com.chotodokan.app.pdf.InvoicePdfMaker
 import com.chotodokan.app.pdf.SamplePdfMaker
+import java.io.File
 
 /**
  * Holds the app's long-lived objects. Created once in [ChotoDokanApp] (ADR-03).
@@ -45,6 +53,26 @@ class AppContainer(context: Context) {
 
     /** Backup and restore (M10). A `var` so screen tests can swap in a fake. */
     var backupOperations: BackupOperations by LazyVar { BackupRepository(appContext, database, settingsStore) }
+
+    /** The automatic Google Drive backup's settings and history (ADR-19). */
+    val autoBackupStore: AutoBackupStore by lazy { AutoBackupStore(appContext) }
+
+    /** Plans the midnight and hourly jobs (ADR-19). A `var` so screen tests can record calls instead. */
+    var autoBackupScheduler: AutoBackupScheduler by LazyVar { WorkManagerAutoBackupScheduler(appContext) }
+
+    /** Gets Drive access tokens from Google Play services (ADR-19). A `var` for tests. */
+    var driveAuthorizer: DriveAuthorizer by LazyVar { GoogleDriveAuthorizer(appContext) }
+
+    /** One automatic Drive backup; run by the jobs above. */
+    val autoBackupRunner: AutoBackupRunner by lazy {
+        AutoBackupRunner(
+            store = autoBackupStore,
+            backups = backupOperations,
+            authorizer = driveAuthorizer,
+            driveFor = { token -> DriveClient(token) },
+            workDirectory = File(appContext.cacheDir, "auto_backup"),
+        )
+    }
 
     /** Restarts the app after a restore (M10). A `var` so tests can record the restart instead. */
     var appRestarter: AppRestarter by LazyVar { ProcessAppRestarter(appContext) }

@@ -41,7 +41,18 @@
         android:id="@+id/backupFragment"
         android:name="com.chotodokan.app.ui.backup.BackupFragment"
         android:label="@string/title_backup"
-        tools:layout="@layout/fragment_backup" />
+        tools:layout="@layout/fragment_backup">
+        <action
+            android:id="@+id/action_backup_to_autoBackup"
+            app:destination="@id/autoBackupFragment" />
+    </fragment>
+
+    <!-- Drive-এ অটো ব্যাকআপ (ADR-19): daily and monthly backups to the owner's Google Drive. -->
+    <fragment
+        android:id="@+id/autoBackupFragment"
+        android:name="com.chotodokan.app.ui.backup.AutoBackupFragment"
+        android:label="@string/title_auto_backup"
+        tools:layout="@layout/fragment_auto_backup" />
 
     <!-- রিপোর্ট (M8): আজ / এই মাস / তারিখ বাছুন and the totals of active invoices. -->
     <fragment

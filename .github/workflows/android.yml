@@ -5,6 +5,11 @@ on:
     branches: ["**"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      apk_in_log:
+        description: "Print the debug APK into the log as base64 (for downloading it where artifacts can't be fetched)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -53,14 +58,18 @@ jobs:
       - name: Build debug APK
         run: ./gradlew assembleDebug
 
-      - name: Check merged manifest has no INTERNET permission
+      - name: Check the APK asks only for the allowed permissions (INTERNET only for Drive auto backup)
+        run: bash .github/scripts/check-permissions.sh app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Print the debug APK as base64 (only when asked on a manual run)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.apk_in_log }}
         run: |
-          AAPT2="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)aapt2"
-          "$AAPT2" dump permissions app/build/outputs/apk/debug/app-debug.apk | tee permissions.txt
-          if grep -q "android.permission.INTERNET" permissions.txt; then
-            echo "::error::The APK requests android.permission.INTERNET"
-            exit 1
-          fi
+          APK=app/build/outputs/apk/debug/app-debug.apk
+          echo "APK-SHA256 $(sha256sum "$APK" | cut -d' ' -f1)"
+          echo "APK-BYTES $(stat -c %s "$APK")"
+          echo "-----BEGIN APK BASE64-----"
+          base64 -w 76 "$APK"
+          echo "-----END APK BASE64-----"
 
       - name: Build release APK (R8 shrunk, signed with a throwaway key made for this run)
         run: |
@@ -74,7 +83,7 @@ jobs:
             CHOTO_DOKAN_KEY_ALIAS=ci CHOTO_DOKAN_KEY_PASSWORD="$KEY_PASS" ./gradlew assembleRelease
           rm -f "$RUNNER_TEMP/ci-release.jks"
 
-      - name: Check release APK (under 10 MB, signed, no INTERNET permission)
+      - name: Check release APK (under 10 MB, signed, only the allowed permissions)
         run: |
           APK=app/build/outputs/apk/release/app-release.apk
           BT="$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)"
@@ -84,11 +93,7 @@ jobs:
           [ "$size" -lt 10485760 ] || { echo "::error::release APK is $size bytes, over 10 MB"; exit 1; }
           "${BT}apksigner" verify --print-certs "$APK"
           "${BT}aapt2" dump badging "$APK" | grep -E "^package:|sdkVersion|targetSdkVersion"
-          "${BT}aapt2" dump permissions "$APK" | tee release-permissions.txt
-          if grep -q "android.permission.INTERNET" release-permissions.txt; then
-            echo "::error::The release APK requests android.permission.INTERNET"
-            exit 1
-          fi
+          bash .github/scripts/check-permissions.sh "$APK"
           if "${BT}aapt2" dump badging "$APK" | grep -q "application-debuggable"; then
             echo "::error::The release APK is debuggable"
             exit 1

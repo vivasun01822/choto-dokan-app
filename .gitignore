@@ -10,5 +10,7 @@
 .externalNativeBuild/
 .cxx/
 *.keystore
+# The committed test-build key (app/build.gradle.kts, debug signing). Never the release key.
+!app/debug-test.keystore
 *.jks
 keystore.properties

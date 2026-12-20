@@ -24,13 +24,14 @@ class VoiceInputTest {
     private val context: Context = ApplicationProvider.getApplicationContext()
 
     @Test
-    fun request_asksForBengali_offlineIfPossible_withSeveralGuesses() {
+    fun request_asksForBengali_withSeveralGuesses_withoutForcingOffline() {
         val intent = VoiceInput.intent("পণ্যের নাম আর দাম বলুন")
 
         assertEquals(RecognizerIntent.ACTION_RECOGNIZE_SPEECH, intent.action)
         assertEquals("bn-BD", intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE))
         assertEquals(RecognizerIntent.LANGUAGE_MODEL_FREE_FORM, intent.getStringExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL))
-        assertTrue(intent.getBooleanExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, false))
+        // Preferring offline made Google refuse on a phone without the Bengali pack (2026-12-19).
+        assertFalse(intent.hasExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE))
         assertEquals(5, intent.getIntExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 0))
         assertEquals("পণ্যের নাম আর দাম বলুন", intent.getStringExtra(RecognizerIntent.EXTRA_PROMPT))
     }

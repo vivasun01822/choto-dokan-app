@@ -252,7 +252,7 @@ class ProductFormVoiceTest {
     }
 
     @Test
-    fun cancelled_changesNothing() {
+    fun cancelled_afterAResult_changesNothing() {
         val form = open()
         form.viewModel.onVoiceResult(heard("লাল বালতি একশো বিশ টাকা"))
         form.events.clear()
@@ -261,6 +261,17 @@ class ProductFormVoiceTest {
 
         assertTrue(form.events.isEmpty())
         assertEquals(VoiceStatus.FILLED, form.state.voiceStatus)
+    }
+
+    @Test
+    fun closedWithoutText_beforeAnyResult_saysWhatToTry() {
+        // Google's "Voice search isn't available" window returns a plain close (owner's phone, 2026-12-19).
+        val form = open()
+        form.viewModel.onVoiceResult(VoiceResult.Cancelled)
+
+        assertTrue(form.events.isEmpty())
+        assertEquals(VoiceStatus.CLOSED_EMPTY, form.state.voiceStatus)
+        assertEquals(null, form.state.voiceHeard)
     }
 
     @Test

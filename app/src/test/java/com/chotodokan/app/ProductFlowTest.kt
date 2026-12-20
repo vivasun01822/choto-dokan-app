@@ -280,7 +280,7 @@ class ProductFlowTest {
     }
 
     @Test
-    fun voiceEntry_cancelled_leavesTypedTextAlone() {
+    fun voiceEntry_closedWithoutText_leavesTypedTextAlone_andSaysWhatToTry() {
         VoiceInputTest.installRecognizer(context)
         val activity = launch()
         activity.openProductsTab()
@@ -295,7 +295,9 @@ class ProductFlowTest {
         idle()
 
         assertEquals("প্লেট", activity.text(R.id.nameInput))
-        assertEquals(View.GONE, activity.findViewById<View>(R.id.voiceResultBox).visibility)
+        // Google's "Voice search isn't available" also comes back as a plain close.
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.voiceResultBox).visibility)
+        assertEquals(context.getString(R.string.product_voice_closed), activity.text(R.id.voiceMessageText))
     }
 
     // --- helpers ---

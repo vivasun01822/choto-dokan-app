@@ -1,0 +1,183 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Drive-এ অটো ব্যাকআপ (ADR-19): on or off, what it does, the Google account, the buttons (turn on
+  with an account / change account, back up now, turn off), when the last daily and monthly
+  backups reached Drive, the last problem if any, and how to bring a Drive backup back.
+-->
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/autoBackupRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="@dimen/screen_padding">
+
+        <TextView
+            android:id="@+id/autoStatusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/auto_backup_status_off"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Title" />
+
+        <TextView
+            android:id="@+id/autoAccountText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/auto_backup_no_account"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <TextView
+            android:id="@+id/autoLastDailyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/auto_backup_none_yet"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <TextView
+            android:id="@+id/autoLastMonthlyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/autoProblemText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/autoTurnOnButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:text="@string/auto_backup_turn_on_button" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/autoBackupNowButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:text="@string/auto_backup_now_button"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/autoChangeAccountButton"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:text="@string/auto_backup_change_account_button"
+            android:visibility="gone" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/autoTurnOffButton"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:text="@string/auto_backup_turn_off_button"
+            android:visibility="gone" />
+
+        <LinearLayout
+            android:id="@+id/autoProgressRow"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:visibility="gone">
+
+            <ProgressBar
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:importantForAccessibility="no"
+                android:indeterminate="true" />
+
+            <TextView
+                android:id="@+id/autoProgressText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/space_medium"
+                android:layout_weight="1"
+                android:accessibilityLiveRegion="polite"
+                android:text="@string/auto_backup_running"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/autoMessageText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityLiveRegion="polite"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/autoExplainText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:text="@string/auto_backup_explain"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <TextView
+            android:id="@+id/autoRestoreHelpText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:text="@string/auto_backup_restore_help"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <!-- The one-time Google Cloud steps (docs/09), with this build's package name and SHA-1. -->
+        <TextView
+            android:id="@+id/autoSetupTitle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:text="@string/auto_backup_setup_title"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Title" />
+
+        <TextView
+            android:id="@+id/autoSetupStepsText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/auto_backup_setup_steps"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <TextView
+            android:id="@+id/autoSetupPackageText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <TextView
+            android:id="@+id/autoSetupSha1Text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/auto_backup_setup_sha1_unknown"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/autoCopySha1Button"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_medium"
+            android:text="@string/auto_backup_copy_sha1_button" />
+    </LinearLayout>
+</ScrollView>

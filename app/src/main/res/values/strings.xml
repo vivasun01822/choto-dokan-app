@@ -163,7 +163,8 @@
     <string name="product_voice_list_and">%1$s আর %2$s</string>
     <string name="product_voice_not_understood">বুঝতে পারিনি। আবার বলুন, নয়তো হাতে লিখুন।</string>
     <string name="product_voice_unavailable">এই ফোনে ভয়েস চালু নেই, হাতে লিখুন</string>
-    <string name="product_voice_needs_network">এখন ভয়েস কাজ করছে না: ফোনে বাংলা অফলাইন ভাষা নামানো নেই, আর ইন্টারনেটও পাওয়া যায়নি। হাতে লিখুন।</string>
+    <string name="product_voice_needs_network">এখন ভয়েস কাজ করছে না, কারণ ইন্টারনেট পাওয়া যায়নি। ওয়াই-ফাই বা মোবাইল ডেটা চালু করে আবার চেষ্টা করুন, নয়তো হাতে লিখুন।</string>
+    <string name="product_voice_closed">ভয়েস কিছু লেখেনি। “বলে লিখুন” চলে Google দিয়ে, তাই ইন্টারনেট (ওয়াই-ফাই বা মোবাইল ডেটা) লাগে। Google যদি “Voice search isn\'t available” দেখায়, ইন্টারনেট চালু আছে কিনা দেখে আবার চাপুন। নয়তো হাতে লিখুন।</string>
     <string name="product_voice_failed">ভয়েস কাজ করেনি। আবার চেষ্টা করুন, নয়তো হাতে লিখুন।</string>
 
     <!-- Customer list (M4) -->
@@ -419,8 +420,8 @@
     <string name="pdf_sample_item_1">চাল</string>
     <string name="pdf_sample_item_2">প্লাস্টিকের বালতি</string>
     <string name="pdf_sample_item_3">সয়াবিন তেল</string>
-    <string name="settings_voice_heading">ইন্টারনেট ছাড়া বলে লেখা</string>
-    <string name="settings_voice_note">“বলে লিখুন” ফোনের Google ভয়েস দিয়ে চলে। ইন্টারনেট ছাড়া চালাতে ফোনে একবার বাংলা ভাষা নামিয়ে রাখুন: ফোনের সেটিংস → ভাষা ও ইনপুট → Google ভয়েস টাইপিং → অফলাইন স্পিচ রিকগনিশন → বাংলা (বাংলাদেশ) → ডাউনলোড। ফোনভেদে নামগুলো একটু আলাদা হতে পারে। নামানোর সময় একবার ইন্টারনেট লাগবে।</string>
+    <string name="settings_voice_heading">বলে লেখা (ভয়েস)</string>
+    <string name="settings_voice_note">“বলে লিখুন” ফোনের Google ভয়েস দিয়ে চলে, তাই সাধারণত ইন্টারনেট (ওয়াই-ফাই বা মোবাইল ডেটা) লাগে। কিছু ফোনে বাংলা অফলাইন ভাষা নামানো যায়, তখন ইন্টারনেট ছাড়াও চলে: ফোনের সেটিংস → ভাষা ও ইনপুট → Google ভয়েস টাইপিং → অফলাইন স্পিচ রিকগনিশন → বাংলা (বাংলাদেশ) → ডাউনলোড। অনেক ফোনের তালিকায় বাংলা নেই; সেসব ফোনে ইন্টারনেট চালু রাখুন।</string>
     <string name="settings_voice_button">ফোনের ভাষা ও ইনপুট সেটিংস খুলুন</string>
     <string name="settings_voice_open_failed">এই ফোনে সেটিংস খোলা গেল না। ফোনের সেটিংস অ্যাপ থেকে খুঁজে নিন।</string>
     <string name="settings_about_heading">অ্যাপের তথ্য</string>
@@ -507,4 +508,49 @@
     <string name="safety_error_unusable">আগের তথ্যের কপিটি খোলা যায়নি, তাই ফেরানো গেল না। বর্তমান তথ্য যেমন ছিল তেমনই আছে।</string>
     <string name="safety_notice_done">আগের তথ্য ফিরে এসেছে। রিস্টোরের আগে যা ছিল, সব আবার অ্যাপে আছে।</string>
     <string name="restore_notice_failed">রিস্টোর শেষ করা যায়নি, আর আগের তথ্যও পুরোপুরি ফেরানো যায়নি। ব্যাকআপ ফাইলটি দিয়ে আবার রিস্টোর করুন।</string>
+
+    <!-- Automatic Google Drive backup (ADR-19, docs/07-backup-restore.md 7.5) -->
+    <string name="title_auto_backup">Drive-এ অটো ব্যাকআপ</string>
+    <string name="auto_backup_open_button">Google Drive-এ অটো ব্যাকআপ</string>
+    <string name="auto_backup_summary_on">অটো ব্যাকআপ চালু: প্রতিদিন রাত ১২টায় Google Drive-এ (%1$s)</string>
+    <string name="auto_backup_summary_off">অটো ব্যাকআপ বন্ধ আছে</string>
+    <string name="auto_backup_status_on">অটো ব্যাকআপ চালু আছে</string>
+    <string name="auto_backup_status_off">অটো ব্যাকআপ বন্ধ আছে</string>
+    <string name="auto_backup_explain">চালু থাকলে প্রতিদিন রাত ১২টায় সব তথ্যের (ছবিসহ) একটা ব্যাকআপ আপনার Google Drive-এর "Choto Dokan backups" ফোল্ডারে যাবে। প্রতি মাসের ১ তারিখ রাত ১২টায় যাবে মাসের ব্যাকআপ; সেটা সফল হলে আগের দৈনিক ব্যাকআপগুলো মুছে যাবে (Drive-এর ট্র্যাশে যায়, ৩০ দিন ফেরানো যায়)। মাসের ব্যাকআপগুলো থেকে যাবে।
+
+রাত ১২টায় ফোন বন্ধ থাকলে বা ইন্টারনেট না থাকলে, ইন্টারনেট পেলেই ব্যাকআপ যাবে।</string>
+    <string name="auto_backup_account">Google অ্যাকাউন্ট: %1$s</string>
+    <string name="auto_backup_no_account">কোনো Google অ্যাকাউন্ট বাছা হয়নি</string>
+    <string name="auto_backup_turn_on_button">অ্যাকাউন্ট বেছে অটো ব্যাকআপ চালু করুন</string>
+    <string name="auto_backup_change_account_button">অ্যাকাউন্ট বদলান</string>
+    <string name="auto_backup_now_button">এখনই Drive-এ ব্যাকআপ নিন</string>
+    <string name="auto_backup_turn_off_button">অটো ব্যাকআপ বন্ধ করুন</string>
+    <string name="auto_backup_last_daily">শেষ দৈনিক ব্যাকআপ: %1$s</string>
+    <string name="auto_backup_last_monthly">শেষ মাসিক ব্যাকআপ: %1$s</string>
+    <string name="auto_backup_none_yet">এখনো কোনো ব্যাকআপ Drive-এ যায়নি</string>
+    <string name="auto_backup_problem">শেষ চেষ্টা (%1$s): %2$s</string>
+    <string name="auto_backup_running">Drive-এ ব্যাকআপ যাচ্ছে…</string>
+    <string name="auto_backup_connecting">Google-এর সাথে যোগাযোগ হচ্ছে…</string>
+    <string name="auto_backup_restore_help">Drive থেকে তথ্য ফেরাতে: আগের পাতায় "রিস্টোর করুন" চাপুন, তারপর বাঁ দিকের তালিকা থেকে Google Drive → Choto Dokan backups খুলে ফাইল বাছুন। সবচেয়ে নতুন ফাইলের নামে তারিখ সবচেয়ে বড়।</string>
+    <string name="auto_backup_turned_on">অটো ব্যাকআপ চালু হয়েছে। আজ রাত ১২টায় প্রথম ব্যাকআপ যাবে। এখনই একটা নিতে চাইলে "এখনই Drive-এ ব্যাকআপ নিন" চাপুন।</string>
+    <string name="auto_backup_turned_off">অটো ব্যাকআপ বন্ধ হয়েছে। Drive-এ আগে রাখা ব্যাকআপগুলো যেমন ছিল তেমনই থাকবে।</string>
+    <string name="auto_backup_queued">ব্যাকআপ শুরু হচ্ছে। ইন্টারনেট থাকলে কয়েক মিনিটের মধ্যে Drive-এ যাবে; এই পাতা বন্ধ করলেও চলবে।</string>
+    <string name="auto_backup_declined">Drive-এ রাখার অনুমতি দেওয়া হয়নি: Google-এর পাতা বন্ধ হয়ে গেছে বা Cancel চাপা হয়েছে। আবার চাপুন, সেই Gmail বাছুন আর Allow বা Continue চাপুন। Google যদি “Access blocked” বা “has not completed the Google verification process” দেখায়, নিচের ধাপ ৩-এ এই Gmail Test users-এ যোগ করুন।</string>
+    <string name="auto_backup_problem_needs_owner">Google Drive-এ রাখার অনুমতি আবার দিতে হবে। "অ্যাকাউন্ট বদলান" চেপে একই অ্যাকাউন্ট বাছুন।</string>
+    <string name="auto_backup_problem_not_set_up">এই অ্যাপের জন্য Google Drive সংযোগ এখনো তৈরি হয়নি, বা Google Cloud-এর প্যাকেজ নাম বা SHA-1 এই অ্যাপের সাথে মেলেনি। নিচের ধাপগুলো করুন। ততদিন আগের পাতার “ব্যাকআপ নিন” দিয়ে ফাইল রাখুন।</string>
+    <string name="auto_backup_problem_no_play_services">এই ফোনে Google Play সার্ভিস নেই বা কাজ করছে না, তাই Drive-এ ব্যাকআপ যেতে পারে না।</string>
+    <string name="auto_backup_problem_no_internet">ইন্টারনেট না থাকায় ব্যাকআপ Drive-এ যায়নি। ইন্টারনেট পেলে আবার চেষ্টা হবে।</string>
+    <string name="auto_backup_problem_drive_full">Google Drive-এ জায়গা নেই, তাই ব্যাকআপ যায়নি। Drive-এ জায়গা খালি করুন।</string>
+    <string name="auto_backup_problem_drive_error">Google Drive এবার ব্যাকআপ নিতে পারেনি। পরে নিজে থেকে আবার চেষ্টা হবে।</string>
+    <string name="auto_backup_problem_phone_full">ফোনে জায়গা নেই, তাই ব্যাকআপ ফাইল তৈরি করা যায়নি। জায়গা খালি করুন।</string>
+    <string name="auto_backup_problem_backup_failed">ব্যাকআপ ফাইল তৈরি করা যায়নি। আগের পাতার "ব্যাকআপ নিন" দিয়ে একবার চেষ্টা করে দেখুন।</string>
+    <string name="auto_backup_auth_failed">Google অনুমতি দিতে পারেনি। নিচের ধাপগুলো মিলিয়ে দেখুন, বিশেষ করে SHA-1, Google Drive API আর Test users।</string>
+    <string name="auto_backup_google_code">Google-এর কোড: %1$s</string>
+    <string name="auto_backup_setup_title">Google Drive সংযোগ চালুর ধাপ (একবারই করতে হয়)</string>
+    <string name="auto_backup_setup_steps">এটা Google Cloud-এ একবার করতে হয়; কম্পিউটারে করলে সহজ।\n\n১. console.cloud.google.com খুলে আপনার Gmail দিয়ে ঢুকুন। উপরে প্রজেক্টের তালিকা থেকে New project চাপুন, নাম দিন (যেমন Choto Dokan), Create চাপুন।\n\n২. APIs &amp; Services → Library-তে \"Google Drive API\" খুঁজে খুলুন, Enable চাপুন।\n\n৩. Google Auth Platform (পুরনো নাম OAuth consent screen) → Get started: অ্যাপের নাম Choto Dokan আর আপনার ইমেইল দিন, Audience-এ External বাছুন, শেষ করুন। তারপর Audience পাতার Test users-এ Add users চেপে যে Gmail দিয়ে ব্যাকআপ নেবেন সেটি যোগ করুন। (বারবার অনুমতি চাওয়া এড়াতে পরে Publish app চাপতে পারেন।)\n\n৪. Data Access → Add or remove scopes → …/auth/drive.file বেছে Update, তারপর Save চাপুন।\n\n৫. Clients → Create client → Application type: Android। নিচের প্যাকেজ নাম আর SHA-1 হুবহু বসান (SHA-1 কপি করার বোতাম নিচে আছে), Create চাপুন। কোনো ফাইল নামাতে হবে না।\n\n৬. ৫–১০ মিনিট পর এই পাতায় উপরের \"অ্যাকাউন্ট বেছে অটো ব্যাকআপ চালু করুন\" চাপুন, ধাপ ৩-এর সেই Gmail বাছুন, Google-এর পাতায় Continue/Allow চাপুন। তারপর \"এখনই Drive-এ ব্যাকআপ নিন\" চেপে দেখে নিন।</string>
+    <string name="auto_backup_setup_package">প্যাকেজ নাম: %1$s</string>
+    <string name="auto_backup_setup_sha1">SHA-1: %1$s</string>
+    <string name="auto_backup_setup_sha1_unknown">SHA-1: জানা যায়নি</string>
+    <string name="auto_backup_copy_sha1_button">SHA-1 কপি করুন</string>
+    <string name="auto_backup_sha1_copied">SHA-1 কপি হয়েছে। Google Cloud-এর Android client-এ বসিয়ে দিন।</string>
 </resources>

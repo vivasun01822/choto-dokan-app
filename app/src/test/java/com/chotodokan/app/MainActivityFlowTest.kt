@@ -138,14 +138,27 @@ class MainActivityFlowTest {
         assertTrue(SettingsStore(context).isLoggedIn())
     }
 
+    /**
+     * INTERNET is there only for the automatic Google Drive backup (ADR-19); nothing that reads
+     * the camera, microphone, files, contacts, accounts or location.
+     */
     @Test
-    fun manifest_hasNoInternetPermission() {
+    fun manifest_asksOnlyForTheAllowedPermissions() {
         val info = context.packageManager.getPackageInfo(
             context.packageName,
             PackageManager.GET_PERMISSIONS,
         )
         val requested = info.requestedPermissions.orEmpty().toList()
-        assertFalse(Manifest.permission.INTERNET in requested)
+        assertTrue(Manifest.permission.INTERNET in requested)
+        val allowed = setOf(
+            Manifest.permission.INTERNET,
+            Manifest.permission.ACCESS_NETWORK_STATE,
+            Manifest.permission.WAKE_LOCK,
+            Manifest.permission.RECEIVE_BOOT_COMPLETED,
+            Manifest.permission.FOREGROUND_SERVICE,
+            "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
+        )
+        assertEquals(emptyList<String>(), requested.filterNot { it in allowed })
     }
 
     // --- helpers ---
