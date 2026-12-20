@@ -4,6 +4,8 @@ import android.app.DatePickerDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
 import androidx.navigation.NavController
@@ -15,6 +17,9 @@ import com.chotodokan.app.data.repository.NewInvoice
 import com.chotodokan.app.data.repository.NewInvoiceLine
 import com.chotodokan.app.data.value
 import com.chotodokan.app.domain.BanglaDates
+import com.chotodokan.app.domain.report.SalesChart
+import com.chotodokan.app.ui.home.SalesChartView
+import com.google.android.material.chip.Chip
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -86,6 +91,69 @@ class ReportFlowTest {
         assertEquals("আজকের লোকসান", activity.text(R.id.todayProfitLabel))
         assertEquals("৳২৫", activity.text(R.id.todayProfitValue))
         assertEquals("৳০", activity.text(R.id.totalDueValue))
+    }
+
+    @Test
+    fun home_graph_showsTodayFirst_andAnotherDayWhenTapped() {
+        fixture()
+        val activity = launch()
+        activity.waitForCards()
+        assertEquals("বিক্রির গ্রাফ", activity.text(R.id.chartTitle))
+        assertTrue(activity.findViewById<Chip>(R.id.chartWeek).isChecked)
+        assertEquals(SalesChart.dayTitle(today, today), activity.text(R.id.chartBarTitle))
+        assertEquals("৳৩০০", activity.text(R.id.chartBarValue))
+        // ৳300 today and ৳80 two days ago; the cancelled ৳50 is left out.
+        assertEquals("৭ দিনে মোট বিক্রি ৳৩৮০", activity.text(R.id.chartTotalText))
+        val chart = activity.findViewById<SalesChartView>(R.id.chartView)
+        assertTrue(chart.contentDescription.toString().contains("${SalesChart.dayTitle(twoDaysAgo, today)}: ৳৮০"))
+
+        // The fifth of seven bars is two days ago.
+        chart.tapAt(chart.width * 4.5f / 7)
+        activity.waitForText(R.id.chartBarValue, "৳৮০")
+        assertEquals(SalesChart.dayTitle(twoDaysAgo, today), activity.text(R.id.chartBarTitle))
+        chart.tapAt(chart.width - 1f)
+        activity.waitForText(R.id.chartBarValue, "৳৩০০")
+    }
+
+    @Test
+    fun home_graph_thisMonth_andPickedDates() {
+        fixture()
+        val activity = launch()
+        activity.waitForCards()
+
+        activity.click(R.id.chartMonth)
+        val sameMonth = twoDaysAgo.month == today.month
+        activity.waitForText(R.id.chartTotalText, "এই মাসে মোট বিক্রি ${if (sameMonth) "৳৩৮০" else "৳৩০০"}")
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.chartCustomBox).visibility)
+        assertEquals("৳৩০০", activity.text(R.id.chartBarValue))
+        assertTrue(activity.findViewById<Chip>(R.id.chartMonth).isChecked)
+
+        // তারিখ বাছুন: just the day two days ago.
+        activity.click(R.id.chartCustom)
+        waitUntil { activity.findViewById<View>(R.id.chartCustomBox).visibility == View.VISIBLE }
+        activity.pickDay(R.id.chartStartButton, twoDaysAgo)
+        activity.pickDay(R.id.chartEndButton, twoDaysAgo)
+        activity.waitForText(R.id.chartEndButton, "শেষ: ${BanglaDates.day(twoDaysAgo)}")
+        assertEquals("শুরু: ${BanglaDates.day(twoDaysAgo)}", activity.text(R.id.chartStartButton))
+        activity.waitForText(R.id.chartBarValue, "৳৮০")
+        assertEquals("${SalesChart.dayTitle(twoDaysAgo, today)}: মোট বিক্রি ৳৮০", activity.text(R.id.chartTotalText))
+
+        // Back to ৭ দিন.
+        activity.click(R.id.chartWeek)
+        activity.waitForText(R.id.chartTotalText, "৭ দিনে মোট বিক্রি ৳৩৮০")
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.chartCustomBox).visibility)
+    }
+
+    @Test
+    fun home_graph_withNoSales_saysSo_andFitsTheScreen() {
+        val activity = launch()
+        activity.waitForCards()
+        assertEquals("এই সময়ে কোনো বিক্রি নেই।", activity.text(R.id.chartTotalText))
+        assertEquals("৳০", activity.text(R.id.chartBarValue))
+        val chart = activity.findViewById<SalesChartView>(R.id.chartView)
+        val screen = activity.resources.displayMetrics
+        assertTrue("graph is ${chart.width}px wide", chart.width in 1..screen.widthPixels)
+        assertTrue("graph is ${chart.height}px high", chart.height in 1..(screen.heightPixels * 0.3).toInt())
     }
 
     @Test
@@ -170,6 +238,14 @@ class ReportFlowTest {
         idle()
         assertEquals(R.id.homeFragment, activity.destination())
         return activity
+    }
+
+    private fun SalesChartView.tapAt(x: Float) {
+        val time = SystemClock.uptimeMillis()
+        val y = height / 2f
+        dispatchTouchEvent(MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, x, y, 0))
+        dispatchTouchEvent(MotionEvent.obtain(time, time + 50, MotionEvent.ACTION_UP, x, y, 0))
+        idle()
     }
 
     private fun MainActivity.waitForCards() =

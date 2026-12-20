@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModelStore
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.chotodokan.app.R
+import com.chotodokan.app.data.local.GuidePreferences
 import com.chotodokan.app.data.local.SettingsStore
 import com.chotodokan.app.data.local.ShopInfo
 import com.chotodokan.app.data.local.ShopInfoStore
@@ -17,6 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -42,6 +44,7 @@ class SettingsViewModelTest {
     private val store = ViewModelStore()
     private val settings = SettingsStore(context, dispatcher)
     private val shop = FakeShopStore()
+    private val guide = FakeGuide()
     private val events = mutableListOf<SettingsEvent>()
 
     @Before
@@ -62,7 +65,7 @@ class SettingsViewModelTest {
     ): SettingsViewModel {
         val viewModel = ViewModelProvider(
             store,
-            viewModelFactory { SettingsViewModel(settings, shop, version, handle) },
+            viewModelFactory { SettingsViewModel(settings, shop, guide, version, handle) },
         )[SettingsViewModel::class.java]
         collectors.launch { viewModel.events.collect { events.add(it) } }
         return viewModel
@@ -215,6 +218,66 @@ class SettingsViewModelTest {
 
         assertEquals(listOf<SettingsEvent>(SettingsEvent.LoggedOut), events)
         assertFalse(settings.isLoggedIn())
+    }
+
+    @Test
+    fun guideSwitch_followsTheSetting_alsoWhenATipTurnsItOff() {
+        val viewModel = viewModel()
+        assertTrue(viewModel.uiState.value.guideOn)
+        guide.setEnabled(false)
+        assertFalse(viewModel.uiState.value.guideOn)
+    }
+
+    @Test
+    fun guideSwitch_off_turnsTheTipsOff_andSaysSo() {
+        val viewModel = viewModel()
+        events.clear()
+
+        viewModel.onGuideSwitched(false)
+
+        assertFalse(guide.enabled.value)
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.ShowMessage(R.string.settings_guide_off)), events)
+    }
+
+    @Test
+    fun guideSwitch_on_showsEveryScreensTipsAgain() {
+        guide.enabled.value = false
+        guide.seen += "home"
+        val viewModel = viewModel()
+        events.clear()
+
+        viewModel.onGuideSwitched(true)
+
+        assertTrue(guide.enabled.value)
+        assertTrue(guide.seen.isEmpty())
+        assertEquals(listOf<SettingsEvent>(SettingsEvent.ShowMessage(R.string.settings_guide_on)), events)
+    }
+
+    @Test
+    fun guideSwitch_sameValue_changesNothing() {
+        val viewModel = viewModel()
+        events.clear()
+        viewModel.onGuideSwitched(true)
+        assertTrue(events.isEmpty())
+        assertEquals(0, guide.changes)
+    }
+
+    private class FakeGuide : GuidePreferences {
+        override val enabled = MutableStateFlow(true)
+        val seen = mutableSetOf<String>()
+        var changes = 0
+
+        override fun setEnabled(on: Boolean) {
+            changes++
+            enabled.value = on
+            if (on) seen.clear()
+        }
+
+        override fun isSeen(screen: String) = screen in seen
+
+        override fun markSeen(screen: String) {
+            seen += screen
+        }
     }
 
     private class FakeShopStore : ShopInfoStore {

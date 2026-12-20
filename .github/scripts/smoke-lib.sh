@@ -109,6 +109,16 @@ hide_keyboard() {
 
 screenshot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
+# Prints a picture taken with screenshot into the log as base64 PNG, for a visual check where
+# the job's files cannot be downloaded (decode the text between the BEGIN/END lines with base64 -d).
+print_screenshot() {
+  [ -s "$OUT/$1.png" ] || return 0
+  echo "=== BEGIN PNG $1.png"
+  base64 -w 0 "$OUT/$1.png"
+  echo
+  echo "=== END PNG $1.png"
+}
+
 # The window that has focus, e.g. "com.android.intentresolver/...ChooserActivity".
 focused_window() { adb shell dumpsys window | grep -m1 "mCurrentFocus" | tr -d '\r'; }
 
@@ -372,4 +382,33 @@ docs_pick() {
     sleep 2
   done
   return 1
+}
+
+# Right after logging in on a fresh install: home, or the first home tip already over it (A20; a
+# dump then lists only the tip's window). Polls for up to 30 seconds.
+wait_home_or_tip() {
+  local i
+  for i in $(seq 1 15); do
+    dump_ui
+    grep -q "resource-id=\"$PKG:id/\(bottomNav\|guideText\)\"" "$OUT/ui.xml" && return 0
+    sleep 2
+  done
+  return 1
+}
+
+# The step-by-step tips (A20) open by themselves the first time each screen opens, while they
+# are on (a fresh install has them on). guides_off waits (about 20 s at most) for a tip and presses
+# "টিপ আর দেখাবেন না", which turns them off everywhere. Fails when no tip shows.
+guides_off() {
+  local i
+  for i in $(seq 1 10); do
+    if has_id guideOffButton; then
+      tap_id "$PKG:id/guideOffButton"
+      sleep 1
+      has_id guideOffButton && fail "tip still shown after turning the tips off"
+      return 0
+    fi
+    sleep 2
+  done
+  fail "no tip shown on the first visit to home after installing"
 }

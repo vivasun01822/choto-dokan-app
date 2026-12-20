@@ -22,13 +22,16 @@ import com.chotodokan.app.ui.common.savedStateViewModelFactory
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlinx.coroutines.launch
 
-/** সেটিংস: shop details, the way to ইনভয়েস PDF, offline voice note, version and logout. Renders [SettingsViewModel] only. */
+/**
+ * সেটিংস: shop details, the way to ইনভয়েস PDF, the ধাপে ধাপে টিপ switch (A20), offline voice note,
+ * version and logout. Renders [SettingsViewModel] only.
+ */
 class SettingsFragment : Fragment(R.layout.fragment_settings) {
 
     private val viewModel: SettingsViewModel by viewModels {
         savedStateViewModelFactory { handle ->
             val store = appContainer.settingsStore
-            SettingsViewModel(store, store, appVersion(requireContext()), handle)
+            SettingsViewModel(store, store, appContainer.guideStore, appVersion(requireContext()), handle)
         }
     }
 
@@ -54,6 +57,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             val nav = findNavController()
             if (nav.currentDestination?.id == R.id.settingsFragment) nav.navigate(R.id.action_settings_to_pdf_settings)
         }
+        b.guideSwitch.setOnCheckedChangeListener { _, on -> viewModel.onGuideSwitched(on) }
         b.voiceSettingsButton.setOnClickListener { viewModel.onVoiceSettingsClicked() }
         b.logoutButton.setOnClickListener { confirmLogout() }
 
@@ -72,6 +76,8 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         b.shopPhoneLayout.error = state.phoneError?.let(::getString)
         b.saveShopButton.isEnabled = !state.isSaving
         b.versionText.text = getString(R.string.settings_version, state.versionText)
+        // Setting the same value again does not call the listener, so this never loops.
+        if (b.guideSwitch.isChecked != state.guideOn) b.guideSwitch.isChecked = state.guideOn
     }
 
     private fun handle(event: SettingsEvent) {

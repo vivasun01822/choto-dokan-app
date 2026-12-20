@@ -16,6 +16,8 @@ import com.chotodokan.app.data.inMemoryDatabase
 import com.chotodokan.app.data.value
 import com.chotodokan.app.domain.invoice.DateRange
 import com.chotodokan.app.domain.report.DayRange
+import com.chotodokan.app.domain.report.ChartPeriod
+import com.chotodokan.app.domain.report.SalesChart
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
@@ -149,6 +151,25 @@ class ReportRepositoryTest {
         assertEquals(1, after.invoiceCount) // f at 00:00 belongs to the next day
         assertEquals(99_900L, after.salesPaisa)
         assertEquals(49_900L, after.profitPaisa)
+    }
+
+    @Test
+    fun weekGraph_addsActiveInvoicesToTheirDays_cancelledAndLaterOnesLeftOut() = runTest {
+        fixture()
+        val days = SalesChart.days(ChartPeriod.WEEK, day, DayRange(day, day))
+        val sales = reports.observeSales(days.millis(zone)).first()
+        val week = SalesChart.group(sales, days, zone)
+        // a + b + c on the day; e the day before; g (two days before) was cancelled; f is the next day.
+        assertEquals(listOf(0L, 0L, 0L, 0L, 0L, 30_000L, 38_150L + 50_000 + 9_500), week.map { it.salesPaisa })
+    }
+
+    @Test
+    fun weekGraph_updatesLive_whenAnInvoiceIsCancelled() = runTest {
+        val id = sale(null, at(11, 0), listOf(line(1, 7_000, 5_000)), paid = 7_000)
+        val range = SalesChart.days(ChartPeriod.WEEK, day, DayRange(day, day)).millis(zone)
+        assertEquals(7_000L, reports.observeSales(range).first().sumOf { it.paisa })
+        invoices.cancelInvoice(id).value()
+        assertEquals(0L, reports.observeSales(range).first().sumOf { it.paisa })
     }
 
     @Test

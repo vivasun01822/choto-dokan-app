@@ -195,6 +195,8 @@ class LayoutAccessibilityTest {
         /** Tappable views whose words are set when the screen opens (the date, the quantity, the unit, the dialog's field, the picker's search box). */
         val RUNTIME_LABELS = setOf(
             "fragment_report/startDateButton",
+            "fragment_home/chartStartButton",
+            "fragment_home/chartEndButton",
             "fragment_report/endDateButton",
             "item_invoice_line/quantityButton",
             "item_unit_chip/root",

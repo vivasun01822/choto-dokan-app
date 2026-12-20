@@ -9,7 +9,8 @@
 # restart and clearing it (Milestone 9), ব্যাকআপ: a backup saved through the system save screen,
 # uninstall, install again, restore through the system file picker, and every row and photo back
 # (Milestone 10), the shop's details on সেটিংস, printed on the PDFs and brought back by a
-# restore (Milestone 11), logout.
+# restore (Milestone 11), the home graph and the step-by-step tips: shown on a first visit,
+# turned off from a tip, turned on again on সেটিংস (A20), logout.
 # The PDFs are copied to <output-dir>/pdf/ for check-pdfs.sh.
 # Usage: emulator-smoke.sh <apk> <output-dir> [fake-recognizer-apk]
 set -euo pipefail
@@ -56,9 +57,32 @@ screenshot 02-wrong-password
 log "Correct login opens home"
 start_app
 type_login "$PASSWORD"
-wait_id bottomNav || fail "home with bottom tabs not shown after login"
+wait_home_or_tip || fail "home with bottom tabs not shown after login"
 has_id loginButton && fail "login screen still shown after correct login"
+hide_keyboard   # Before the first tip opens over home.
 screenshot 03-home
+
+log "ধাপে ধাপে টিপ: home's tips one by one on the first visit, then off from a tip (A20)"
+wait_id guideText || fail "no tip on the first visit to home"
+wait_text "টিপ ১ / ৬" || fail "first tip's count not shown"
+wait_text "কিছু বিক্রি করলে এখানে চাপুন। কাস্টমার আর পণ্য বেছে ইনভয়েস তৈরি করুন।" || fail "first home tip's text not shown"
+has_text "টিপ আর দেখাবেন না" || fail "turn-off button not shown on the tip"
+screenshot 03t1-tip-new-invoice
+tap_id "$PKG:id/guideNextButton"
+wait_text "টিপ ২ / ৬" || fail "second tip not shown"
+screenshot 03t2-tip-graph
+print_screenshot 03t2-tip-graph
+tap_id "$PKG:id/guideNextButton"
+wait_text "টিপ ৩ / ৬" || fail "third tip not shown"
+screenshot 03t3-tip-today
+print_screenshot 03t3-tip-today
+guides_off
+wait_id homeRoot || fail "home not shown after turning the tips off"
+has_id guideText && fail "a tip is still showing"
+wait_id chartView || fail "home graph not shown"
+expect_texts "বিক্রির গ্রাফ" "এই সময়ে কোনো বিক্রি নেই।"
+screenshot 03t4-home-graph-empty
+print_screenshot 03t4-home-graph-empty
 
 log "Session survives restart"
 start_app
@@ -204,6 +228,21 @@ tap_id "$PKG:id/homeFragment"
 wait_id homeRoot || fail "home not shown"
 expect_texts "আজকের বিক্রি" "৳২৪০" "আজ ১টি ইনভয়েস" "আজকের লাভ" "৳৬০" "মোট বাকি" "৳১৪০"
 screenshot 25-home-cards
+print_screenshot 25-home-cards
+
+log "Home graph: এই মাস and তারিখ বাছুন (A20)"
+tap_id_scrolling "$PKG:id/chartMonth"
+wait_text "এই মাসে মোট বিক্রি ৳২৪০" || fail "this month's graph total not shown"
+screenshot 25a-home-graph-month
+print_screenshot 25a-home-graph-month
+tap_id_scrolling "$PKG:id/chartCustom"
+wait_id chartStartButton || fail "date buttons not shown for তারিখ বাছুন"
+wait_text_part "মোট বিক্রি ৳২৪০" || fail "picked dates' graph total not shown"
+screenshot 25b-home-graph-custom
+print_screenshot 25b-home-graph-custom
+tap_id_scrolling "$PKG:id/chartWeek"
+wait_text "৭ দিনে মোট বিক্রি ৳২৪০" || fail "7-day graph total not shown again"
+scroll_to_top
 
 log "Report for today"
 open_report
@@ -566,7 +605,11 @@ fi
 start_app
 wait_id loginButton || fail "login not shown after installing again"
 type_login "$PASSWORD"
-wait_id bottomNav || fail "home not shown after logging in again"
+wait_home_or_tip || fail "home not shown after logging in again"
+hide_keyboard
+# A new install has the tips on again (A20).
+guides_off
+wait_id bottomNav || fail "home not shown after turning the tips off"
 # The keyboard can stay up after logging in, and then home cannot scroll to the backup button.
 hide_keyboard
 tap_id "$PKG:id/productListFragment"
@@ -645,6 +688,21 @@ wait_id shopNameInput || fail "settings screen not shown after bringing back the
 has_text "Rahman Plastic" && fail "restored shop name still there after bringing back the safety copy"
 adb shell input keyevent 4
 wait_id homeRoot || fail "home not shown after leaving settings"
+
+log "ধাপে ধাপে টিপ: the সেটিংস switch turns the tips on again, and home shows them again (A20)"
+tap_id_scrolling "$PKG:id/settingsButton"
+wait_id shopNameInput || fail "settings screen not shown"
+tap_id_scrolling "$PKG:id/guideSwitch"
+dump_ui
+grep -o "resource-id=\"$PKG:id/guideSwitch\"[^>]*" "$OUT/ui.xml" | head -1 | grep -q 'checked="true"' \
+  || fail "tips switch not on after tapping it"
+screenshot 45-settings-tips-on
+adb shell input keyevent 4
+wait_id guideText || fail "no tip on home after turning the tips on again"
+wait_text "টিপ ১ / ৬" || fail "home tips did not start from the first again"
+screenshot 46-tip-again
+guides_off
+wait_id homeRoot || fail "home not shown after turning the tips off again"
 
 log "Logout returns to login"
 tap_id_scrolling "$PKG:id/settingsButton"

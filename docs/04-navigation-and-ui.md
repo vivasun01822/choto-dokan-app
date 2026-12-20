@@ -35,6 +35,8 @@ flowchart TD
   S --> L
 ```
 
+- Since A20, হোম has a "বিক্রির গ্রাফ" card between "নতুন ইনভয়েস" and আজকের বিক্রি: chips "৭ দিন" (default), "এই মাস" and "তারিখ বাছুন" (with "শুরু: …" and "শেষ: …" date buttons, as on রিপোর্ট), the picked bar's date and sales (the newest at first), a bar graph (tap a bar to pick it), and the period's total ("এই সময়ে কোনো বিক্রি নেই।" when there were none). Up to 31 days give a bar a day, up to 26 weeks a bar a week, longer a bar a month. The graph is a custom view drawn to the card's width; its height is kept to a share of the screen.
+- ধাপে ধাপে টিপ (A20): while the tips are on (default), the first visit to a screen darkens it and points, one view at a time, at what to do there, in a card with "টিপ ১ / ৬", the tip, "পরের টিপ" (last: "বুঝেছি") and "টিপ আর দেখাবেন না". Every screen after login has tips (`ui/guide/GuideTours.kt`). সেটিংস has the switch "টিপ দেখান" under "ধাপে ধাপে টিপ".
 - Bottom navigation has exactly four tabs, each with icon **and** text: হোম, পণ্য, ইনভয়েস, কাস্টমার.
 - Secondary screens open full-screen with a labelled back button ("← ফিরে যান") in the toolbar; system back works everywhere.
 - Login is shown only when not logged in; after login it is removed from the back stack.
@@ -50,7 +52,7 @@ flowchart TD
 ## 4.2 Screens
 | Screen | Content | Primary action |
 |---|---|---|
-| হোম | নতুন ইনভয়েস on top; cards: আজকের বিক্রি, আজকের লাভ (or লোকসান), মোট বাকি; then রিপোর্ট, সেটিংস (M8) | নতুন ইনভয়েস |
+| হোম | নতুন ইনভয়েস on top; বিক্রির গ্রাফ (A20: ৭ দিন / এই মাস / তারিখ বাছুন); cards: আজকের বিক্রি, আজকের লাভ (or লোকসান), মোট বাকি; then রিপোর্ট, সেটিংস (M8) | নতুন ইনভয়েস |
 | পণ্য list | Search box, list rows with photo (or placeholder), name, "৳১২০ / পিস"; "সরানো পণ্য দেখুন" | নতুন পণ্য |
 | পণ্য form | Photo, "ছবি তুলুন", "গ্যালারি থেকে ছবি নিন", "ছবি সরান"; name, বিক্রি দাম, কেনা দাম, unit buttons; "তালিকা থেকে সরান" (with confirmation) or "আবার তালিকায় আনুন"; "বলে লিখুন" (M7) with a hint, then a box showing "শুনেছি: “…”" and what was filled (name, বিক্রি দাম, কেনা দাম, unit) or why nothing was | সংরক্ষণ করুন |
 | ইনভয়েস list | Date filter (আজ / এই মাস / সব), rows: number and date, customer (or সাধারণ ক্রেতা), total, "বাতিল" in red | নতুন ইনভয়েস |

@@ -209,4 +209,14 @@
         <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
     </style>
+
+    <!-- ধাপে ধাপে টিপ (A20): a full-screen, see-through window; GuideOverlayView draws the dark layer. -->
+    <style name="Theme.ChotoDokan.Guide" parent="Theme.ChotoDokan">
+        <item name="android:windowIsFloating">false</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">false</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
 </resources>
