@@ -87,9 +87,11 @@ hide_keyboard   # Before the first tip opens over home.
 log "ধাপে ধাপে টিপ (A20): the first home tips at large text, then off"
 wait_id guideText || fail "no tip on the first visit to home"
 check_page tip-home-1
+print_screenshot a11y-tip-home-1
 tap_id "$PKG:id/guideNextButton"
 wait_text "টিপ ২ / ৬" || fail "second tip not shown"
 check_page tip-home-2
+print_screenshot a11y-tip-home-2
 guides_off
 wait_id bottomNav || fail "home not shown after turning the tips off"
 
@@ -119,6 +121,7 @@ wait_id homeRoot || fail "home not shown after adding the sample data"
 
 log "হোম"
 tour home
+print_screenshot a11y-home-1
 
 log "পণ্য: list, a product, the new product form"
 tap_id "$PKG:id/productListFragment"

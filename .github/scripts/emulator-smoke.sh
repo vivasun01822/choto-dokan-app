@@ -71,15 +71,18 @@ screenshot 03t1-tip-new-invoice
 tap_id "$PKG:id/guideNextButton"
 wait_text "টিপ ২ / ৬" || fail "second tip not shown"
 screenshot 03t2-tip-graph
+print_screenshot 03t2-tip-graph
 tap_id "$PKG:id/guideNextButton"
 wait_text "টিপ ৩ / ৬" || fail "third tip not shown"
 screenshot 03t3-tip-today
+print_screenshot 03t3-tip-today
 guides_off
 wait_id homeRoot || fail "home not shown after turning the tips off"
 has_id guideText && fail "a tip is still showing"
 wait_id weekChart || fail "home graph not shown"
 expect_texts "গত ৭ দিনের বিক্রি" "এই ৭ দিনে কোনো বিক্রি নেই।"
 screenshot 03t4-home-graph-empty
+print_screenshot 03t4-home-graph-empty
 
 log "Session survives restart"
 start_app
@@ -225,6 +228,7 @@ tap_id "$PKG:id/homeFragment"
 wait_id homeRoot || fail "home not shown"
 expect_texts "আজকের বিক্রি" "৳২৪০" "আজ ১টি ইনভয়েস" "আজকের লাভ" "৳৬০" "মোট বাকি" "৳১৪০"
 screenshot 25-home-cards
+print_screenshot 25-home-cards
 
 log "Report for today"
 open_report

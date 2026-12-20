@@ -109,6 +109,16 @@ hide_keyboard() {
 
 screenshot() { adb exec-out screencap -p > "$OUT/$1.png"; }
 
+# Prints a picture taken with screenshot into the log as base64 PNG, for a visual check where
+# the job's files cannot be downloaded (decode the text between the BEGIN/END lines with base64 -d).
+print_screenshot() {
+  [ -s "$OUT/$1.png" ] || return 0
+  echo "=== BEGIN PNG $1.png"
+  base64 -w 0 "$OUT/$1.png"
+  echo
+  echo "=== END PNG $1.png"
+}
+
 # The window that has focus, e.g. "com.android.intentresolver/...ChooserActivity".
 focused_window() { adb shell dumpsys window | grep -m1 "mCurrentFocus" | tr -d '\r'; }
 
