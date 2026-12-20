@@ -201,9 +201,12 @@ class DriveClientTest {
         assertKind(DriveErrorKind.DRIVE_ERROR) { client().listBackups("f") }
         answer = { Triple(200, "not json", emptyMap()) }
         assertKind(DriveErrorKind.DRIVE_ERROR) { client().listBackups("f") }
-        stop()
-        assertKind(DriveErrorKind.NETWORK) { client().listBackups("f") }
-        start() // for @After
+        // No answer at all: nothing listens on port 1. A just-closed test port is not safe here: it is
+        // in Linux's ephemeral range, so now and then the client's own socket is given that port and
+        // connects to itself (TCP self-connect), reads its own request back and sees a bad answer.
+        assertKind(DriveErrorKind.NETWORK) {
+            DriveClient("token-1", "http://127.0.0.1:1", timeoutMillis = 5_000).listBackups("f")
+        }
     }
 
     private fun assertKind(kind: DriveErrorKind, block: () -> Unit) {

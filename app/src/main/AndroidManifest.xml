@@ -12,11 +12,19 @@
 
     <!--
       Android 11+ hides other apps unless the app says what it looks for. "বলে লিখুন" (ADR-11)
-      checks that a speech recogniser exists before opening it.
+      checks that a speech recogniser exists before opening it. "কাস্টমারের নম্বরে পাঠান" (ADR-20)
+      offers WhatsApp, WhatsApp Business and the messages app only when the phone has them.
+      These are not permissions: the app only learns whether those apps are installed.
     -->
     <queries>
         <intent>
             <action android:name="android.speech.action.RECOGNIZE_SPEECH" />
+        </intent>
+        <package android:name="com.whatsapp" />
+        <package android:name="com.whatsapp.w4b" />
+        <intent>
+            <action android:name="android.intent.action.SENDTO" />
+            <data android:scheme="smsto" />
         </intent>
     </queries>
 

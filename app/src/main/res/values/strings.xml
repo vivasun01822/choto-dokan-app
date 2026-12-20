@@ -353,6 +353,21 @@
     <string name="pdf_error_failed">PDF তৈরি করা যায়নি, আবার চেষ্টা করুন</string>
     <string name="pdf_error_no_share_app">PDF পাঠানোর মতো কোনো অ্যাপ এই ফোনে নেই</string>
     <string name="pdf_error_no_print">এই ফোনে প্রিন্ট করা যায় না</string>
+
+    <!-- Send the invoice to the customer's own number (ADR-20) -->
+    <string name="send_customer_button">কাস্টমারের নম্বরে পাঠান</string>
+    <string name="send_dialog_title">কাস্টমারকে ইনভয়েস পাঠান</string>
+    <string name="send_dialog_number">নম্বর: %1$s</string>
+    <string name="send_whatsapp_button">WhatsApp-এ PDF পাঠান</string>
+    <string name="send_whatsapp_business_button">WhatsApp Business-এ PDF পাঠান</string>
+    <string name="send_sms_button">SMS-এ হিসাব পাঠান</string>
+    <string name="send_note_whatsapp">WhatsApp খুললে কাস্টমারের চ্যাটে PDF বসানো থাকবে, দেখে নিয়ে পাঠানোর বোতাম চাপুন। SMS-এ PDF যায় না, শুধু মোট, জমা আর বাকি লেখা যায়।</string>
+    <string name="send_note_no_whatsapp">এই ফোনে WhatsApp নেই, তাই PDF সরাসরি পাঠানো যাবে না। SMS-এ মোট, জমা আর বাকি লেখা যায়। PDF অন্য অ্যাপে পাঠাতে "PDF শেয়ার করুন" চাপুন।</string>
+    <string name="send_note_number_not_whatsapp">এই নম্বরে WhatsApp পাঠানো যায় না (মোবাইল নম্বর যেমন ০১৭১১২২৩৩৪৪ হতে হবে)। SMS-এ মোট, জমা আর বাকি লেখা যায়।</string>
+    <string name="send_dialog_close">বন্ধ করুন</string>
+    <string name="send_error_no_app">এই ফোনে WhatsApp বা SMS পাঠানোর অ্যাপ নেই। "PDF শেয়ার করুন" দিয়ে অন্য অ্যাপে পাঠাতে পারেন।</string>
+    <string name="send_error_open_failed">অ্যাপটি খোলা যায়নি, আবার চেষ্টা করুন</string>
+    <string name="send_sms_cancelled">এই ইনভয়েস বাতিল করা হয়েছে।</string>
     <!-- Text inside the PDF -->
     <string name="pdf_title">ইনভয়েস</string>
     <string name="pdf_cancelled_title">বাতিল ইনভয়েস</string>

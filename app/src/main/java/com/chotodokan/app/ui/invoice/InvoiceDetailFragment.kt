@@ -20,9 +20,14 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.chotodokan.app.R
+import com.chotodokan.app.databinding.DialogSendInvoiceBinding
 import com.chotodokan.app.databinding.FragmentInvoiceDetailBinding
 import com.chotodokan.app.databinding.ItemInvoiceDetailLineBinding
 import com.chotodokan.app.pdf.InvoicePrintAdapter
+import com.chotodokan.app.share.CustomerSend
+import com.chotodokan.app.share.InvoiceSmsText
+import com.chotodokan.app.share.SendApp
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.chotodokan.app.ui.common.appContainer
 import com.chotodokan.app.ui.common.savedStateViewModelFactory
 import com.chotodokan.app.ui.customer.PaymentViewModel
@@ -31,7 +36,7 @@ import java.io.File
 
 /**
  * ইনভয়েস বিস্তারিত: lines, totals, payments, the বাতিল details, "টাকা জমা", "ইনভয়েস বাতিল করুন",
- * and (M6) "PDF শেয়ার করুন" and "প্রিন্ট করুন".
+ * (M6) "PDF শেয়ার করুন" and "প্রিন্ট করুন", and (ADR-20) "কাস্টমারের নম্বরে পাঠান".
  */
 class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
 
@@ -41,7 +46,12 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
                 appContainer.invoiceRepository,
                 appContainer.customerRepository,
                 appContainer.invoicePdfMaker,
-                handle,
+                smsText = { detail ->
+                    val settings = appContainer.settingsStore
+                    InvoiceSmsText({ id, args -> getString(id, *args) })
+                        .build(detail, settings.shopInfo(), settings.pdfSettings())
+                },
+                savedState = handle,
             )
         }
     }
@@ -62,6 +72,7 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
 
         b.shareButton.setOnClickListener { viewModel.onPdfRequested(PdfPurpose.SHARE) }
         b.printButton.setOnClickListener { viewModel.onPdfRequested(PdfPurpose.PRINT) }
+        b.sendCustomerButton.setOnClickListener { showSendChoices() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -76,6 +87,69 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
             is InvoiceDetailEvent.SharePdf -> sharePdf(event.file, event.title)
             is InvoiceDetailEvent.PrintPdf -> printPdf(event.file, event.title, event.pageCount)
             is InvoiceDetailEvent.ShowMessage -> showMessage(event.message)
+            is InvoiceDetailEvent.SendWhatsApp -> sendWhatsApp(event)
+            is InvoiceDetailEvent.SendSms -> open(CustomerSend.sms(event.phone, event.text))
+        }
+    }
+
+    /**
+     * The ways this phone can send to the customer's number (ADR-20). WhatsApp needs a full
+     * mobile number; without one, or without WhatsApp, a note says why only SMS is offered.
+     */
+    private fun showSendChoices() {
+        val content = viewModel.uiState.value.content ?: return
+        val phone = content.sendPhone ?: return
+        val installed = CustomerSend.installed(requireContext().packageManager, phone)
+        val hasWhatsApp = installed.any { it != SendApp.SMS }
+        val choices = installed.filter { it == SendApp.SMS || content.whatsAppNumber != null }
+        if (choices.isEmpty()) {
+            showMessage(R.string.send_error_no_app)
+            return
+        }
+
+        val dialogBinding = DialogSendInvoiceBinding.inflate(LayoutInflater.from(requireContext()))
+        dialogBinding.sendNumberText.text = getString(R.string.send_dialog_number, content.sendPhoneText)
+        dialogBinding.sendNoteText.setText(
+            when {
+                !hasWhatsApp -> R.string.send_note_no_whatsapp
+                content.whatsAppNumber == null -> R.string.send_note_number_not_whatsapp
+                else -> R.string.send_note_whatsapp
+            },
+        )
+        val dialog = MaterialAlertDialogBuilder(requireContext())
+            .setTitle(R.string.send_dialog_title)
+            .setView(dialogBinding.root)
+            .setNegativeButton(R.string.send_dialog_close, null)
+            .create()
+        val buttons = mapOf(
+            SendApp.WHATSAPP to dialogBinding.whatsAppButton,
+            SendApp.WHATSAPP_BUSINESS to dialogBinding.whatsAppBusinessButton,
+            SendApp.SMS to dialogBinding.smsButton,
+        )
+        for ((app, button) in buttons) {
+            button.isVisible = app in choices
+            button.setOnClickListener {
+                dialog.dismiss()
+                viewModel.onSendToCustomer(app)
+            }
+        }
+        dialog.show()
+    }
+
+    /** WhatsApp opens the customer's chat with the PDF attached; the owner presses Send there. */
+    private fun sendWhatsApp(event: InvoiceDetailEvent.SendWhatsApp) {
+        val context = requireContext()
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", event.file)
+        open(CustomerSend.whatsApp(event.app, uri, event.title, event.jid))
+    }
+
+    private fun open(intent: Intent) {
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            showMessage(R.string.send_error_open_failed)
+        } catch (e: SecurityException) {
+            showMessage(R.string.send_error_open_failed)
         }
     }
 
@@ -129,6 +203,8 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
         b.pdfButtons.isVisible = content != null
         b.shareButton.isEnabled = !state.isMakingPdf
         b.printButton.isEnabled = !state.isMakingPdf
+        b.sendCustomerButton.isVisible = content?.sendPhone != null
+        b.sendCustomerButton.isEnabled = !state.isMakingPdf
         b.shareButton.setText(if (state.isMakingPdf) R.string.pdf_making else R.string.pdf_share_button)
         if (content == null) return
 

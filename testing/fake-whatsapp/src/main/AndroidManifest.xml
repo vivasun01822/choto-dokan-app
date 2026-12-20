@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Test tool only (see build.gradle.kts). Receives the invoice PDF the way WhatsApp would and logs
+  what the app sent (chat id, file type, size, whether it reads as a PDF), so the emulator check
+  can follow the whole send path of the real app.
+-->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <application
+        android:allowBackup="false"
+        android:label="Fake WhatsApp (CI)"
+        tools:ignore="MissingApplicationIcon">
+
+        <activity
+            android:name=".ReceiveActivity"
+            android:exported="true"
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="application/pdf" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>

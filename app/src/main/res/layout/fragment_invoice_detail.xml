@@ -103,6 +103,18 @@
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
                     tools:text="মোবাইল: ০১৭১১২২৩৩৪৪" />
 
+                <!--
+                  ADR-20: only when there is a number to send to. Up here, next to the customer, so
+                  it is the first thing seen after saving; the bottom bar keeps the PDF buttons.
+                -->
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/sendCustomerButton"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:text="@string/send_customer_button"
+                    android:visibility="gone" />
+
                 <LinearLayout
                     android:id="@+id/linesContainer"
                     android:layout_width="match_parent"
