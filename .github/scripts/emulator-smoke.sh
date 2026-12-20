@@ -202,8 +202,9 @@ if wait_id smsButton; then
   wait_focus 'messaging' || fail "messages app not opened"
   sleep 2
   screenshot 12c-send-sms
-  adb shell dumpsys activity activities > "$OUT/activities-sms.txt"
-  grep -m2 -E "act=android.intent.action.SENDTO dat=smsto" "$OUT/activities-sms.txt" \
+  # Android logs every activity start; the number itself is masked there ("smsto:xxx…").
+  adb logcat -d > "$OUT/logcat-sms.txt" || true
+  grep -m2 -E "START u0 \{act=android.intent.action.SENDTO dat=smsto:" "$OUT/logcat-sms.txt" \
     || fail "messages app not opened with an smsto: address"
   # The messages app's own screen differs by version; log whether it shows the number and the text.
   dump_ui
