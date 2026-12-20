@@ -135,7 +135,10 @@ class SalesChartView @JvmOverloads constructor(
                 val isPicked = i == selected
                 labelPaint.typeface = if (isPicked) bold else regular
                 labelPaint.color = if (isPicked) primary else ContextCompat.getColor(context, R.color.text_secondary)
-                canvas.drawText(bar.label, center, baseline + dp(LABEL_GAP_DP) - labelPaint.fontMetrics.ascent, labelPaint)
+                // Kept inside the graph, so the first and last labels ("আজ") are never cut at the edge.
+                val half = labelPaint.measureText(bar.label) / 2
+                val x = center.coerceIn(left + half, max(left + half, right - half))
+                canvas.drawText(bar.label, x, baseline + dp(LABEL_GAP_DP) - labelPaint.fontMetrics.ascent, labelPaint)
             }
         }
     }
