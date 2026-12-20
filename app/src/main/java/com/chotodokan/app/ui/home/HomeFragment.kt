@@ -64,6 +64,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             pickDay(R.string.report_pick_end_title, viewModel.customDays().end, viewModel::onEndPicked)
         }
 
+        // The date buttons say their days from the start, before the numbers have loaded.
+        showCustomDays(binding)
+
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { state -> render(binding, state) }
@@ -84,6 +87,12 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
             viewModel.today().plusDays(1).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli() - 1
         dialog.setTitle(title)
         dialog.show()
+    }
+
+    private fun showCustomDays(b: FragmentHomeBinding) {
+        val custom = viewModel.customDays()
+        b.chartStartButton.text = getString(R.string.report_start_button, ReportViewModel.dayText(custom.start))
+        b.chartEndButton.text = getString(R.string.report_end_button, ReportViewModel.dayText(custom.end))
     }
 
     private fun render(b: FragmentHomeBinding, state: HomeUiState) {
@@ -113,9 +122,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         }
         if (b.chartPeriodGroup.checkedChipId != chipId) b.chartPeriodGroup.check(chipId)
         b.chartCustomBox.isVisible = state.chartPeriod == ChartPeriod.CUSTOM
-        val custom = viewModel.customDays()
-        b.chartStartButton.text = getString(R.string.report_start_button, ReportViewModel.dayText(custom.start))
-        b.chartEndButton.text = getString(R.string.report_end_button, ReportViewModel.dayText(custom.end))
+        showCustomDays(b)
         b.chartView.setBars(chart.bars, chart.selected)
         b.chartView.contentDescription = getString(R.string.home_chart_description, chart.description)
         b.chartBarTitle.text = chart.selectedTitle
