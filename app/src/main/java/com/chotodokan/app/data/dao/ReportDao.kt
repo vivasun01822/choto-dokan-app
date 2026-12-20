@@ -3,6 +3,7 @@ package com.chotodokan.app.data.dao
 import androidx.room.Dao
 import androidx.room.Query
 import com.chotodokan.app.data.entity.ReportTotals
+import com.chotodokan.app.domain.report.DatedAmount
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -20,6 +21,14 @@ interface ReportDao {
 
     @Query(TOTALS_QUERY)
     suspend fun getTotals(fromInclusive: Long, toExclusive: Long): ReportTotals
+
+    /**
+     * Date and total after discount of each active invoice in the range, for the home graph (A20).
+     * The days are worked out in Kotlin, in the phone's time zone. A week has few enough invoices
+     * that one row each is cheap; the `invoice_date` index finds them.
+     */
+    @Query("SELECT invoice_date AS atMillis, total_paisa AS paisa FROM invoices WHERE $ACTIVE_IN_RANGE")
+    fun observeSales(fromInclusive: Long, toExclusive: Long): Flow<List<DatedAmount>>
 
     companion object {
         const val ACTIVE_IN_RANGE =

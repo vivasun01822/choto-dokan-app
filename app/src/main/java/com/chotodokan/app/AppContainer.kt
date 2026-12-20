@@ -9,6 +9,7 @@ import com.chotodokan.app.data.drive.DriveAuthorizer
 import com.chotodokan.app.data.drive.DriveClient
 import com.chotodokan.app.data.drive.GoogleDriveAuthorizer
 import com.chotodokan.app.data.local.AutoBackupStore
+import com.chotodokan.app.data.local.GuideStore
 import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.local.SettingsStore
 import com.chotodokan.app.data.repository.BackupOperations
@@ -35,6 +36,9 @@ class AppContainer(context: Context) {
     val settingsStore: SettingsStore by lazy { SettingsStore(appContext) }
 
     val authValidator: AuthValidator by lazy { AuthValidator() }
+
+    /** Whether the step-by-step tips are on and which screens have shown them (A20). */
+    val guideStore: GuideStore by lazy { GuideStore(appContext) }
 
     val database: AppDatabase by lazy { AppDatabase.create(appContext) }
 

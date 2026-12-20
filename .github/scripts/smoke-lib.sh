@@ -373,3 +373,20 @@ docs_pick() {
   done
   return 1
 }
+
+# The step-by-step tips (A20) open by themselves the first time each screen opens, while they
+# are on (a fresh install has them on). guides_off waits (about 20 s at most) for a tip and presses
+# "টিপ আর দেখাবেন না", which turns them off everywhere. Fails when no tip shows.
+guides_off() {
+  local i
+  for i in $(seq 1 10); do
+    if has_id guideOffButton; then
+      tap_id "$PKG:id/guideOffButton"
+      sleep 1
+      has_id guideOffButton && fail "tip still shown after turning the tips off"
+      return 0
+    fi
+    sleep 2
+  done
+  fail "no tip shown on the first visit to home after installing"
+}

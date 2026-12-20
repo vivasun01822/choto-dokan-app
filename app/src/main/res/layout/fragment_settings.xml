@@ -129,6 +129,35 @@
             android:layout_marginTop="@dimen/space_small"
             android:text="@string/settings_pdf_button" />
 
+        <!-- ধাপে ধাপে টিপ (A20) -->
+        <TextView
+            android:id="@+id/guideHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_guide_heading"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+            tools:targetApi="28" />
+
+        <TextView
+            android:id="@+id/guideHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_guide_hint"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/guideSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:checked="true"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/settings_guide_switch"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
         <!-- ইন্টারনেট ছাড়া বলে লেখা (risk R1) -->
         <TextView
             android:layout_width="match_parent"

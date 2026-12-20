@@ -4,6 +4,7 @@ import com.chotodokan.app.data.dao.ReportDao
 import com.chotodokan.app.data.db.AppDatabase
 import com.chotodokan.app.data.entity.ReportTotals
 import com.chotodokan.app.domain.invoice.DateRange
+import com.chotodokan.app.domain.report.DatedAmount
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -21,4 +22,8 @@ class ReportRepository(
         reportDao.observeTotals(range.fromInclusive, range.toExclusive)
 
     suspend fun getTotals(range: DateRange): ReportTotals = reportDao.getTotals(range.fromInclusive, range.toExclusive)
+
+    /** Live date and total of each active invoice dated in [range] (the home graph, A20). */
+    fun observeSales(range: DateRange): Flow<List<DatedAmount>> =
+        reportDao.observeSales(range.fromInclusive, range.toExclusive)
 }

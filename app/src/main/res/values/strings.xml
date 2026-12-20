@@ -67,6 +67,11 @@
     <string name="home_report_button">রিপোর্ট</string>
     <string name="home_calculator_button">হিসাব</string>
     <string name="home_backup_button">ব্যাকআপ</string>
+    <string name="home_week_title">গত ৭ দিনের বিক্রি</string>
+    <string name="home_week_total">৭ দিনে মোট বিক্রি %1$s</string>
+    <string name="home_week_empty">এই ৭ দিনে কোনো বিক্রি নেই।</string>
+    <string name="home_week_hint">অন্য দিনের বিক্রি দেখতে গ্রাফে সেই দিনের উপর চাপুন।</string>
+    <string name="home_week_graph_description">গত ৭ দিনের বিক্রির গ্রাফ। %1$s</string>
 
     <!-- Report (M8) -->
     <string name="report_period_today">আজ</string>
@@ -553,4 +558,98 @@
     <string name="auto_backup_setup_sha1_unknown">SHA-1: জানা যায়নি</string>
     <string name="auto_backup_copy_sha1_button">SHA-1 কপি করুন</string>
     <string name="auto_backup_sha1_copied">SHA-1 কপি হয়েছে। Google Cloud-এর Android client-এ বসিয়ে দিন।</string>
+
+    <!-- ধাপে ধাপে টিপ (A20) -->
+    <string name="guide_step_count">টিপ %1$s / %2$s</string>
+    <string name="guide_next_button">পরের টিপ</string>
+    <string name="guide_done_button">বুঝেছি</string>
+    <string name="guide_off_button">টিপ আর দেখাবেন না</string>
+    <string name="guide_turned_off">টিপ বন্ধ হয়েছে। আবার চালু করতে সেটিংসে যান।</string>
+    <string name="guide_window_title">টিপ</string>
+    <string name="guide_save">সব ঠিক থাকলে এখানে চাপুন, তথ্য সেভ হবে।</string>
+
+    <string name="guide_home_new_invoice">কিছু বিক্রি করলে এখানে চাপুন। কাস্টমার আর পণ্য বেছে ইনভয়েস তৈরি করুন।</string>
+    <string name="guide_home_week">গত ৭ দিনের বিক্রি এই গ্রাফে। কোনো দিনের উপর চাপলে সেই দিনের বিক্রি উপরে দেখাবে।</string>
+    <string name="guide_home_today">আজকের বিক্রি, আজকের লাভ আর কাস্টমারদের কাছে মোট বাকি এখানে দেখবেন।</string>
+    <string name="guide_home_tabs">নিচের ঘরগুলো দিয়ে পণ্য, ইনভয়েস আর কাস্টমারের পাতায় যান। হোম চাপলে এই পাতায় ফিরবেন।</string>
+    <string name="guide_home_backup">মাঝে মাঝে ব্যাকআপ নিন, যাতে ফোন হারালে বা নষ্ট হলেও হিসাব থাকে।</string>
+    <string name="guide_home_settings">দোকানের তথ্য, ইনভয়েস PDF আর এই টিপ চালু বা বন্ধ করা যায় সেটিংসে।</string>
+
+    <string name="guide_products_new">নতুন পণ্য যোগ করতে এখানে চাপুন।</string>
+    <string name="guide_products_search">পণ্যের নাম লিখে খুঁজুন।</string>
+    <string name="guide_products_list">কোনো পণ্যে চাপলে তার নাম, দাম বা ছবি বদলাতে পারবেন।</string>
+    <string name="guide_products_archived">তালিকা থেকে সরানো পণ্য এখানে পাবেন, চাইলে আবার ফিরিয়ে আনুন।</string>
+
+    <string name="guide_product_form_voice">লিখতে না চাইলে এখানে চেপে পণ্যের নাম আর দাম মুখে বলুন।</string>
+    <string name="guide_product_form_photo">চাইলে পণ্যের ছবি তুলুন বা গ্যালারি থেকে দিন। ছবি না দিলেও চলবে।</string>
+    <string name="guide_product_form_prices">বিক্রির দাম আর কেনা দাম লিখুন। কেনা দাম থেকেই লাভ হিসাব হয়।</string>
+    <string name="guide_product_form_unit">পণ্য কীসে বিক্রি হয় বাছুন: পিস, ডজন, সেট, জোড়া বা কেজি।</string>
+
+    <string name="guide_customers_new">নতুন কাস্টমার যোগ করতে এখানে চাপুন।</string>
+    <string name="guide_customers_search">নাম বা মোবাইল নম্বর লিখে কাস্টমার খুঁজুন।</string>
+    <string name="guide_customers_list">কাস্টমারে চাপলে তার বাকি, ইনভয়েস আর টাকা জমার হিসাব দেখবেন।</string>
+
+    <string name="guide_customer_form_name">কাস্টমারের নাম লিখুন। এটা লাগবেই।</string>
+    <string name="guide_customer_form_phone">মোবাইল নম্বর দিলে পরে খুঁজে পাওয়া সহজ হয়। না থাকলে খালি রাখুন।</string>
+
+    <string name="guide_customer_detail_list">এই কাস্টমারের মোট বাকি, সব ইনভয়েস আর টাকা জমা এখানে।</string>
+    <string name="guide_customer_detail_pay">কাস্টমার বাকির টাকা দিলে এখানে চাপুন, বাকি কমে যাবে।</string>
+    <string name="guide_customer_detail_edit">নাম, মোবাইল নম্বর বা ঠিকানা বদলাতে এখানে চাপুন।</string>
+
+    <string name="guide_payment_amount">কাস্টমার কত টাকা দিলেন লিখুন।</string>
+    <string name="guide_payment_note">চাইলে একটা নোট লিখে রাখুন, যেমন বিকাশে দিলেন।</string>
+
+    <string name="guide_invoices_new">নতুন ইনভয়েস তৈরি করতে এখানে চাপুন।</string>
+    <string name="guide_invoices_filter">আজকের, এই মাসের বা সব ইনভয়েস দেখতে এখানে বাছুন।</string>
+    <string name="guide_invoices_list">ইনভয়েসে চাপলে বিস্তারিত দেখবেন, PDF পাঠাতে বা বাতিল করতে পারবেন।</string>
+
+    <string name="guide_new_invoice_customer">কাস্টমার বাছাই করুন। বাকি রাখতে হলে কাস্টমার লাগবে। নাম ছাড়া বিক্রিতে সাধারণ ক্রেতা বাছুন।</string>
+    <string name="guide_new_invoice_products">পণ্য যোগ করুন। পরে পরিমাণ আর দাম বদলাতে পারবেন।</string>
+    <string name="guide_new_invoice_discount">ছাড় দিলে টাকার অঙ্ক লিখুন। না থাকলে খালি রাখুন।</string>
+    <string name="guide_new_invoice_paid">কাস্টমার এখন কত টাকা দিলেন লিখুন। বাকিটা তার হিসাবে বাকি থাকবে।</string>
+    <string name="guide_new_invoice_create">সব মিলিয়ে দেখে এখানে চাপুন, ইনভয়েস তৈরি হবে।</string>
+
+    <string name="guide_pick_search">নাম লিখে খুঁজুন, তারপর তালিকা থেকে চাপুন।</string>
+    <string name="guide_pick_product_list">যে পণ্য বিক্রি করছেন তাতে চাপুন। ইনভয়েসে আগে থেকে থাকলে তার পরিমাণ ১ বাড়বে।</string>
+    <string name="guide_pick_walk_in">কাস্টমারের নাম না রাখলে এখানে চাপুন। তখন পুরো টাকা নিতে হবে।</string>
+    <string name="guide_pick_new_customer">কাস্টমার তালিকায় না থাকলে এখানে চেপে নতুন যোগ করুন।</string>
+
+    <string name="guide_invoice_detail_share">ইনভয়েসের PDF হোয়াটসঅ্যাপ বা অন্য অ্যাপে কাস্টমারকে পাঠান।</string>
+    <string name="guide_invoice_detail_print">প্রিন্টার থাকলে ইনভয়েস ছাপুন।</string>
+    <string name="guide_invoice_detail_pay">এই ইনভয়েসের বাকি টাকা পেলে এখানে জমা করুন।</string>
+    <string name="guide_invoice_detail_cancel">ভুল হলে ইনভয়েস বাতিল করুন। বাতিল ইনভয়েস মুছে যায় না, তবে হিসাবে ধরা হয় না।</string>
+
+    <string name="guide_invoice_cancel_reason">কেন বাতিল করছেন লিখুন, পরে মনে রাখতে সুবিধা হবে।</string>
+    <string name="guide_invoice_cancel_button">ভালো করে দেখে নিশ্চিত হলে এখানে চাপুন।</string>
+
+    <string name="guide_report_period">আজ, এই মাস বা নিজের বাছা তারিখের হিসাব দেখতে এখান থেকে বাছুন।</string>
+    <string name="guide_report_totals">বিক্রি, ছাড়, কেনা দাম, লাভ আর বাকির হিসাব এখানে।</string>
+
+    <string name="guide_calculator_keypad">বোতাম চেপে যোগ, বিয়োগ, গুণ, ভাগ করুন। = চাপলে উত্তর আসবে আর হিসাবটা জমা থাকবে।</string>
+    <string name="guide_calculator_history">আগের হিসাবগুলো এখানে দেখুন।</string>
+    <string name="guide_calculator_history_list">আগের সব হিসাব, নতুনটা সবার উপরে।</string>
+    <string name="guide_calculator_history_clear">সব হিসাব মুছে ফেলতে এখানে চাপুন।</string>
+
+    <string name="guide_backup_take">দোকানের সব তথ্য একটি ফাইলে রাখুন। ফাইলটা ফোনের বাইরে কোথাও রাখলে ভালো।</string>
+    <string name="guide_backup_auto">প্রতিদিন নিজে থেকে Google Drive-এ ব্যাকআপ রাখতে এখানে যান।</string>
+    <string name="guide_backup_restore">নতুন ফোনে বা দরকার হলে ব্যাকআপ ফাইল থেকে সব তথ্য ফিরিয়ে আনুন।</string>
+
+    <string name="guide_auto_backup_on">Google অ্যাকাউন্ট বেছে অটো ব্যাকআপ চালু করুন। প্রতিদিন রাত ১২টায় ব্যাকআপ যাবে।</string>
+    <string name="guide_auto_backup_now">এখনই একটা ব্যাকআপ Drive-এ পাঠাতে এখানে চাপুন।</string>
+    <string name="guide_auto_backup_setup">প্রথমবার Google Drive সংযোগের ধাপগুলো নিচে লেখা আছে।</string>
+
+    <string name="guide_settings_shop">দোকানের নাম, ঠিকানা আর ফোন নম্বর দিন। এগুলো ইনভয়েস PDF-এর উপরে ছাপা হবে।</string>
+    <string name="guide_settings_pdf">ইনভয়েস PDF কেমন দেখাবে, এখানে ঠিক করুন।</string>
+    <string name="guide_settings_tips">এই টিপগুলো চালু বা বন্ধ করুন এখানে।</string>
+
+    <string name="guide_pdf_paper">কাগজের মাপ বাছুন। ছোট প্রিন্টারে A5 ভালো।</string>
+    <string name="guide_pdf_show">ইনভয়েসে কী কী দেখাবে চালু বা বন্ধ করুন।</string>
+    <string name="guide_pdf_sample">সেভ করার আগে একটা নমুনা ইনভয়েস দেখে নিন।</string>
+
+    <!-- সেটিংস: টিপ (A20) -->
+    <string name="settings_guide_heading">ধাপে ধাপে টিপ</string>
+    <string name="settings_guide_hint">চালু থাকলে প্রতিটি পাতায় প্রথমবার ঢুকলে কোথায় কী করতে হয় তা ধাপে ধাপে দেখাবে।</string>
+    <string name="settings_guide_switch">টিপ দেখান</string>
+    <string name="settings_guide_on">টিপ চালু হয়েছে। প্রতিটি পাতায় আবার প্রথম থেকে দেখাবে।</string>
+    <string name="settings_guide_off">টিপ বন্ধ হয়েছে।</string>
 </resources>

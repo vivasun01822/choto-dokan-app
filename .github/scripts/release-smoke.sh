@@ -30,6 +30,8 @@ open_login
 type_login "$PASSWORD"
 wait_id bottomNav || fail "home not shown after login"
 hide_keyboard
+# The step-by-step tips (A20) start on home; turn them off from the tip.
+guides_off
 screenshot r01-home
 
 log "সেটিংস: shop details saved and shown again, version shown"

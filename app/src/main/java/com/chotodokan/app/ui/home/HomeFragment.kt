@@ -17,8 +17,8 @@ import com.chotodokan.app.ui.common.viewModelFactory
 import kotlinx.coroutines.launch
 
 /**
- * হোম (Milestone 8): cards for আজকের বিক্রি, আজকের লাভ and মোট বাকি, then the big buttons
- * নতুন ইনভয়েস, রিপোর্ট, হিসাব (M9), ব্যাকআপ (M10) and সেটিংস.
+ * হোম (Milestone 8): the গত ৭ দিনের বিক্রি graph (A20), cards for আজকের বিক্রি, আজকের লাভ and
+ * মোট বাকি, then the big buttons নতুন ইনভয়েস, রিপোর্ট, হিসাব (M9), ব্যাকআপ (M10) and সেটিংস.
  */
 class HomeFragment : Fragment(R.layout.fragment_home) {
 
@@ -44,6 +44,7 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.settingsButton.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_settings)
         }
+        binding.weekChart.onDaySelected = viewModel::onDaySelected
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -69,5 +70,16 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         val profitColor = if (state.isLoss) R.color.error_red else R.color.brand_primary
         b.todayProfitValue.setTextColor(ContextCompat.getColor(requireContext(), profitColor))
         b.totalDueValue.text = state.totalDue
+
+        val chart = state.chart
+        b.weekChart.setBars(chart.bars, chart.selected)
+        b.weekChart.contentDescription = getString(R.string.home_week_graph_description, chart.description)
+        b.weekDayTitle.text = chart.selectedTitle
+        b.weekDayValue.text = chart.selectedSales
+        b.weekTotalText.text = if (chart.isEmpty) {
+            getString(R.string.home_week_empty)
+        } else {
+            getString(R.string.home_week_total, chart.weekTotal)
+        }
     }
 }

@@ -2,7 +2,8 @@ package com.chotodokan.app
 
 import android.app.Application
 
-class ChotoDokanApp : Application() {
+/** `open` so the JVM tests can use a subclass that starts with the tips off (TestChotoDokanApp). */
+open class ChotoDokanApp : Application() {
 
     /** App-wide dependencies (ADR-03, manual DI). */
     lateinit var container: AppContainer

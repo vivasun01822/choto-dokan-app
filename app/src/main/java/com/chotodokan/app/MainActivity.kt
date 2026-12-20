@@ -8,6 +8,7 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.navigation.ui.setupWithNavController
 import com.chotodokan.app.data.local.RestoreNotice
 import com.chotodokan.app.databinding.ActivityMainBinding
+import com.chotodokan.app.ui.guide.GuideController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
@@ -16,6 +17,9 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder
 class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
+
+    /** The step-by-step tips (A20): each screen's tips the first time it opens, while they are on. */
+    private lateinit var guide: GuideController
 
     private val topLevelDestinations = setOf(
         R.id.homeFragment,
@@ -34,7 +38,10 @@ class MainActivity : AppCompatActivity() {
 
         // The graph starts on হোম so the bottom tabs always have হোম as their root.
         // Without a saved session, the login screen replaces it on a fresh start.
-        val settings = (application as ChotoDokanApp).container.settingsStore
+        val container = (application as ChotoDokanApp).container
+        val settings = container.settingsStore
+        guide = GuideController(this, container.guideStore)
+        guide.attach()
         val loggedIn = settings.isLoggedIn()
         if (savedInstanceState == null && !loggedIn) {
             navController.navigate(R.id.action_global_login)
@@ -55,9 +62,12 @@ class MainActivity : AppCompatActivity() {
             RestoreNotice.ROLLED_BACK -> R.string.restore_notice_rolled_back
             RestoreNotice.FAILED -> R.string.restore_notice_failed
         }
+        // No tips over the notice; they start once it is closed.
+        guide.paused = true
         MaterialAlertDialogBuilder(this)
             .setMessage(message)
             .setPositiveButton(R.string.dialog_ok, null)
+            .setOnDismissListener { guide.paused = false }
             .show()
     }
 

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  হোম (M8): the নতুন ইনভয়েস button on top (the most used action), cards for আজকের বিক্রি,
-  আজকের লাভ and মোট বাকি, then রিপোর্ট, হিসাব (M9), ব্যাকআপ (M10) and সেটিংস. On small screens the
-  page scrolls.
+  হোম (M8): the নতুন ইনভয়েস button on top (the most used action), the গত ৭ দিনের বিক্রি graph (A20),
+  cards for আজকের বিক্রি, আজকের লাভ and মোট বাকি, then রিপোর্ট, হিসাব (M9), ব্যাকআপ (M10) and
+  সেটিংস. The graph fills the width and keeps its height to a share of the screen; on small
+  screens the page scrolls.
 -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/homeRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -38,7 +40,73 @@
             android:orientation="vertical"
             android:visibility="gone">
 
+        <!-- গত ৭ দিনের বিক্রি (A20) -->
         <com.google.android.material.card.MaterialCardView
+            android:id="@+id/weekCard"
+            style="@style/Widget.ChotoDokan.Card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="@dimen/space_medium">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="@dimen/space_medium">
+
+                <TextView
+                    android:id="@+id/weekTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityHeading="true"
+                    android:text="@string/home_week_title"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                    tools:targetApi="28" />
+
+                <TextView
+                    android:id="@+id/weekDayTitle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    tools:text="আজ, ২০ ডিসেম্বর" />
+
+                <TextView
+                    android:id="@+id/weekDayValue"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:accessibilityLiveRegion="polite"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Amount"
+                    tools:text="৳১,২৫০" />
+
+                <com.chotodokan.app.ui.home.WeekChartView
+                    android:id="@+id/weekChart"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small" />
+
+                <TextView
+                    android:id="@+id/weekTotalText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_small"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    android:textColor="@color/text_secondary"
+                    tools:text="৭ দিনে মোট বিক্রি ৳৫,৬০০" />
+
+                <TextView
+                    android:id="@+id/weekHint"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/home_week_hint"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    android:textColor="@color/text_secondary" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/todayCard"
             style="@style/Widget.ChotoDokan.Card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content">

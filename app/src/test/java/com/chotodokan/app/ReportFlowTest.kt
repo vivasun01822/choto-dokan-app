@@ -4,6 +4,8 @@ import android.app.DatePickerDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Looper
+import android.os.SystemClock
+import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
 import androidx.navigation.NavController
@@ -15,6 +17,8 @@ import com.chotodokan.app.data.repository.NewInvoice
 import com.chotodokan.app.data.repository.NewInvoiceLine
 import com.chotodokan.app.data.value
 import com.chotodokan.app.domain.BanglaDates
+import com.chotodokan.app.domain.report.WeekSales
+import com.chotodokan.app.ui.home.WeekChartView
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -86,6 +90,39 @@ class ReportFlowTest {
         assertEquals("আজকের লোকসান", activity.text(R.id.todayProfitLabel))
         assertEquals("৳২৫", activity.text(R.id.todayProfitValue))
         assertEquals("৳০", activity.text(R.id.totalDueValue))
+    }
+
+    @Test
+    fun home_graph_showsTodayFirst_andAnotherDayWhenTapped() {
+        fixture()
+        val activity = launch()
+        activity.waitForCards()
+        assertEquals("গত ৭ দিনের বিক্রি", activity.text(R.id.weekTitle))
+        assertEquals(WeekSales.dayTitle(today, today), activity.text(R.id.weekDayTitle))
+        assertEquals("৳৩০০", activity.text(R.id.weekDayValue))
+        // ৳300 today and ৳80 two days ago; the cancelled ৳50 is left out.
+        assertEquals("৭ দিনে মোট বিক্রি ৳৩৮০", activity.text(R.id.weekTotalText))
+        val chart = activity.findViewById<WeekChartView>(R.id.weekChart)
+        assertTrue(chart.contentDescription.toString().contains("${WeekSales.dayTitle(twoDaysAgo, today)}: ৳৮০"))
+
+        // The fifth of seven bars is two days ago.
+        chart.tapAt(chart.width * 4.5f / 7)
+        activity.waitForText(R.id.weekDayValue, "৳৮০")
+        assertEquals(WeekSales.dayTitle(twoDaysAgo, today), activity.text(R.id.weekDayTitle))
+        chart.tapAt(chart.width - 1f)
+        activity.waitForText(R.id.weekDayValue, "৳৩০০")
+    }
+
+    @Test
+    fun home_graph_withNoSales_saysSo_andFitsTheScreen() {
+        val activity = launch()
+        activity.waitForCards()
+        assertEquals("এই ৭ দিনে কোনো বিক্রি নেই।", activity.text(R.id.weekTotalText))
+        assertEquals("৳০", activity.text(R.id.weekDayValue))
+        val chart = activity.findViewById<WeekChartView>(R.id.weekChart)
+        val screen = activity.resources.displayMetrics
+        assertTrue("graph is ${chart.width}px wide", chart.width in 1..screen.widthPixels)
+        assertTrue("graph is ${chart.height}px high", chart.height in 1..(screen.heightPixels * 0.3).toInt())
     }
 
     @Test
@@ -170,6 +207,14 @@ class ReportFlowTest {
         idle()
         assertEquals(R.id.homeFragment, activity.destination())
         return activity
+    }
+
+    private fun WeekChartView.tapAt(x: Float) {
+        val time = SystemClock.uptimeMillis()
+        val y = height / 2f
+        dispatchTouchEvent(MotionEvent.obtain(time, time, MotionEvent.ACTION_DOWN, x, y, 0))
+        dispatchTouchEvent(MotionEvent.obtain(time, time + 50, MotionEvent.ACTION_UP, x, y, 0))
+        idle()
     }
 
     private fun MainActivity.waitForCards() =

@@ -68,6 +68,7 @@ The home screen ("হোম") shows today's figures and the main actions.
 
 | On screen | What it means |
 |---|---|
+| "গত ৭ দিনের বিক্রি" | A bar graph of sales for today and the 6 days before. Today is picked at first; tap another day's bar to see its date and sales above the graph. The 7 days' total is under it |
 | "আজকের বিক্রি" | Today's sales after discount, with today's invoice count |
 | "আজকের লাভ" | Today's profit: sales minus cost price. Shown as "আজকের লোকসান" in red when below zero |
 | "মোট বাকি" | Total all customers owe the shop |
@@ -297,6 +298,13 @@ Changes apply to PDFs made after saving; a PDF already shared does not change.
 "নমুনা দেখুন" shows a sample invoice with your choices before saving. Tap "সংরক্ষণ করুন" to keep them.
 Leaving without saving drops the changes. The choices apply to PDFs made after saving and are included
 in backups.
+
+### Step-by-step tips ("ধাপে ধাপে টিপ")
+
+While "টিপ দেখান" is on (it is on when the app is new), the first time you open a screen it
+dims and points at one thing at a time with a short tip. Tap "পরের টিপ" for the next one and
+"বুঝেছি" on the last. Back closes that screen's tips. "টিপ আর দেখাবেন না" on any tip turns
+them off everywhere. Turning "টিপ দেখান" on again shows every screen's tips once more.
 
 ### Offline voice ("ইন্টারনেট ছাড়া বলে লেখা")
 

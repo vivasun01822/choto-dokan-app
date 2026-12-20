@@ -5,6 +5,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chotodokan.app.R
+import com.chotodokan.app.data.local.GuidePreferences
 import com.chotodokan.app.data.local.SettingsStore
 import com.chotodokan.app.data.local.ShopInfo
 import com.chotodokan.app.data.local.ShopInfoStore
@@ -34,6 +35,8 @@ data class SettingsUiState(
     val isSaving: Boolean = false,
     /** "১.০ (১)": version name and code with Bengali digits. */
     val versionText: String = "",
+    /** ধাপে ধাপে টিপ is on (A20). */
+    val guideOn: Boolean = true,
 )
 
 sealed interface SettingsEvent {
@@ -49,12 +52,14 @@ sealed interface SettingsEvent {
 }
 
 /**
- * সেটিংস (Milestone 11): the shop details printed on the invoice PDF (A17), a note on Bengali
- * voice entry without the internet (R1), the app's version, and logout (Milestone 1).
+ * সেটিংস (Milestone 11): the shop details printed on the invoice PDF (A17), the switch for the
+ * step-by-step tips (A20), a note on Bengali voice entry without the internet (R1), the app's
+ * version, and logout (Milestone 1).
  */
 class SettingsViewModel(
     private val settingsStore: SettingsStore,
     private val shopStore: ShopInfoStore,
+    private val guide: GuidePreferences,
     appVersion: AppVersion,
     private val savedState: SavedStateHandle,
 ) : ViewModel() {
@@ -68,6 +73,8 @@ class SettingsViewModel(
     val events: Flow<SettingsEvent> = _events.receiveAsFlow()
 
     init {
+        // The switch follows the setting, also when a tip's own "টিপ আর দেখাবেন না" turns it off.
+        viewModelScope.launch { guide.enabled.collect { on -> _uiState.update { it.copy(guideOn = on) } } }
         // Once per screen: after a rotation or process death the fields keep what was typed.
         if (savedState.get<Boolean>(KEY_LOADED) != true) {
             savedState[KEY_LOADED] = true
@@ -119,6 +126,13 @@ class SettingsViewModel(
                 _events.send(SettingsEvent.ShowMessage(R.string.error_save_failed))
             }
         }
+    }
+
+    /** The ধাপে ধাপে টিপ switch. Turning it on shows every screen's tips again, once each. */
+    fun onGuideSwitched(on: Boolean) {
+        if (on == guide.enabled.value) return
+        guide.setEnabled(on)
+        _events.trySend(SettingsEvent.ShowMessage(if (on) R.string.settings_guide_on else R.string.settings_guide_off))
     }
 
     fun onVoiceSettingsClicked() {
