@@ -159,12 +159,31 @@ db_copy_out() {
   mkdir -p "$OUT/db"
   adb shell am force-stop "$PKG"
   sleep 1
-  local f
-  for f in "$DB" "$DB-wal" "$DB-shm"; do
-    adb exec-out run-as "$PKG" cat "databases/$f" > "$OUT/db/$f" 2>/dev/null || true
-    [ -s "$OUT/db/$f" ] || rm -f "$OUT/db/$f"
+  # The copy is checked: every file the same size as on the phone, and SQLite's quick_check "ok".
+  # Once (API 35, 2026-12-20) the copy read as "database disk image is malformed" while the app
+  # itself ran normally, and the same step passed on the same build in the other run; so a bad
+  # copy is made again, up to three times, before the check fails.
+  local f try size ok
+  for try in 1 2 3; do
+    ok=1
+    for f in "$DB" "$DB-wal" "$DB-shm"; do
+      rm -f "$OUT/db/$f"
+      size="$(adb shell run-as "$PKG" wc -c "databases/$f" 2>/dev/null | tr -d '\r' | awk '{print $1}')"
+      [ -n "$size" ] && [ "$size" != 0 ] || continue
+      adb exec-out run-as "$PKG" cat "databases/$f" > "$OUT/db/$f" 2>/dev/null || true
+      if [ "$(wc -c < "$OUT/db/$f")" != "$size" ]; then
+        echo "copy $try of $f: $(wc -c < "$OUT/db/$f") bytes here, $size on the phone"
+        ok=0
+      fi
+    done
+    [ -s "$OUT/db/$DB" ] || ok=0
+    if [ "$ok" = 1 ] && [ "$(sqlite3 "$OUT/db/$DB" 'PRAGMA quick_check' 2>&1)" = "ok" ]; then
+      return 0
+    fi
+    echo "copy $try of the database is not usable here: $(sqlite3 "$OUT/db/$DB" 'PRAGMA quick_check' 2>&1 | head -3)"
+    sleep 2
   done
-  [ -s "$OUT/db/$DB" ] || fail "could not copy the database out of the app"
+  fail "could not copy a usable database out of the app"
 }
 db_copy_in() {
   rm -f "$OUT/db/$DB-wal" "$OUT/db/$DB-shm"
