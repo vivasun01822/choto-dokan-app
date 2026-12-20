@@ -158,6 +158,35 @@
             android:text="@string/settings_guide_switch"
             android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
+        <!-- কাস্টমারকে ইনভয়েস পাঠানো (ADR-20): SMS stays off until the owner turns it on -->
+        <TextView
+            android:id="@+id/sendHeading"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_large"
+            android:accessibilityHeading="true"
+            android:text="@string/settings_send_heading"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+            tools:targetApi="28" />
+
+        <TextView
+            android:id="@+id/sendHint"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/settings_send_hint"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+        <com.google.android.material.materialswitch.MaterialSwitch
+            android:id="@+id/smsSwitch"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:checked="false"
+            android:minHeight="@dimen/touch_target_min"
+            android:text="@string/settings_send_sms_switch"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
         <!-- ইন্টারনেট ছাড়া বলে লেখা (risk R1) -->
         <TextView
             android:layout_width="match_parent"

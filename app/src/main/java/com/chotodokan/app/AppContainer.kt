@@ -11,6 +11,7 @@ import com.chotodokan.app.data.drive.GoogleDriveAuthorizer
 import com.chotodokan.app.data.local.AutoBackupStore
 import com.chotodokan.app.data.local.GuideStore
 import com.chotodokan.app.data.local.ImageStore
+import com.chotodokan.app.data.local.SendSettingsStore
 import com.chotodokan.app.data.local.SettingsStore
 import com.chotodokan.app.data.repository.BackupOperations
 import com.chotodokan.app.data.repository.BackupRepository
@@ -39,6 +40,9 @@ class AppContainer(context: Context) {
 
     /** Whether the step-by-step tips are on and which screens have shown them (A20). */
     val guideStore: GuideStore by lazy { GuideStore(appContext) }
+
+    /** Whether "SMS-এ হিসাব পাঠান" is offered (ADR-20); off until turned on in সেটিংস. */
+    val sendSettings: SendSettingsStore by lazy { SendSettingsStore(appContext) }
 
     val database: AppDatabase by lazy { AppDatabase.create(appContext) }
 

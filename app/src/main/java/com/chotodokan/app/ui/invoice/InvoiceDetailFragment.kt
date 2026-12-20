@@ -27,6 +27,8 @@ import com.chotodokan.app.pdf.InvoicePrintAdapter
 import com.chotodokan.app.share.CustomerSend
 import com.chotodokan.app.share.InvoiceSmsText
 import com.chotodokan.app.share.SendApp
+import com.chotodokan.app.share.SendChoiceRules
+import com.chotodokan.app.share.SendNote
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.chotodokan.app.ui.common.appContainer
 import com.chotodokan.app.ui.common.savedStateViewModelFactory
@@ -93,29 +95,22 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
     }
 
     /**
-     * The ways this phone can send to the customer's number (ADR-20). WhatsApp needs a full
-     * mobile number; without one, or without WhatsApp, a note says why only SMS is offered.
+     * The ways this phone can send to the customer's number (ADR-20), from [SendChoiceRules]:
+     * WhatsApp when the phone has it and the number is a mobile number, SMS only when the owner
+     * turned it on in সেটিংস. The list always opens, so a note can say why WhatsApp is missing.
      */
     private fun showSendChoices() {
         val content = viewModel.uiState.value.content ?: return
         val phone = content.sendPhone ?: return
-        val installed = CustomerSend.installed(requireContext().packageManager, phone)
-        val hasWhatsApp = installed.any { it != SendApp.SMS }
-        val choices = installed.filter { it == SendApp.SMS || content.whatsAppNumber != null }
-        if (choices.isEmpty()) {
-            showMessage(R.string.send_error_no_app)
-            return
-        }
+        val choices = SendChoiceRules.choose(
+            installed = CustomerSend.installed(requireContext().packageManager, phone),
+            whatsAppNumber = content.whatsAppNumber,
+            smsEnabled = appContainer.sendSettings.smsEnabled.value,
+        )
 
         val dialogBinding = DialogSendInvoiceBinding.inflate(LayoutInflater.from(requireContext()))
         dialogBinding.sendNumberText.text = getString(R.string.send_dialog_number, content.sendPhoneText)
-        dialogBinding.sendNoteText.setText(
-            when {
-                !hasWhatsApp -> R.string.send_note_no_whatsapp
-                content.whatsAppNumber == null -> R.string.send_note_number_not_whatsapp
-                else -> R.string.send_note_whatsapp
-            },
-        )
+        dialogBinding.sendNoteText.text = choices.notes.joinToString(" ") { getString(noteText(it)) }
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.send_dialog_title)
             .setView(dialogBinding.root)
@@ -127,13 +122,22 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
             SendApp.SMS to dialogBinding.smsButton,
         )
         for ((app, button) in buttons) {
-            button.isVisible = app in choices
+            button.isVisible = app in choices.apps
             button.setOnClickListener {
                 dialog.dismiss()
                 viewModel.onSendToCustomer(app)
             }
         }
         dialog.show()
+    }
+
+    private fun noteText(note: SendNote): Int = when (note) {
+        SendNote.WHATSAPP_READY -> R.string.send_note_whatsapp
+        SendNote.WHATSAPP_ACCOUNT_UNKNOWN -> R.string.send_note_whatsapp_account
+        SendNote.NO_WHATSAPP_APP -> R.string.send_note_no_whatsapp
+        SendNote.NOT_A_MOBILE_NUMBER -> R.string.send_note_number_not_whatsapp
+        SendNote.SMS_TEXT_ONLY -> R.string.send_note_sms
+        SendNote.USE_SHARE -> R.string.send_note_share
     }
 
     /** WhatsApp opens the customer's chat with the PDF attached; the owner presses Send there. */

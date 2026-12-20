@@ -31,7 +31,10 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
     private val viewModel: SettingsViewModel by viewModels {
         savedStateViewModelFactory { handle ->
             val store = appContainer.settingsStore
-            SettingsViewModel(store, store, appContainer.guideStore, appVersion(requireContext()), handle)
+            SettingsViewModel(
+                store, store, appContainer.guideStore, appVersion(requireContext()), handle,
+                send = appContainer.sendSettings,
+            )
         }
     }
 
@@ -58,6 +61,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
             if (nav.currentDestination?.id == R.id.settingsFragment) nav.navigate(R.id.action_settings_to_pdf_settings)
         }
         b.guideSwitch.setOnCheckedChangeListener { _, on -> viewModel.onGuideSwitched(on) }
+        b.smsSwitch.setOnCheckedChangeListener { _, on -> viewModel.onSmsSwitched(on) }
         b.voiceSettingsButton.setOnClickListener { viewModel.onVoiceSettingsClicked() }
         b.logoutButton.setOnClickListener { confirmLogout() }
 
@@ -78,6 +82,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
         b.versionText.text = getString(R.string.settings_version, state.versionText)
         // Setting the same value again does not call the listener, so this never loops.
         if (b.guideSwitch.isChecked != state.guideOn) b.guideSwitch.isChecked = state.guideOn
+        if (b.smsSwitch.isChecked != state.smsOn) b.smsSwitch.isChecked = state.smsOn
     }
 
     private fun handle(event: SettingsEvent) {

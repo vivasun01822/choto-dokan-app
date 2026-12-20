@@ -34,7 +34,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
-import org.robolectric.shadows.ShadowToast
 
 /**
  * "কাস্টমারের নম্বরে পাঠান" on ইনভয়েস বিস্তারিত (ADR-20) on the JVM, API 26 and 35: shown only
@@ -79,8 +78,8 @@ class InvoiceSendFlowTest {
         assertEquals("নম্বর: ০১৭১১০০০০০০", dialog.findViewById<TextView>(R.id.sendNumberText)!!.text.toString())
         assertTrue(dialog.visible(R.id.whatsAppButton))
         assertTrue(!dialog.visible(R.id.whatsAppBusinessButton))   // not on this phone
-        assertTrue(dialog.visible(R.id.smsButton))
-        assertEquals(context.getString(R.string.send_note_whatsapp), dialog.findViewById<TextView>(R.id.sendNoteText)!!.text.toString())
+        assertTrue(!dialog.visible(R.id.smsButton))                // SMS is off in সেটিংস by default
+        assertEquals(note(R.string.send_note_whatsapp, R.string.send_note_whatsapp_account), dialog.note())
 
         dialog.findViewById<Button>(R.id.whatsAppButton)!!.performClick()
         idle()
@@ -119,14 +118,15 @@ class InvoiceSendFlowTest {
     }
 
     @Test
-    fun sms_withoutWhatsApp_opensTheMessagesApp_withTheTotals() {
+    fun sms_turnedOnInSettings_withoutWhatsApp_opensTheMessagesApp_withTheTotals() {
         installSmsApp()
+        container.sendSettings.setSmsEnabled(true)
         sale(addCustomer("রহিম", "01711000000"))
         val activity = openOnlyInvoice()
         val dialog = openSendChoices(activity)
         assertTrue(!dialog.visible(R.id.whatsAppButton))
         assertTrue(dialog.visible(R.id.smsButton))
-        assertEquals(context.getString(R.string.send_note_no_whatsapp), dialog.findViewById<TextView>(R.id.sendNoteText)!!.text.toString())
+        assertEquals(note(R.string.send_note_no_whatsapp, R.string.send_note_sms, R.string.send_note_share), dialog.note())
 
         dialog.findViewById<Button>(R.id.smsButton)!!.performClick()
         idle()
@@ -148,10 +148,17 @@ class InvoiceSendFlowTest {
         val activity = openOnlyInvoice()
         val dialog = openSendChoices(activity)
         assertTrue(!dialog.visible(R.id.whatsAppButton))
-        assertTrue(dialog.visible(R.id.smsButton))
+        assertTrue(!dialog.visible(R.id.smsButton))   // SMS off in সেটিংস
+        assertEquals(note(R.string.send_note_number_not_whatsapp, R.string.send_note_share), dialog.note())
+        dialog.dismiss()
+
+        container.sendSettings.setSmsEnabled(true)
+        val again = openSendChoices(activity)
+        assertTrue(!again.visible(R.id.whatsAppButton))
+        assertTrue(again.visible(R.id.smsButton))
         assertEquals(
-            context.getString(R.string.send_note_number_not_whatsapp),
-            dialog.findViewById<TextView>(R.id.sendNoteText)!!.text.toString(),
+            note(R.string.send_note_number_not_whatsapp, R.string.send_note_sms, R.string.send_note_share),
+            again.note(),
         )
     }
 
@@ -176,6 +183,7 @@ class InvoiceSendFlowTest {
     @Test
     fun numberAddedAfterTheSale_isUsed_andANumberTakenOffHidesTheButton() {
         installSmsApp()
+        container.sendSettings.setSmsEnabled(true)
         val customerId = addCustomer("করিম", null)
         sale(customerId)
         runBlocking { container.customerRepository.update(customerId, "করিম", "01811000000", null).value() }
@@ -194,13 +202,15 @@ class InvoiceSendFlowTest {
     }
 
     @Test
-    fun noWhatsAppAndNoMessagesApp_saysSo_andOpensNothing() {
+    fun noWhatsAppOnThePhone_andSmsOff_saysSo_andOffersNothingToTap() {
+        installSmsApp()
         sale(addCustomer("রহিম", "01711000000"))
         val activity = openOnlyInvoice()
-        val before = ShadowDialog.getShownDialogs().size
-        activity.click(R.id.sendCustomerButton)
-        assertEquals(context.getString(R.string.send_error_no_app), ShadowToast.getTextOfLatestToast())
-        assertEquals(before, ShadowDialog.getShownDialogs().size)
+        val dialog = openSendChoices(activity)
+        assertTrue(!dialog.visible(R.id.whatsAppButton))
+        assertTrue(!dialog.visible(R.id.whatsAppBusinessButton))
+        assertTrue(!dialog.visible(R.id.smsButton))
+        assertEquals(note(R.string.send_note_no_whatsapp, R.string.send_note_share), dialog.note())
         assertNull(shadowOf(activity).peekNextStartedActivity())
     }
 
@@ -265,6 +275,10 @@ class InvoiceSendFlowTest {
         assertTrue(dialog.isShowing)
         return dialog
     }
+
+    private fun AlertDialog.note(): String = findViewById<TextView>(R.id.sendNoteText)!!.text.toString()
+
+    private fun note(vararg ids: Int): String = ids.joinToString(" ") { context.getString(it) }
 
     private fun AlertDialog.visible(id: Int): Boolean = findViewById<View>(id)!!.visibility == View.VISIBLE
 

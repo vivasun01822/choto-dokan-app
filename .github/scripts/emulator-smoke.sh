@@ -215,13 +215,66 @@ log "Share the invoice PDF"
 wait_id shareButton || fail "PDF share button not shown"
 share_pdf "invoice-$YEAR-0001.pdf" active-invoice
 
-log "Send the invoice to Rahim's number (ADR-20): SMS with the totals, then WhatsApp with the PDF"
+log "Send the invoice to Rahim's number (ADR-20): no WhatsApp yet and SMS off, then WhatsApp with the PDF, then SMS once turned on"
 wait_id sendCustomerButton || fail "send button not shown for a customer with a number"
 tap_id "$PKG:id/sendCustomerButton"
+wait_id sendNoteText || fail "send list not shown"
+has_text "নম্বর: ০১৭১১০০০০০০" || fail "send list does not show Rahim's number"
+has_id whatsAppButton && fail "WhatsApp offered on a phone without WhatsApp"
+has_id smsButton && fail "SMS offered while it is off in সেটিংস"
+wait_text_part "এই ফোনে WhatsApp নেই" || fail "send list does not say this phone has no WhatsApp"
+screenshot 12b-send-no-whatsapp
+adb shell input keyevent 4
+sleep 1
+wait_id numberText || fail "closing the send list did not return to the invoice details"
+if [ -n "$FAKE_WHATSAPP_APK" ]; then
+  adb install -r "$FAKE_WHATSAPP_APK"
+  tap_id "$PKG:id/sendCustomerButton"
+  wait_id whatsAppButton || fail "WhatsApp not offered once it is installed"
+  wait_text_part "অ্যাপ আগে থেকে জানতে পারে না" || fail "send list does not say the WhatsApp account cannot be checked"
+  has_id smsButton && fail "SMS offered while it is off in সেটিংস"
+  screenshot 12d-send-choices-whatsapp
+  tap_id "$PKG:id/whatsAppButton"
+  received=""
+  for i in $(seq 1 15); do
+    received="$(adb logcat -d -s FakeWhatsApp | grep "received" | tail -1 || true)"
+    [ -n "$received" ] && break
+    sleep 2
+  done
+  echo "$received"
+  [ -n "$received" ] || fail "WhatsApp was not opened"
+  echo "$received" | grep -q "jid=8801711000000@s.whatsapp.net" || fail "WhatsApp not given Rahim's chat"
+  echo "$received" | grep -q "type=application/pdf" || fail "WhatsApp not given a PDF"
+  echo "$received" | grep -q "invoice-$YEAR-0001.pdf" || fail "WhatsApp not given this invoice's PDF"
+  echo "$received" | grep -q "pdf=true" || fail "WhatsApp could not read the PDF"
+  echo "$received" | grep -q "error=none" || fail "WhatsApp got an error reading the PDF"
+  back_to_invoice
+  adb uninstall com.whatsapp >/dev/null || true
+else
+  echo "no fake WhatsApp APK given; skipped the WhatsApp check"
+fi
+# SMS is off until the owner turns it on in সেটিংস.
+adb shell input keyevent 4
+wait_id newInvoiceButton || fail "Back did not return to the invoice list"
+tap_id "$PKG:id/homeFragment"
+wait_id homeRoot || fail "home not shown"
+tap_id_scrolling "$PKG:id/settingsButton"
+wait_id shopNameInput || fail "settings screen not shown"
+tap_id_scrolling "$PKG:id/smsSwitch"
+dump_ui
+grep -o "resource-id=\"$PKG:id/smsSwitch\"[^>]*" "$OUT/ui.xml" | head -1 | grep -q 'checked="true"' \
+  || fail "SMS switch not on after tapping it"
+screenshot 12e-settings-sms-on
+adb shell input keyevent 4
+wait_id homeRoot || fail "home not shown after leaving settings"
+tap_id "$PKG:id/invoiceListFragment"
+wait_id newInvoiceButton || fail "invoice list not shown"
+tap_id "$PKG:id/invoiceRow"
+wait_id numberText || fail "invoice details not shown again"
+tap_id "$PKG:id/sendCustomerButton"
 if wait_id smsButton; then
-  screenshot 12b-send-choices-sms
-  has_text "নম্বর: ০১৭১১০০০০০০" || fail "send choices do not show Rahim's number"
-  has_id whatsAppButton && fail "WhatsApp offered on a phone without WhatsApp"
+  screenshot 12f-send-choices-sms
+  wait_text_part "SMS-এ PDF যায় না" || fail "send list does not say SMS carries no PDF"
   tap_id "$PKG:id/smsButton"
   wait_focus 'messaging' || fail "messages app not opened"
   sleep 2
@@ -244,33 +297,10 @@ if wait_id smsButton; then
   fi
   back_to_invoice
 else
-  # No messages app on this emulator image: the button then says so in a toast and nothing opens.
   echo "no messages app on this emulator; SMS step skipped"
-  screenshot 12b-send-no-app
-fi
-if [ -n "$FAKE_WHATSAPP_APK" ]; then
-  adb install -r "$FAKE_WHATSAPP_APK"
-  tap_id "$PKG:id/sendCustomerButton"
-  wait_id whatsAppButton || fail "WhatsApp not offered once it is installed"
-  screenshot 12d-send-choices-whatsapp
-  tap_id "$PKG:id/whatsAppButton"
-  received=""
-  for i in $(seq 1 15); do
-    received="$(adb logcat -d -s FakeWhatsApp | grep "received" | tail -1 || true)"
-    [ -n "$received" ] && break
-    sleep 2
-  done
-  echo "$received"
-  [ -n "$received" ] || fail "WhatsApp was not opened"
-  echo "$received" | grep -q "jid=8801711000000@s.whatsapp.net" || fail "WhatsApp not given Rahim's chat"
-  echo "$received" | grep -q "type=application/pdf" || fail "WhatsApp not given a PDF"
-  echo "$received" | grep -q "invoice-$YEAR-0001.pdf" || fail "WhatsApp not given this invoice's PDF"
-  echo "$received" | grep -q "pdf=true" || fail "WhatsApp could not read the PDF"
-  echo "$received" | grep -q "error=none" || fail "WhatsApp got an error reading the PDF"
-  back_to_invoice
-  adb uninstall com.whatsapp >/dev/null || true
-else
-  echo "no fake WhatsApp APK given; skipped the WhatsApp check"
+  screenshot 12f-send-no-sms-app
+  adb shell input keyevent 4
+  sleep 1
 fi
 adb shell input keyevent 4
 sleep 1

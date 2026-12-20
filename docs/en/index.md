@@ -213,10 +213,14 @@ invoice's details. It is not shown for a walk-in sale or a customer without a nu
 - "WhatsApp-এ PDF পাঠান" (or "WhatsApp Business-এ PDF পাঠান"): WhatsApp opens the customer's chat with
   the PDF attached. Check it and press WhatsApp's send button.
 - "SMS-এ হিসাব পাঠান": the messages app opens addressed to the customer, with the shop name, invoice
-  number, date, total, paid and due typed in. A text message cannot carry the PDF.
+  number, date, total, paid and due typed in. A text message cannot carry the PDF. This is off until
+  you turn on "SMS-এ হিসাব পাঠানো" in Settings.
 
-Only the apps the phone has are offered. WhatsApp needs a mobile number such as ০১৭১১২২৩৩৪৪; a land
-line gets SMS only. The app itself sends nothing: you always press send in WhatsApp or the messages app.
+Only the apps the phone has are offered, and a note says what is missing: no WhatsApp on this phone, or
+a number that is not a mobile number (such as a land line), which has no WhatsApp. The app cannot tell
+beforehand whether a mobile number has a WhatsApp account; if WhatsApp does not open the customer's
+chat, the number may not be on WhatsApp. The app itself sends nothing: you always press send in
+WhatsApp or the messages app.
 
 ## 8. Report {#report}
 
