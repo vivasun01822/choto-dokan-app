@@ -7,6 +7,7 @@ import android.graphics.RectF
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.TextView
 import com.chotodokan.app.R
 import com.chotodokan.app.domain.BanglaDigits
@@ -38,7 +39,8 @@ class GuideDialog(
     private val onEnd: (GuideEnd) -> Unit,
 ) {
     private val dialog = Dialog(activity, R.style.Theme_ChotoDokan_Guide)
-    private val overlay = LayoutInflater.from(dialog.context).inflate(R.layout.view_guide_tip, null) as GuideOverlayView
+    private val overlay = LayoutInflater.from(dialog.context)
+        .inflate(R.layout.view_guide_tip, FrameLayout(dialog.context), false) as GuideOverlayView
     private val stepText: TextView = overlay.findViewById(R.id.guideStepText)
     private val tipText: TextView = overlay.findViewById(R.id.guideText)
     private val nextButton: TextView = overlay.findViewById(R.id.guideNextButton)

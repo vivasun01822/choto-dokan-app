@@ -57,7 +57,7 @@ screenshot 02-wrong-password
 log "Correct login opens home"
 start_app
 type_login "$PASSWORD"
-wait_id bottomNav || fail "home with bottom tabs not shown after login"
+wait_home_or_tip || fail "home with bottom tabs not shown after login"
 has_id loginButton && fail "login screen still shown after correct login"
 hide_keyboard   # Before the first tip opens over home.
 screenshot 03-home
@@ -587,10 +587,11 @@ fi
 start_app
 wait_id loginButton || fail "login not shown after installing again"
 type_login "$PASSWORD"
-wait_id bottomNav || fail "home not shown after logging in again"
+wait_home_or_tip || fail "home not shown after logging in again"
 hide_keyboard
 # A new install has the tips on again (A20).
 guides_off
+wait_id bottomNav || fail "home not shown after turning the tips off"
 # The keyboard can stay up after logging in, and then home cannot scroll to the backup button.
 hide_keyboard
 tap_id "$PKG:id/productListFragment"

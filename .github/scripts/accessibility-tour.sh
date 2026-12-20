@@ -81,7 +81,7 @@ log "লগইন"
 open_login
 tour login
 type_login "$PASSWORD"
-wait_id bottomNav || fail "home not shown after login"
+wait_home_or_tip || fail "home not shown after login"
 hide_keyboard   # Before the first tip opens over home.
 
 log "ধাপে ধাপে টিপ (A20): the first home tips at large text, then off"
@@ -91,6 +91,7 @@ tap_id "$PKG:id/guideNextButton"
 wait_text "টিপ ২ / ৬" || fail "second tip not shown"
 check_page tip-home-2
 guides_off
+wait_id bottomNav || fail "home not shown after turning the tips off"
 
 log "Sample data, straight into the database: long Bengali names, a due, a 50-line invoice"
 YEAR_NOW_MS="$(( $(adb shell date +%s | tr -d '\r') * 1000 ))"

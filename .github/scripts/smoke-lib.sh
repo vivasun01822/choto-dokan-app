@@ -374,6 +374,18 @@ docs_pick() {
   return 1
 }
 
+# Right after logging in on a fresh install: home, or the first home tip already over it (A20; a
+# dump then lists only the tip's window). Polls for up to 30 seconds.
+wait_home_or_tip() {
+  local i
+  for i in $(seq 1 15); do
+    dump_ui
+    grep -q "resource-id=\"$PKG:id/\(bottomNav\|guideText\)\"" "$OUT/ui.xml" && return 0
+    sleep 2
+  done
+  return 1
+}
+
 # The step-by-step tips (A20) open by themselves the first time each screen opens, while they
 # are on (a fresh install has them on). guides_off waits (about 20 s at most) for a tip and presses
 # "টিপ আর দেখাবেন না", which turns them off everywhere. Fails when no tip shows.
