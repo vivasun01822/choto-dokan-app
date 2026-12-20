@@ -17,6 +17,8 @@ set -euo pipefail
 APK="$1"
 OUT="$2"
 FAKE_RECOGNIZER_APK="${3:-}"
+# 4th argument: testing/fake-whatsapp's APK, a stand-in WhatsApp for "কাস্টমারের নম্বরে পাঠান" (ADR-20).
+FAKE_WHATSAPP_APK="${4:-}"
 PKG="com.chotodokan.app"
 PASSWORD="123456"   # Must match AuthCredentials (see MainActivityFlowTest).
 mkdir -p "$OUT"
@@ -188,6 +190,63 @@ screenshot 12-invoice-detail
 log "Share the invoice PDF"
 wait_id shareButton || fail "PDF share button not shown"
 share_pdf "invoice-$YEAR-0001.pdf" active-invoice
+
+log "Send the invoice to Rahim's number (ADR-20): SMS with the totals, then WhatsApp with the PDF"
+wait_id sendCustomerButton || fail "send button not shown for a customer with a number"
+tap_id "$PKG:id/sendCustomerButton"
+if wait_id smsButton; then
+  screenshot 12b-send-choices-sms
+  has_text "নম্বর: ০১৭১১০০০০০০" || fail "send choices do not show Rahim's number"
+  has_id whatsAppButton && fail "WhatsApp offered on a phone without WhatsApp"
+  tap_id "$PKG:id/smsButton"
+  wait_focus 'messaging' || fail "messages app not opened"
+  sleep 2
+  screenshot 12c-send-sms
+  adb shell dumpsys activity activities > "$OUT/activities-sms.txt"
+  grep -m2 -E "act=android.intent.action.SENDTO dat=smsto" "$OUT/activities-sms.txt" \
+    || fail "messages app not opened with an smsto: address"
+  # The messages app's own screen differs by version; log whether it shows the number and the text.
+  dump_ui
+  grep -oE "(01711000000|০১৭১১০০০০০০|\+880 1711-?000000|মোট: ৳২৪০|বাকি: ৳১৪০)" "$OUT/ui.xml" | sort -u || echo "number/text not read from the messages app's screen"
+  # Leave the messages app without sending: close it, then bring the app's task back if needed.
+  msg_pkg="$(focused_window | grep -oE '[A-Za-z0-9_.]*messaging[A-Za-z0-9_.]*' | head -1 || true)"
+  echo "messages app: $msg_pkg"
+  [ -n "$msg_pkg" ] && adb shell am force-stop "$msg_pkg"
+  sleep 2
+  if ! has_id numberText; then
+    adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" >/dev/null
+    sleep 2
+  fi
+  back_to_invoice
+else
+  # No messages app on this emulator image: the button then says so in a toast and nothing opens.
+  echo "no messages app on this emulator; SMS step skipped"
+  screenshot 12b-send-no-app
+fi
+if [ -n "$FAKE_WHATSAPP_APK" ]; then
+  adb install -r "$FAKE_WHATSAPP_APK"
+  tap_id "$PKG:id/sendCustomerButton"
+  wait_id whatsAppButton || fail "WhatsApp not offered once it is installed"
+  screenshot 12d-send-choices-whatsapp
+  tap_id "$PKG:id/whatsAppButton"
+  received=""
+  for i in $(seq 1 15); do
+    received="$(adb logcat -d -s FakeWhatsApp | grep "received" | tail -1 || true)"
+    [ -n "$received" ] && break
+    sleep 2
+  done
+  echo "$received"
+  [ -n "$received" ] || fail "WhatsApp was not opened"
+  echo "$received" | grep -q "jid=8801711000000@s.whatsapp.net" || fail "WhatsApp not given Rahim's chat"
+  echo "$received" | grep -q "type=application/pdf" || fail "WhatsApp not given a PDF"
+  echo "$received" | grep -q "invoice-$YEAR-0001.pdf" || fail "WhatsApp not given this invoice's PDF"
+  echo "$received" | grep -q "pdf=true" || fail "WhatsApp could not read the PDF"
+  echo "$received" | grep -q "error=none" || fail "WhatsApp got an error reading the PDF"
+  back_to_invoice
+  adb uninstall com.whatsapp >/dev/null || true
+else
+  echo "no fake WhatsApp APK given; skipped the WhatsApp check"
+fi
 adb shell input keyevent 4
 sleep 1
 wait_id newInvoiceButton || fail "Back did not return to the invoice list"
@@ -271,6 +330,7 @@ wait_text "সাধারণ ক্রেতা" || fail "50-line invoice not i
 tap_id "$PKG:id/invoiceRow"
 wait_text "কাস্টমার: সাধারণ ক্রেতা" || fail "50-line invoice details not shown"
 screenshot 17-long-invoice
+has_id sendCustomerButton && fail "send button shown for a walk-in sale, which has no number"
 tap_id "$PKG:id/printButton"
 wait_focus 'printspooler' || fail "print screen not shown"
 sleep 4   # let the preview render the pages

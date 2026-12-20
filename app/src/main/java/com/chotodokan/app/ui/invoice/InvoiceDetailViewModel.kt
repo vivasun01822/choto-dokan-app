@@ -14,6 +14,8 @@ import com.chotodokan.app.domain.money.MoneyFormatter
 import com.chotodokan.app.pdf.InvoicePdfMaker
 import com.chotodokan.app.pdf.PdfError
 import com.chotodokan.app.pdf.PdfResult
+import com.chotodokan.app.domain.share.WhatsAppNumber
+import com.chotodokan.app.share.SendApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -60,6 +62,15 @@ data class InvoiceDetailContent(
     /** The customer who can pay towards this invoice, when "টাকা জমা" applies. */
     val payCustomerId: Long?,
     val canCancel: Boolean,
+    /**
+     * The number "কাস্টমারের নম্বরে পাঠান" sends to (ADR-20), ASCII digits: the customer's number
+     * now, or for a walk-in or removed customer the number saved with the sale. Null hides the button.
+     */
+    val sendPhone: String? = null,
+    /** [sendPhone] in Bengali digits, for the send choices. */
+    val sendPhoneText: String? = null,
+    /** [sendPhone] as WhatsApp needs it ("8801711…"), or null when WhatsApp cannot reach it. */
+    val whatsAppNumber: String? = null,
 )
 
 data class InvoiceDetailUiState(
@@ -78,6 +89,12 @@ sealed interface InvoiceDetailEvent {
     data class SharePdf(val file: File, val title: String) : InvoiceDetailEvent
     data class PrintPdf(val file: File, val title: String, val pageCount: Int) : InvoiceDetailEvent
     data class ShowMessage(@StringRes val message: Int) : InvoiceDetailEvent
+
+    /** The PDF to [app] (WhatsApp or WhatsApp Business), into the chat [jid] (ADR-20). */
+    data class SendWhatsApp(val app: SendApp, val file: File, val title: String, val jid: String) : InvoiceDetailEvent
+
+    /** The messages app, to [phone], with [text] typed in (ADR-20). */
+    data class SendSms(val phone: String, val text: String) : InvoiceDetailEvent
 }
 
 /**
@@ -90,6 +107,8 @@ class InvoiceDetailViewModel(
     private val invoiceRepository: InvoiceRepository,
     private val customerRepository: CustomerRepository,
     private val pdfMaker: InvoicePdfMaker,
+    /** The SMS text for an invoice ([com.chotodokan.app.share.InvoiceSmsText] with the saved shop and PDF choices). */
+    private val smsText: (InvoiceDetail) -> String,
     savedState: SavedStateHandle,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : ViewModel() {
@@ -97,6 +116,9 @@ class InvoiceDetailViewModel(
     val invoiceId: Long = savedState[ARG_INVOICE_ID] ?: 0L
 
     private val makingPdf = MutableStateFlow(false)
+
+    /** The invoice as last shown, for the SMS text. */
+    private var lastDetail: InvoiceDetail? = null
     private val events = Channel<InvoiceDetailEvent>(Channel.BUFFERED)
 
     /** Share sheet, print and messages, delivered once each. */
@@ -107,7 +129,8 @@ class InvoiceDetailViewModel(
             if (detail == null) {
                 InvoiceDetailUiState(isLoading = false, message = R.string.invoice_not_found)
             } else {
-                InvoiceDetailUiState(isLoading = false, content = detail.toContent(canPay(detail)))
+                lastDetail = detail
+                InvoiceDetailUiState(isLoading = false, content = detail.toContent(canPay(detail), sendPhone(detail)))
             }
         }
         .catch { emit(InvoiceDetailUiState(isLoading = false, message = R.string.error_list_failed)) }
@@ -120,16 +143,40 @@ class InvoiceDetailViewModel(
      * Makes the invoice PDF, then asks the screen to share or print it. A second tap while the
      * first PDF is still being made is ignored.
      */
-    fun onPdfRequested(purpose: PdfPurpose) {
+    fun onPdfRequested(purpose: PdfPurpose) = withPdf { result ->
+        when (purpose) {
+            PdfPurpose.SHARE -> InvoiceDetailEvent.SharePdf(result.file, result.title)
+            PdfPurpose.PRINT -> InvoiceDetailEvent.PrintPdf(result.file, result.title, result.pageCount)
+        }
+    }
+
+    /**
+     * "কাস্টমারের নম্বরে পাঠান" (ADR-20): WhatsApp gets the PDF for the customer's chat; SMS gets
+     * a short text, since a text message carries no file. Does nothing when there is no number.
+     */
+    fun onSendToCustomer(app: SendApp) {
+        val content = uiState.value.content ?: return
+        val phone = content.sendPhone ?: return
+        when (app) {
+            SendApp.SMS -> {
+                val detail = lastDetail ?: return
+                viewModelScope.launch { events.send(InvoiceDetailEvent.SendSms(phone, smsText(detail))) }
+            }
+            SendApp.WHATSAPP, SendApp.WHATSAPP_BUSINESS -> {
+                val number = content.whatsAppNumber ?: return
+                withPdf { result -> InvoiceDetailEvent.SendWhatsApp(app, result.file, result.title, WhatsAppNumber.jid(number)) }
+            }
+        }
+    }
+
+    /** Makes the PDF, then sends the event [ready] gives. A tap while a PDF is being made is ignored. */
+    private fun withPdf(ready: (PdfResult.Ready) -> InvoiceDetailEvent) {
         if (makingPdf.value) return
         makingPdf.value = true
         viewModelScope.launch {
             val event = try {
                 when (val result = pdfMaker.make(invoiceId)) {
-                    is PdfResult.Ready -> when (purpose) {
-                        PdfPurpose.SHARE -> InvoiceDetailEvent.SharePdf(result.file, result.title)
-                        PdfPurpose.PRINT -> InvoiceDetailEvent.PrintPdf(result.file, result.title, result.pageCount)
-                    }
+                    is PdfResult.Ready -> ready(result)
                     is PdfResult.Failed -> InvoiceDetailEvent.ShowMessage(messageFor(result.error))
                 }
             } finally {
@@ -137,6 +184,23 @@ class InvoiceDetailViewModel(
             }
             events.send(event)
         }
+    }
+
+    /**
+     * The number to send to: a saved customer's number as it is now (so a number added or
+     * changed after the sale is used, and a number taken off means no sending), otherwise the
+     * number saved with the sale. Walk-in sales have none.
+     */
+    private suspend fun sendPhone(detail: InvoiceDetail): String? {
+        val customerId = detail.invoice.customerId ?: return detail.invoice.customerPhoneSnapshot
+        val customer = try {
+            customerRepository.getById(customerId)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (e: Exception) {
+            null
+        }
+        return if (customer != null) customer.phone else detail.invoice.customerPhoneSnapshot
     }
 
     private fun messageFor(error: PdfError): Int = when (error) {
@@ -158,7 +222,7 @@ class InvoiceDetailViewModel(
         }
     }
 
-    private fun InvoiceDetail.toContent(canPay: Boolean): InvoiceDetailContent {
+    private fun InvoiceDetail.toContent(canPay: Boolean, sendPhone: String?): InvoiceDetailContent {
         val zone = zone()
         return InvoiceDetailContent(
             numberText = BanglaDigits.toBangla(invoice.invoiceNumber),
@@ -186,6 +250,9 @@ class InvoiceDetailViewModel(
             refundText = if (isCancelled && refundPaisa > 0) MoneyFormatter.format(refundPaisa) else null,
             payCustomerId = if (canPay) invoice.customerId else null,
             canCancel = !isCancelled,
+            sendPhone = sendPhone?.takeIf { it.isNotEmpty() },
+            sendPhoneText = sendPhone?.takeIf { it.isNotEmpty() }?.let(BanglaDigits::toBangla),
+            whatsAppNumber = WhatsAppNumber.of(sendPhone),
         )
     }
 

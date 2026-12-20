@@ -204,6 +204,19 @@ is marked "বাতিল". Long invoices continue onto more pages, numbered "�
 
 To change the paper size or what the PDF shows, see [Settings](#settings).
 
+### Send to the customer's number
+
+When the customer has a mobile number, "কাস্টমারের নম্বরে পাঠান" appears under their name on the
+invoice's details. It is not shown for a walk-in sale or a customer without a number. Tap it and pick:
+
+- "WhatsApp-এ PDF পাঠান" (or "WhatsApp Business-এ PDF পাঠান"): WhatsApp opens the customer's chat with
+  the PDF attached. Check it and press WhatsApp's send button.
+- "SMS-এ হিসাব পাঠান": the messages app opens addressed to the customer, with the shop name, invoice
+  number, date, total, paid and due typed in. A text message cannot carry the PDF.
+
+Only the apps the phone has are offered. WhatsApp needs a mobile number such as ০১৭১১২২৩৩৪৪; a land
+line gets SMS only. The app itself sends nothing: you always press send in WhatsApp or the messages app.
+
 ## 8. Report {#report}
 
 Tap "রিপোর্ট" on the home screen and choose a period:

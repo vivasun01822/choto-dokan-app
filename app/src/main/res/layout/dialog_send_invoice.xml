@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Body of "কাস্টমারের নম্বরে পাঠান" on ইনভয়েস বিস্তারিত (ADR-20): one button for each way this
+  phone can send to the customer's number. The screen hides the ways the phone does not have.
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_padding"
+    android:paddingTop="@dimen/space_small"
+    android:paddingEnd="@dimen/screen_padding">
+
+    <TextView
+        android:id="@+id/sendNumberText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/space_small"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/whatsAppButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/send_whatsapp_button" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/whatsAppBusinessButton"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:text="@string/send_whatsapp_business_button" />
+
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/smsButton"
+        style="@style/Widget.ChotoDokan.Button.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:text="@string/send_sms_button" />
+
+    <TextView
+        android:id="@+id/sendNoteText"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
+</LinearLayout>

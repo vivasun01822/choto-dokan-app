@@ -158,6 +158,20 @@ scroll_to_top
 tour invoice-cancel
 start_app
 wait_id homeRoot || fail "home not shown"
+# ADR-20: the customer's invoice has a number, so it shows "কাস্টমারের নম্বরে পাঠান" and its choices.
+tap_id "$PKG:id/invoiceListFragment"
+wait_id newInvoiceButton || fail "invoice list not shown"
+tap_match "মোহাম্মদ আব্দুর রহমান চৌধুরী" || fail "the customer's invoice is not in the list"
+wait_id numberText || fail "the customer's invoice details not shown"
+tap_id_scrolling "$PKG:id/sendCustomerButton"
+if wait_id smsButton; then
+  check_page send-choices
+  back
+else
+  echo "no messages app on this emulator; send choices not shown"
+fi
+start_app
+wait_id homeRoot || fail "home not shown"
 tap_id "$PKG:id/invoiceListFragment"
 wait_id newInvoiceButton || fail "invoice list not shown"
 tap_id "$PKG:id/newInvoiceButton"
