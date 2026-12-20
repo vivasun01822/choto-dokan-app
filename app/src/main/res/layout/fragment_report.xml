@@ -131,8 +131,13 @@
                     android:id="@+id/invoiceCountValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.25"
+                    android:layout_weight="1.4"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -157,8 +162,13 @@
                     android:id="@+id/salesValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.25"
+                    android:layout_weight="1.4"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -183,8 +193,13 @@
                     android:id="@+id/discountValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.25"
+                    android:layout_weight="1.4"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -209,8 +224,13 @@
                     android:id="@+id/costValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.25"
+                    android:layout_weight="1.4"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -235,8 +255,13 @@
                     android:id="@+id/profitValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.25"
+                    android:layout_weight="1.4"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -261,8 +286,13 @@
                     android:id="@+id/duesCreatedValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.25"
+                    android:layout_weight="1.4"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -287,8 +317,13 @@
                     android:id="@+id/duesCollectedValue"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1.25"
+                    android:layout_weight="1.4"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
