@@ -406,7 +406,8 @@ adb shell input keyevent 4
 wait_id saveButton || fail "did not return to the PDF settings after the sample"
 pull_pdf "invoice-sample.pdf" sample-a5
 tap_id "$PKG:id/saveButton"
-wait_id shopNameInput || fail "did not return to settings after saving the PDF choices"
+# সেটিংস comes back scrolled to where its ইনভয়েস PDF button was, so look for that button.
+wait_id pdfSettingsButton || fail "did not return to settings after saving the PDF choices"
 start_app
 wait_id bottomNav || fail "home not shown"
 tap_id "$PKG:id/invoiceListFragment"

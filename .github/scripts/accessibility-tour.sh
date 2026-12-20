@@ -203,7 +203,8 @@ wait_id newInvoiceButton || fail "invoice list not shown"
 found=0
 for _ in 1 2 3 4 5; do
   if tap_match "ইনভয়েস [^ ]+-০০০১ · [^\"]*"; then found=1; break; fi
-  swipe_pct 70 45 400
+  # Start the swipe on the list itself, above the fixed button and below the chips.
+  swipe_pct 60 42 400
   sleep 1
 done
 [ "$found" = 1 ] || fail "the customer's invoice is not in the list"
