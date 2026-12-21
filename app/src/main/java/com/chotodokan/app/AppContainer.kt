@@ -12,6 +12,8 @@ import com.chotodokan.app.data.local.AutoBackupStore
 import com.chotodokan.app.data.local.GuideStore
 import com.chotodokan.app.data.local.ImageStore
 import com.chotodokan.app.data.local.SendSettingsStore
+import com.chotodokan.app.share.ContactsWhatsAppChecker
+import com.chotodokan.app.share.WhatsAppAccountChecker
 import com.chotodokan.app.data.local.SettingsStore
 import com.chotodokan.app.data.repository.BackupOperations
 import com.chotodokan.app.data.repository.BackupRepository
@@ -43,6 +45,9 @@ class AppContainer(context: Context) {
 
     /** Whether "SMS-এ হিসাব পাঠান" is offered (ADR-20); off until turned on in সেটিংস. */
     val sendSettings: SendSettingsStore by lazy { SendSettingsStore(appContext) }
+
+    /** Whether a customer's number has WhatsApp, from the phone's contacts (ADR-21); a fake in tests. */
+    var whatsAppAccountChecker: WhatsAppAccountChecker by LazyVar { ContactsWhatsAppChecker(appContext) }
 
     val database: AppDatabase by lazy { AppDatabase.create(appContext) }
 

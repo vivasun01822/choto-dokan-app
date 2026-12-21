@@ -217,9 +217,16 @@ invoice's details. It is not shown for a walk-in sale or a customer without a nu
   you turn on "SMS-এ হিসাব পাঠানো" in Settings.
 
 Only the apps the phone has are offered, and a note says what is missing: no WhatsApp on this phone, or
-a number that is not a mobile number (such as a land line), which has no WhatsApp. The app cannot tell
-beforehand whether a mobile number has a WhatsApp account; if WhatsApp does not open the customer's
-chat, the number may not be on WhatsApp. The app itself sends nothing: you always press send in
+a number that is not a mobile number (such as a land line), which has no WhatsApp.
+
+Whether the number has a WhatsApp account is read from the phone's contacts. The first time, the app
+explains this and asks to see the contacts ("অনুমতি দিন" / "এখন না"); it only looks, and changes, keeps
+or sends nothing. Then:
+
+- "এই নম্বরে WhatsApp আছে।" when WhatsApp lists the number.
+- "এই নম্বরে WhatsApp অ্যাকাউন্ট নেই" as a short message, and a note, when the number is saved in the
+  contacts but WhatsApp lists no account. WhatsApp is still offered, in case the number was just saved.
+- When the number is not saved in the contacts, the app cannot tell, and the note says so. The app itself sends nothing: you always press send in
 WhatsApp or the messages app.
 
 ## 8. Report {#report}

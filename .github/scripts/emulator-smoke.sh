@@ -33,8 +33,9 @@ adb logcat -c || true
 
 log "Permissions"
 # INTERNET is allowed only for the Drive auto backup (ADR-19; the APK's list is checked in the build job).
-# Nothing that reads the owner's camera, microphone, files, contacts, accounts or location.
-if adb shell dumpsys package "$PKG" | grep -E "android.permission.(CAMERA|RECORD_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|GET_ACCOUNTS|READ_CONTACTS|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION)"; then
+# Nothing that reads the owner's camera, microphone, files, accounts or location, and nothing that
+# changes contacts. READ_CONTACTS is allowed only to look up a customer's WhatsApp account (ADR-21).
+if adb shell dumpsys package "$PKG" | grep -E "android.permission.(CAMERA|RECORD_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|GET_ACCOUNTS|WRITE_CONTACTS|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION)"; then
   fail "a permission the app must not ask for is present"
 fi
 
@@ -229,11 +230,37 @@ sleep 1
 wait_id numberText || fail "closing the send list did not return to the invoice details"
 if [ -n "$FAKE_WHATSAPP_APK" ]; then
   adb install -r "$FAKE_WHATSAPP_APK"
+  # ADR-21: the first time, the app says why it would read the contacts, then Android asks.
   tap_id "$PKG:id/sendCustomerButton"
+  wait_text_part "শুধু দেখা হয়" || fail "the app did not explain why it reads the contacts"
+  screenshot 12d-contacts-why
+  tap_id "android:id/button1"
+  allow_permission
   wait_id whatsAppButton || fail "WhatsApp not offered once it is installed"
-  wait_text_part "অ্যাপ আগে থেকে জানতে পারে না" || fail "send list does not say the WhatsApp account cannot be checked"
+  has_id contactsButton && fail "contacts still asked for after allowing them"
+  wait_text_part "কন্টাক্টে সেভ করা নেই" || fail "send list does not say Rahim is not in the contacts"
   has_id smsButton && fail "SMS offered while it is off in সেটিংস"
-  screenshot 12d-send-choices-whatsapp
+  screenshot 12e-send-not-in-contacts
+  adb shell input keyevent 4
+  sleep 1
+  wait_id numberText || fail "closing the send list did not return to the invoice details"
+  # Rahim saved in the phone's contacts, without WhatsApp: the message says there is no account.
+  RAHIM_CONTACT="$(add_contact Rahim 01711000000)"
+  echo "contact for Rahim: raw id $RAHIM_CONTACT"
+  tap_id "$PKG:id/sendCustomerButton"
+  wait_text_part "ফোনের কন্টাক্ট অনুযায়ী এই নম্বরে WhatsApp অ্যাকাউন্ট নেই" || fail "send list does not say the number has no WhatsApp"
+  has_id whatsAppButton || fail "WhatsApp no longer offered to try"
+  screenshot 12f-send-no-account
+  adb shell input keyevent 4
+  sleep 1
+  wait_id numberText || fail "closing the send list did not return to the invoice details"
+  # WhatsApp lists an account for Rahim's chat: the list says the number has WhatsApp.
+  adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:"$RAHIM_CONTACT" \
+    --bind mimetype:s:vnd.android.cursor.item/vnd.com.whatsapp.profile --bind data1:s:8801711000000@s.whatsapp.net \
+    || fail "could not add the stand-in WhatsApp row to the contact"
+  tap_id "$PKG:id/sendCustomerButton"
+  wait_text_part "এই নম্বরে WhatsApp আছে।" || fail "send list does not say the number has WhatsApp"
+  screenshot 12g-send-has-account
   tap_id "$PKG:id/whatsAppButton"
   received=""
   for i in $(seq 1 15); do

@@ -412,3 +412,40 @@ guides_off() {
   done
   fail "no tip shown on the first visit to home after installing"
 }
+
+# Android's own "allow?" window for a permission (API 26: packageinstaller, newer: permissioncontroller).
+# Taps its Allow button; when it cannot be found on screen, grants the permission with pm instead.
+allow_permission() {
+  local i bounds
+  for i in $(seq 1 10); do
+    dump_ui
+    bounds=$(grep -oE "resource-id=\"com\.android\.(packageinstaller|permissioncontroller):id/permission_allow_button\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$OUT/ui.xml" \
+      | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ') || true
+    if [ -n "$bounds" ]; then
+      screenshot permission-window
+      set -- $bounds
+      adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+      sleep 2
+      return 0
+    fi
+    sleep 2
+  done
+  echo "Android's permission window not found; granting READ_CONTACTS with pm"
+  adb shell pm grant "$PKG" android.permission.READ_CONTACTS
+}
+
+# Saves a contact with a name and a mobile number on the phone and prints its raw contact id.
+add_contact() {
+  local name="$1" number="$2" id
+  adb shell content insert --uri content://com.android.contacts/raw_contacts \
+    --bind account_type:n: --bind account_name:n: >/dev/null || fail "could not add a contact"
+  id=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id \
+    | tr -d '\r' | grep -oE "_id=[0-9]+" | tail -1 | cut -d= -f2)
+  [ -n "$id" ] || fail "could not find the new contact"
+  adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:"$id" \
+    --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:"$name" >/dev/null || fail "could not name the contact"
+  adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:"$id" \
+    --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:"$number" --bind data2:i:2 >/dev/null \
+    || fail "could not give the contact its number"
+  echo "$id"
+}

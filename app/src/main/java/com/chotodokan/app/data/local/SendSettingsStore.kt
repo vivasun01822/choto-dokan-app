@@ -15,6 +15,11 @@ interface SendPreferences {
     val smsEnabled: StateFlow<Boolean>
 
     fun setSmsEnabled(on: Boolean)
+
+    /** The app has already explained and asked once for the contacts, to look up WhatsApp (ADR-21). */
+    val contactsAsked: Boolean
+
+    fun setContactsAsked()
 }
 
 /**
@@ -34,9 +39,16 @@ class SendSettingsStore(context: Context) : SendPreferences {
         _smsEnabled.value = on
     }
 
+    override val contactsAsked: Boolean get() = prefs.getBoolean(KEY_CONTACTS_ASKED, false)
+
+    override fun setContactsAsked() {
+        prefs.edit().putBoolean(KEY_CONTACTS_ASKED, true).apply()
+    }
+
     private companion object {
         const val PREFS_NAME = "choto_dokan_send"
         const val KEY_SMS = "sms_enabled"
+        const val KEY_CONTACTS_ASKED = "contacts_asked"
     }
 }
 
@@ -46,5 +58,10 @@ class MemorySendPreferences(smsOn: Boolean = false) : SendPreferences {
     override val smsEnabled: StateFlow<Boolean> = _smsEnabled.asStateFlow()
     override fun setSmsEnabled(on: Boolean) {
         _smsEnabled.value = on
+    }
+    override var contactsAsked: Boolean = false
+        private set
+    override fun setContactsAsked() {
+        contactsAsked = true
     }
 }
