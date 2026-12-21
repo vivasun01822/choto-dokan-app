@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Light theme only: one consistent, high-contrast look for an older user. -->
+    <!--
+      Light theme only: one consistent, high-contrast look for an older user. Modern and calm:
+      white cards with rounded corners on a soft background, teal for actions, every colour role
+      set so nothing falls back to the library's purple.
+    -->
     <style name="Theme.ChotoDokan" parent="Theme.Material3.Light.NoActionBar">
         <item name="colorPrimary">@color/brand_primary</item>
         <item name="colorOnPrimary">@color/brand_on_primary</item>
@@ -9,11 +13,41 @@
         <item name="colorOnPrimaryContainer">@color/brand_on_primary_container</item>
         <item name="colorError">@color/error_red</item>
         <item name="colorOutline">@color/outline</item>
+        <item name="colorPrimaryDark">@color/brand_primary_dark</item>
+        <item name="colorSecondary">@color/brand_primary</item>
+        <item name="colorOnSecondary">@color/brand_on_primary</item>
+        <item name="colorSecondaryContainer">@color/brand_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/brand_on_secondary_container</item>
+        <item name="colorTertiary">@color/accent_amber</item>
+        <item name="colorOnTertiary">@color/brand_on_primary</item>
+        <item name="colorTertiaryContainer">@color/accent_amber_container</item>
+        <item name="colorOnTertiaryContainer">@color/text_primary</item>
+        <item name="colorErrorContainer">@color/error_container</item>
+        <item name="colorOnErrorContainer">@color/error_red</item>
+        <item name="colorOutlineVariant">@color/outline_soft</item>
         <item name="colorSurface">@color/screen_background</item>
+        <item name="colorSurfaceVariant">@color/surface_soft</item>
+        <item name="colorSurfaceContainerLowest">@color/screen_background</item>
+        <item name="colorSurfaceContainerLow">@color/screen_background</item>
+        <item name="colorSurfaceContainer">@color/screen_background</item>
+        <item name="colorSurfaceContainerHigh">@color/screen_background</item>
+        <item name="colorSurfaceContainerHighest">@color/surface_soft</item>
+        <item name="colorSurfaceBright">@color/screen_background</item>
+        <item name="colorSurfaceDim">@color/surface_soft</item>
+        <item name="colorSurfaceInverse">@color/text_primary</item>
+        <item name="colorOnSurfaceInverse">@color/screen_background</item>
+        <item name="colorPrimaryInverse">@color/brand_primary_container</item>
         <item name="colorOnSurface">@color/text_primary</item>
         <item name="colorOnSurfaceVariant">@color/text_secondary</item>
-        <item name="android:colorBackground">@color/screen_background</item>
-        <item name="android:statusBarColor">@color/brand_primary</item>
+        <item name="colorOnBackground">@color/text_primary</item>
+        <item name="android:colorBackground">@color/app_background</item>
+        <item name="android:windowBackground">@color/app_background</item>
+        <item name="android:statusBarColor">@color/brand_primary_dark</item>
+        <item name="android:navigationBarColor">@color/screen_background</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="27">true</item>
+        <!-- No tint on raised surfaces (dialogs, the tip card, the tabs): white stays white. -->
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="android:textColorHighlight">@color/brand_primary_container</item>
         <!--
           Android 15 forces edge-to-edge for targetSdk 35. Opt out so the toolbar, bottom tabs
           and keyboard behave the same on API 26 and API 35 (see docs/06-android-risks.md R16).
@@ -34,6 +68,10 @@
         <item name="textAppearanceLabelLarge">@style/TextAppearance.ChotoDokan.Button</item>
 
         <item name="materialButtonStyle">@style/Widget.ChotoDokan.Button</item>
+        <item name="materialButtonOutlinedStyle">@style/Widget.ChotoDokan.Button.Outlined</item>
+        <item name="materialCardViewStyle">@style/Widget.ChotoDokan.Card</item>
+        <item name="materialSwitchStyle">@style/Widget.ChotoDokan.Switch</item>
+        <item name="radioButtonStyle">@style/Widget.ChotoDokan.RadioButton</item>
         <item name="textInputStyle">@style/Widget.ChotoDokan.TextInputLayout</item>
         <item name="materialAlertDialogTheme">@style/ThemeOverlay.ChotoDokan.Dialog</item>
     </style>
@@ -75,21 +113,69 @@
         <item name="android:textSize">@dimen/text_amount_large</item>
     </style>
 
-    <!-- Home dashboard card (M8): soft background, outline for contrast, no shadow. -->
+    <!-- Cards (home, report, invoice details): white on the soft background, light edge, round corners. -->
     <style name="Widget.ChotoDokan.Card" parent="Widget.Material3.CardView.Outlined">
-        <item name="cardBackgroundColor">@color/surface_soft</item>
-        <item name="strokeColor">@color/outline</item>
+        <item name="cardBackgroundColor">@color/screen_background</item>
+        <item name="strokeColor">@color/outline_soft</item>
         <item name="strokeWidth">1dp</item>
-        <item name="cardCornerRadius">12dp</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- A card that stands out a little: the soft teal of the selected tab (home's today card). -->
+    <style name="Widget.ChotoDokan.Card.Accent">
+        <item name="cardBackgroundColor">@color/brand_secondary_container</item>
+        <item name="strokeColor">@color/brand_primary_container</item>
+    </style>
+
+    <!-- Home quick actions (রিপোর্ট, হিসাব, ব্যাকআপ, সেটিংস): soft teal tiles, icon over the word. -->
+    <style name="Widget.ChotoDokan.Button.Tile" parent="Widget.Material3.Button.TonalButton">
+        <item name="android:minHeight">88dp</item>
+        <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="android:textColor">@color/brand_on_secondary_container</item>
+        <item name="backgroundTint">@color/brand_secondary_container</item>
+        <item name="iconTint">@color/brand_primary</item>
+        <item name="iconSize">28dp</item>
+        <item name="iconGravity">top</item>
+        <item name="iconPadding">4dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingTop">12dp</item>
+        <item name="android:paddingBottom">12dp</item>
+        <item name="android:paddingLeft">8dp</item>
+        <item name="android:paddingRight">8dp</item>
+        <item name="android:maxLines">2</item>
+        <item name="cornerRadius">16dp</item>
+    </style>
+
+    <!-- A destructive action placed in the page (ইনভয়েস বাতিল করুন): red words and edge. -->
+    <style name="Widget.ChotoDokan.Button.Danger" parent="Widget.ChotoDokan.Button.Outlined">
+        <item name="android:textColor">@color/error_red</item>
+        <item name="strokeColor">@color/error_red</item>
+        <item name="rippleColor">@color/error_container</item>
+    </style>
+
+    <style name="Widget.ChotoDokan.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Body</item>
+    </style>
+
+    <style name="Widget.ChotoDokan.RadioButton" parent="Widget.Material3.CompoundButton.RadioButton">
+        <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="buttonTint">@color/brand_primary</item>
     </style>
 
     <!-- Large selectable chip for choosing a unit (56dp touch target, 20sp text). -->
     <style name="Widget.ChotoDokan.Chip.Choice" parent="Widget.Material3.Chip.Filter">
         <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="android:textColor">@color/chip_text</item>
         <item name="chipMinHeight">@dimen/touch_target_min</item>
         <item name="chipMinTouchTargetSize">@dimen/touch_target_min</item>
-        <item name="chipStrokeWidth">2dp</item>
+        <item name="chipStrokeWidth">1.5dp</item>
         <item name="chipStrokeColor">@color/brand_primary</item>
+        <item name="chipBackgroundColor">@color/chip_background</item>
+        <item name="checkedIconTint">@color/brand_on_primary</item>
+        <item name="chipCornerRadius">28dp</item>
     </style>
 
     <style name="TextAppearance.ChotoDokan.Button" parent="TextAppearance.Material3.LabelLarge">
@@ -112,7 +198,10 @@
         <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="cornerRadius">12dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="elevation">0dp</item>
     </style>
 
     <!-- Secondary action: outlined, still at least 56dp high. -->
@@ -121,16 +210,27 @@
         <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
-        <item name="cornerRadius">12dp</item>
-        <item name="strokeWidth">2dp</item>
+        <item name="android:paddingLeft">16dp</item>
+        <item name="android:paddingRight">16dp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="strokeWidth">1.5dp</item>
         <item name="strokeColor">@color/brand_primary</item>
+        <item name="backgroundTint">@color/screen_background</item>
     </style>
 
     <!-- Labelled back button in the toolbar ("← ফিরে যান"). -->
+    <!-- Compact, so the screen's name beside it has room even at large text on a small phone. -->
     <style name="Widget.ChotoDokan.Button.Back" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">@dimen/touch_target_min</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
         <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="android:textSize">@dimen/text_body</item>
         <item name="android:textColor">@color/brand_on_primary</item>
+        <item name="android:maxLines">1</item>
+        <item name="rippleColor">#33FFFFFF</item>
+        <item name="cornerRadius">28dp</item>
         <item name="android:insetTop">0dp</item>
         <item name="android:insetBottom">0dp</item>
     </style>
@@ -139,7 +239,19 @@
         <item name="hintTextAppearance">@style/TextAppearance.ChotoDokan.Body</item>
         <item name="errorTextAppearance">@style/TextAppearance.ChotoDokan.Error</item>
         <item name="errorTextColor">@color/error_red</item>
-        <item name="boxStrokeWidth">2dp</item>
+        <item name="helperTextTextAppearance">@style/TextAppearance.ChotoDokan.Helper</item>
+        <item name="boxStrokeWidth">1.5dp</item>
+        <item name="boxStrokeWidthFocused">2dp</item>
+        <item name="boxStrokeColor">@color/text_input_stroke</item>
+        <item name="boxBackgroundColor">@color/screen_background</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+    </style>
+
+    <style name="TextAppearance.ChotoDokan.Helper" parent="TextAppearance.ChotoDokan.Body">
+        <item name="android:textColor">@color/text_secondary</item>
     </style>
 
     <style name="Widget.ChotoDokan.BottomNav" parent="Widget.Material3.BottomNavigationView">
@@ -148,8 +260,15 @@
         <item name="itemIconSize">@dimen/bottom_nav_icon</item>
         <item name="itemIconTint">@color/bottom_nav_item</item>
         <item name="itemTextColor">@color/bottom_nav_item</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.ChotoDokan.BottomNav.Indicator</item>
         <item name="labelVisibilityMode">labeled</item>
+        <item name="android:background">@color/screen_background</item>
+        <item name="android:elevation">8dp</item>
         <item name="android:minHeight">@dimen/bottom_nav_height</item>
+    </style>
+
+    <style name="Widget.ChotoDokan.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/brand_secondary_container</item>
     </style>
 
     <!--
@@ -194,7 +313,12 @@
 
     <!-- Dialogs: large message and button text. -->
     <style name="ThemeOverlay.ChotoDokan.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/screen_background</item>
+        <item name="colorSurfaceContainerHigh">@color/screen_background</item>
+        <item name="elevationOverlayEnabled">false</item>
         <item name="materialAlertDialogBodyTextStyle">@style/TextAppearance.ChotoDokan.Dialog.Body</item>
+        <item name="materialAlertDialogTitleTextStyle">@style/TextAppearance.ChotoDokan.Dialog.Title</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.ChotoDokan.DialogButton</item>
         <item name="buttonBarPositiveButtonStyle">@style/Widget.ChotoDokan.DialogButton</item>
         <item name="buttonBarNegativeButtonStyle">@style/Widget.ChotoDokan.DialogButton</item>
     </style>
@@ -205,9 +329,22 @@
         <item name="android:textColor">@color/text_primary</item>
     </style>
 
+    <style name="TextAppearance.ChotoDokan.Dialog.Title" parent="MaterialAlertDialog.Material3.Title.Text">
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:fontFamily">@font/noto_sans_bengali</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/text_primary</item>
+    </style>
+
+    <!-- Long answers ("হ্যাঁ, লগ আউট করুন") wrap onto a second line instead of being cut with "…". -->
     <style name="Widget.ChotoDokan.DialogButton" parent="Widget.Material3.Button.TextButton.Dialog">
         <item name="android:minHeight">@dimen/touch_target_min</item>
         <item name="android:textAppearance">@style/TextAppearance.ChotoDokan.Button</item>
+        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:maxLines">3</item>
+        <item name="android:singleLine">false</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:gravity">end|center_vertical</item>
     </style>
 
     <!-- ধাপে ধাপে টিপ (A20): a full-screen, see-through window; GuideOverlayView draws the dark layer. -->

@@ -102,7 +102,7 @@
     <string name="report_pick_end_title">শেষের তারিখ বাছুন</string>
 
     <!-- Product list (M3) -->
-    <string name="product_search_hint">খুঁজুন (পণ্যের নাম)</string>
+    <string name="product_search_hint">পণ্যের নাম দিয়ে খুঁজুন</string>
     <string name="product_new_button">নতুন পণ্য</string>
     <string name="product_show_archived_button">সরানো পণ্য দেখুন</string>
     <string name="product_list_empty">এখনো কোনো পণ্য নেই। নিচের বোতাম চাপুন।</string>
@@ -176,7 +176,7 @@
     <string name="product_voice_failed">ভয়েস কাজ করেনি। আবার চেষ্টা করুন, নয়তো হাতে লিখুন।</string>
 
     <!-- Customer list (M4) -->
-    <string name="customer_search_hint">খুঁজুন (নাম বা মোবাইল নম্বর)</string>
+    <string name="customer_search_hint">নাম বা নম্বর দিয়ে খুঁজুন</string>
     <string name="customer_new_button">নতুন কাস্টমার</string>
     <string name="customer_show_archived_button">সরানো কাস্টমার দেখুন</string>
     <string name="customer_list_empty">এখনো কোনো কাস্টমার নেই। নিচের বোতাম চাপুন।</string>
@@ -195,8 +195,8 @@
     <string name="customer_form_heading_edit">কাস্টমারের তথ্য বদলান</string>
     <string name="customer_form_archived_note">এই কাস্টমার তালিকা থেকে সরানো আছে।</string>
     <string name="customer_name_label">নাম</string>
-    <string name="customer_phone_label">মোবাইল নম্বর (না থাকলে খালি রাখুন)</string>
-    <string name="customer_address_label">ঠিকানা (না থাকলে খালি রাখুন)</string>
+    <string name="customer_phone_label">মোবাইল নম্বর</string>
+    <string name="customer_address_label">ঠিকানা</string>
     <string name="customer_save_button">সংরক্ষণ করুন</string>
     <string name="customer_archive_button">তালিকা থেকে সরান</string>
     <string name="customer_restore_button">আবার তালিকায় আনুন</string>
@@ -239,8 +239,8 @@
     <string name="payment_for_invoice">ইনভয়েস %1$s এর জন্য</string>
     <!-- %1$s: the most that can be paid now -->
     <string name="payment_limit">সর্বোচ্চ জমা নেওয়া যাবে: %1$s</string>
-    <string name="payment_amount_label">জমার পরিমাণ (টাকা)</string>
-    <string name="payment_note_label">নোট (না থাকলে খালি রাখুন)</string>
+    <string name="payment_amount_label">জমার পরিমাণ</string>
+    <string name="payment_note_label">নোট</string>
     <string name="payment_save_button">জমা সংরক্ষণ করুন</string>
     <string name="payment_saved">টাকা জমা হয়েছে</string>
     <string name="payment_error_empty">জমার পরিমাণ লিখুন</string>
@@ -300,8 +300,12 @@
     <string name="summary_due">বাকি</string>
     <!-- %1$s: label such as মোট, %2$s: amount -->
     <string name="summary_row">%1$s: %2$s</string>
-    <string name="invoice_discount_label">ছাড় (টাকা, না থাকলে খালি রাখুন)</string>
-    <string name="invoice_paid_label">জমা (টাকা, কিছু না দিলে ০ লিখুন)</string>
+    <string name="invoice_discount_label">ছাড় (টাকা)</string>
+    <string name="invoice_paid_label">জমা (টাকা)</string>
+    <!-- Under a box that may stay empty; the box's own name stays short so large text never cuts it. -->
+    <string name="field_optional_helper">না থাকলে খালি রাখুন</string>
+    <string name="invoice_paid_helper">কিছু না দিলে ০ লিখুন</string>
+    <string name="payment_amount_helper">টাকায় লিখুন</string>
     <string name="invoice_full_paid_button">পুরো টাকা জমা</string>
     <string name="invoice_create_button">ইনভয়েস তৈরি করুন</string>
     <string name="invoice_saved">ইনভয়েস তৈরি হয়েছে</string>
@@ -428,8 +432,8 @@
     <string name="settings_shop_hint">এগুলো ইনভয়েসের PDF-এর একদম উপরে লেখা থাকবে। যেটা না দিতে চান, খালি রাখুন।</string>
     <string name="settings_shop_name_label">দোকানের নাম</string>
     <string name="settings_shop_name_helper">খালি রাখলে লেখা থাকবে “ছোট দোকান”</string>
-    <string name="settings_shop_address_label">দোকানের ঠিকানা (না থাকলে খালি রাখুন)</string>
-    <string name="settings_shop_phone_label">দোকানের মোবাইল নম্বর (না থাকলে খালি রাখুন)</string>
+    <string name="settings_shop_address_label">দোকানের ঠিকানা</string>
+    <string name="settings_shop_phone_label">দোকানের মোবাইল নম্বর</string>
     <string name="settings_shop_save_button">দোকানের তথ্য সংরক্ষণ করুন</string>
     <string name="settings_shop_saved">দোকানের তথ্য সংরক্ষণ হয়েছে</string>
     <string name="settings_shop_error_name_too_long">দোকানের নাম ১০০ অক্ষরের মধ্যে লিখুন</string>

@@ -10,6 +10,10 @@ on:
         description: "Print the debug APK into the log as base64 (for downloading it where artifacts can't be fetched)"
         type: boolean
         default: false
+      shots_in_log:
+        description: "Print every page picture of the large-text tour into the log as base64 (for a visual check where artifacts can't be fetched)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -269,7 +273,7 @@ jobs:
       - name: Install database tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q sqlite3
+          sudo apt-get install -y -q sqlite3 imagemagick
 
       - name: Enable KVM
         run: |
@@ -287,6 +291,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash .github/scripts/accessibility-tour.sh app-debug.apk a11y-api${{ matrix.api }}
+        env:
+          SHOTS_IN_LOG: ${{ github.event_name == 'workflow_dispatch' && inputs.shots_in_log && '1' || '' }}
 
       - name: Upload screen pictures and checks
         if: always()

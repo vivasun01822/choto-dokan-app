@@ -119,7 +119,7 @@ tap_id_scrolling "$PKG:id/cancelButton"
 wait_id reasonInput || fail "cancel screen not shown"
 screenshot r08-cancel-screen
 adb shell input keyevent 4
-wait_id numberText || fail "Back did not return to the invoice details"
+wait_id shareButton || fail "Back did not return to the invoice details"
 adb shell input keyevent 4
 wait_id newInvoiceButton || fail "Back did not return to the invoice list"
 

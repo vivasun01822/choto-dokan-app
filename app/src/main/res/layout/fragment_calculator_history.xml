@@ -40,6 +40,9 @@
 
         <TextView
             android:id="@+id/emptyText"
+            android:drawablePadding="@dimen/space_medium"
+            android:textColor="@color/text_secondary"
+            app:drawableTopCompat="@drawable/ic_empty_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -52,12 +55,10 @@
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/clearButton"
-        style="@style/Widget.ChotoDokan.Button.Outlined"
+        style="@style/Widget.ChotoDokan.Button.Danger"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_margin="@dimen/screen_padding"
         android:text="@string/calculator_history_clear_button"
-        android:textColor="@color/error_red"
-        android:visibility="gone"
-        app:strokeColor="@color/error_red" />
+        android:visibility="gone" />
 </LinearLayout>

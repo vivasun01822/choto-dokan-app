@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A soft teal box inside a card for what matters most on a page (a customer's due, what voice entry heard). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/brand_secondary_container" />
+    <corners android:radius="12dp" />
+</shape>

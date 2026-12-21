@@ -9,47 +9,41 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <HorizontalScrollView
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/periodGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none">
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingTop="@dimen/space_small"
+        android:paddingEnd="@dimen/screen_padding"
+        app:selectionRequired="true"
+        app:singleLine="false"
+        app:singleSelection="true">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/periodGroup"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/periodToday"
+            style="@style/Widget.ChotoDokan.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingTop="@dimen/space_small"
-            android:paddingEnd="@dimen/screen_padding"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:checkable="true"
+            android:text="@string/report_period_today" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/periodToday"
-                style="@style/Widget.ChotoDokan.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="@string/report_period_today" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/periodMonth"
+            style="@style/Widget.ChotoDokan.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="@string/report_period_month" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/periodMonth"
-                style="@style/Widget.ChotoDokan.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="@string/report_period_month" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/periodCustom"
-                style="@style/Widget.ChotoDokan.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="@string/report_period_custom" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+        <com.google.android.material.chip.Chip
+            android:id="@+id/periodCustom"
+            style="@style/Widget.ChotoDokan.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="@string/report_period_custom" />
+    </com.google.android.material.chip.ChipGroup>
 
     <ScrollView
         android:id="@+id/reportScroll"
@@ -108,7 +102,12 @@
                 android:id="@+id/totalsTable"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_medium"
+                android:background="@drawable/bg_panel"
                 android:orientation="vertical"
+                android:paddingStart="@dimen/space_medium"
+                android:paddingEnd="@dimen/space_medium"
+                android:paddingBottom="@dimen/space_medium"
                 android:visibility="gone">
 
             <LinearLayout
@@ -123,16 +122,22 @@
                     android:id="@+id/invoiceCountLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="1.1"
                     android:layout_marginEnd="@dimen/space_small"
                     android:text="@string/report_invoice_count_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
                 <TextView
                     android:id="@+id/invoiceCountValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -148,16 +153,22 @@
                     android:id="@+id/salesLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="1.1"
                     android:layout_marginEnd="@dimen/space_small"
                     android:text="@string/report_sales_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
                 <TextView
                     android:id="@+id/salesValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -173,16 +184,22 @@
                     android:id="@+id/discountLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="1.1"
                     android:layout_marginEnd="@dimen/space_small"
                     android:text="@string/report_discount_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
                 <TextView
                     android:id="@+id/discountValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -198,16 +215,22 @@
                     android:id="@+id/costLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="1.1"
                     android:layout_marginEnd="@dimen/space_small"
                     android:text="@string/report_cost_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
                 <TextView
                     android:id="@+id/costValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -223,16 +246,22 @@
                     android:id="@+id/profitLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="1.1"
                     android:layout_marginEnd="@dimen/space_small"
                     android:text="@string/report_profit_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
                 <TextView
                     android:id="@+id/profitValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -248,16 +277,22 @@
                     android:id="@+id/duesCreatedLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="1.1"
                     android:layout_marginEnd="@dimen/space_small"
                     android:text="@string/report_dues_created_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
                 <TextView
                     android:id="@+id/duesCreatedValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 
@@ -273,16 +308,22 @@
                     android:id="@+id/duesCollectedLabel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
+                    android:layout_weight="1.1"
                     android:layout_marginEnd="@dimen/space_small"
                     android:text="@string/report_dues_collected_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
                 <TextView
                     android:id="@+id/duesCollectedValue"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:autoSizeMaxTextSize="@dimen/text_amount"
+                    android:autoSizeMinTextSize="@dimen/text_body"
+                    android:autoSizeStepGranularity="1sp"
+                    android:autoSizeTextType="uniform"
                     android:gravity="end"
+                    android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Amount" />
             </LinearLayout>
 

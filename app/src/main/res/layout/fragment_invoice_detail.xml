@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ইনভয়েস বিস্তারিত: number, the বাতিল notice (in words, with date, reason and refund), customer,
-  lines and totals; "টাকা জমা" and "ইনভয়েস বাতিল করুন" at the bottom.
+  ইনভয়েস বিস্তারিত: number, the বাতিল notice (in words, with date, reason and refund), then white
+  boxes for the customer, the lines and the totals. Fixed at the bottom: প্রিন্ট and PDF শেয়ার side
+  by side, and টাকা জমা when something is still owed. "ইনভয়েস বাতিল করুন" is at the end of the page,
+  away from the everyday buttons, so it is not pressed by mistake (it still asks before cancelling).
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
@@ -31,7 +33,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:accessibilityHeading="true"
-                    android:textAppearance="@style/TextAppearance.ChotoDokan.Headline"
+                    android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
                     tools:targetApi="28"
                     tools:text="ইনভয়েস ২০২৬-০০০১" />
 
@@ -40,7 +42,9 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_small"
+                    android:background="@drawable/bg_panel_danger"
                     android:orientation="vertical"
+                    android:padding="@dimen/space_medium"
                     android:visibility="gone"
                     tools:visibility="visible">
 
@@ -81,12 +85,21 @@
                         tools:text="কাস্টমারকে ফেরত দেওয়ার টাকা: ৳১০০" />
                 </LinearLayout>
 
+                <LinearLayout
+                    android:id="@+id/infoBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_medium"
+                    android:background="@drawable/bg_panel"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_medium">
+
                 <TextView
                     android:id="@+id/dateText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_medium"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                    android:textColor="@color/text_secondary"
                     tools:text="তারিখ: ১৬/১২/২০২৬ ২:৩০ PM" />
 
                 <TextView
@@ -114,19 +127,33 @@
                     android:layout_marginTop="@dimen/space_small"
                     android:text="@string/send_customer_button"
                     android:visibility="gone" />
+                </LinearLayout>
 
                 <LinearLayout
                     android:id="@+id/linesContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="@dimen/space_medium"
-                    android:orientation="vertical" />
+                    android:background="@drawable/bg_panel"
+                    android:orientation="vertical"
+                    android:paddingStart="@dimen/space_medium"
+                    android:paddingTop="@dimen/space_small"
+                    android:paddingEnd="@dimen/space_medium"
+                    android:paddingBottom="@dimen/space_small" />
+
+                <LinearLayout
+                    android:id="@+id/totalsBox"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_medium"
+                    android:background="@drawable/bg_panel"
+                    android:orientation="vertical"
+                    android:padding="@dimen/space_medium">
 
                 <TextView
                     android:id="@+id/subtotalText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="@dimen/space_medium"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
                     tools:text="উপমোট: ৳২৪০" />
 
@@ -164,6 +191,16 @@
                     android:layout_height="wrap_content"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
                     tools:text="পরে এই ইনভয়েসের জন্য জমা: ৳৪০" />
+                </LinearLayout>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cancelButton"
+                    style="@style/Widget.ChotoDokan.Button.Danger"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/space_large"
+                    android:text="@string/invoice_cancel_button"
+                    android:visibility="gone" />
             </LinearLayout>
         </ScrollView>
 
@@ -181,43 +218,48 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@drawable/bg_bottom_bar"
         android:orientation="vertical"
         android:paddingStart="@dimen/screen_padding"
-        android:paddingTop="@dimen/space_small"
+        android:paddingTop="@dimen/bottom_bar_padding"
         android:paddingEnd="@dimen/screen_padding"
-        android:paddingBottom="@dimen/space_medium">
+        android:paddingBottom="@dimen/bottom_bar_padding">
 
+        <!--
+          Side by side, so the page keeps room on a small phone; at large text each may wrap onto
+          a second line, and both stay the same height.
+        -->
         <LinearLayout
             android:id="@+id/pdfButtons"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="@dimen/space_small"
-            android:orientation="vertical"
+            android:baselineAligned="false"
+            android:orientation="horizontal"
             android:visibility="gone">
-
-            <!-- One under the other: side by side, the large text wrapped onto two lines. -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/shareButton"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:text="@string/pdf_share_button" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/printButton"
                 style="@style/Widget.ChotoDokan.Button.Outlined"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_small"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginEnd="@dimen/space_small"
+                android:layout_weight="1"
+                android:maxLines="3"
+                android:paddingStart="@dimen/space_small"
+                android:paddingEnd="@dimen/space_small"
                 android:text="@string/pdf_print_button" />
-        </LinearLayout>
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/cancelButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/invoice_cancel_button"
-            android:visibility="gone" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/shareButton"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginStart="@dimen/space_small"
+                android:layout_weight="1"
+                android:maxLines="3"
+                android:paddingStart="@dimen/space_small"
+                android:paddingEnd="@dimen/space_small"
+                android:text="@string/pdf_share_button" />
+        </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/payButton"

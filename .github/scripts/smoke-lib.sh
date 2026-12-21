@@ -86,7 +86,8 @@ tap_id() {
 # when the keyboard has already gone, Back would leave the screen (on the login screen, the app).
 tap_id_scrolling() {
   local i before
-  for i in $(seq 1 15); do
+  # Up to 40 steps: "ইনভয়েস বাতিল করুন" sits at the end of a 50-line invoice's details.
+  for i in $(seq 1 40); do
     has_id "${1#$PKG:id/}" && { tap_id "$1"; return 0; }
     before="$(md5sum < "$OUT/ui.xml")"
     if keyboard_shown; then swipe_pct 40 12 300; else swipe_pct 68 32 300; fi
@@ -134,14 +135,16 @@ wait_focus() {
 }
 
 # Back from another app's screen (share sheet, print preview) to ইনভয়েস বিস্তারিত.
+# The details may be scrolled down (ইনভয়েস বাতিল করুন is at the end of the page), so look for
+# the PDF buttons fixed at the bottom rather than the number at the top.
 back_to_invoice() {
   local i
   for i in 1 2 3; do
-    has_id numberText && return 0
+    has_id shareButton && return 0
     adb shell input keyevent 4
     sleep 2
   done
-  wait_id numberText || fail "did not return to the invoice details"
+  wait_id shareButton || fail "did not return to the invoice details"
 }
 
 # Copies cache/invoices/$1 out of the app (debug build, so run-as works) to $OUT/pdf/$2.pdf.
@@ -333,6 +336,20 @@ wait_text_part() {
     dump_ui
     grep -qF "$1" "$OUT/ui.xml" && return 0
     sleep 2
+  done
+  return 1
+}
+
+# Like wait_text_part, but scrolls the page down a little at a time until the text shows (the
+# text may sit below the fold on a small phone or when wrapped chips make a card taller).
+wait_text_part_scrolling() {
+  local i
+  sleep 2
+  for i in $(seq 1 8); do
+    dump_ui
+    grep -qF "$1" "$OUT/ui.xml" && return 0
+    swipe_pct 63 41 300
+    sleep 1
   done
   return 1
 }

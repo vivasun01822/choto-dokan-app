@@ -6,47 +6,41 @@
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <HorizontalScrollView
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/filterGroup"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:scrollbars="none">
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingTop="@dimen/space_small"
+        android:paddingEnd="@dimen/screen_padding"
+        app:selectionRequired="true"
+        app:singleLine="false"
+        app:singleSelection="true">
 
-        <com.google.android.material.chip.ChipGroup
-            android:id="@+id/filterGroup"
+        <com.google.android.material.chip.Chip
+            android:id="@+id/filterToday"
+            style="@style/Widget.ChotoDokan.Chip.Choice"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:paddingStart="@dimen/screen_padding"
-            android:paddingTop="@dimen/space_small"
-            android:paddingEnd="@dimen/screen_padding"
-            app:selectionRequired="true"
-            app:singleLine="true"
-            app:singleSelection="true">
+            android:checkable="true"
+            android:text="@string/invoice_filter_today" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filterToday"
-                style="@style/Widget.ChotoDokan.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="@string/invoice_filter_today" />
+        <com.google.android.material.chip.Chip
+            android:id="@+id/filterMonth"
+            style="@style/Widget.ChotoDokan.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="@string/invoice_filter_month" />
 
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filterMonth"
-                style="@style/Widget.ChotoDokan.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="@string/invoice_filter_month" />
-
-            <com.google.android.material.chip.Chip
-                android:id="@+id/filterAll"
-                style="@style/Widget.ChotoDokan.Chip.Choice"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:checkable="true"
-                android:text="@string/invoice_filter_all" />
-        </com.google.android.material.chip.ChipGroup>
-    </HorizontalScrollView>
+        <com.google.android.material.chip.Chip
+            android:id="@+id/filterAll"
+            style="@style/Widget.ChotoDokan.Chip.Choice"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:checkable="true"
+            android:text="@string/invoice_filter_all" />
+    </com.google.android.material.chip.ChipGroup>
 
     <FrameLayout
         android:layout_width="match_parent"
@@ -65,6 +59,9 @@
 
         <TextView
             android:id="@+id/emptyText"
+            android:drawablePadding="@dimen/space_medium"
+            android:textColor="@color/text_secondary"
+            app:drawableTopCompat="@drawable/ic_empty_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -75,13 +72,19 @@
             android:visibility="gone" />
     </FrameLayout>
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/newInvoiceButton"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/screen_padding"
-        android:layout_marginTop="@dimen/space_small"
-        android:layout_marginEnd="@dimen/screen_padding"
-        android:layout_marginBottom="@dimen/space_medium"
-        android:text="@string/invoice_new_button" />
+        android:background="@drawable/bg_bottom_bar"
+        android:orientation="vertical"
+        android:paddingStart="@dimen/screen_padding"
+        android:paddingTop="@dimen/bottom_bar_padding"
+        android:paddingEnd="@dimen/screen_padding"
+        android:paddingBottom="@dimen/bottom_bar_padding">
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/newInvoiceButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="@string/invoice_new_button" />
+    </LinearLayout>
 </LinearLayout>

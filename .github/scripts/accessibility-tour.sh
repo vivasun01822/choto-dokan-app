@@ -16,6 +16,27 @@ mkdir -p "$OUT"
 
 source "$(dirname "$0")/smoke-lib.sh"
 
+# On a manual run with shots_in_log, every page picture goes into the log at the end (also when a
+# check fails), as a smaller JPEG in base64, for a person to look over where the job's files
+# cannot be downloaded.
+print_all_shots() {
+  local png name
+  for png in "$OUT"/a11y-*.png; do
+    [ -s "$png" ] || continue
+    name="$(basename "$png" .png)"
+    if command -v convert >/dev/null; then
+      convert "$png" -quality 55 "$OUT/$name.jpg" || cp "$png" "$OUT/$name.jpg"
+    else
+      cp "$png" "$OUT/$name.jpg"
+    fi
+    echo "=== BEGIN JPG $name.jpg"
+    base64 -w 0 "$OUT/$name.jpg"
+    echo
+    echo "=== END JPG $name.jpg"
+  done
+}
+[ -n "${SHOTS_IN_LOG:-}" ] && trap print_all_shots EXIT
+
 DPI="$(adb shell wm density | tr -d '\r' | grep -o '[0-9]*' | tail -1)"
 PROBLEMS="$OUT/problems.txt"
 : > "$PROBLEMS"
@@ -177,8 +198,16 @@ wait_id homeRoot || fail "home not shown"
 # ADR-20: the customer's invoice has a number, so it shows "কাস্টমারের নম্বরে পাঠান" and its choices.
 tap_id "$PKG:id/invoiceListFragment"
 wait_id newInvoiceButton || fail "invoice list not shown"
-# Its row is the second; at large text only its title line may be on screen.
-tap_match "ইনভয়েস [^ ]+-০০০১ · [^\"]*" || fail "the customer's invoice is not in the list"
+# Its row is the second; at large text on a small phone it may be below the fold, so scroll the
+# list a little at a time until its title line shows.
+found=0
+for _ in 1 2 3 4 5; do
+  if tap_match "ইনভয়েস [^ ]+-০০০১ · [^\"]*"; then found=1; break; fi
+  # Start the swipe on the list itself, above the fixed button and below the chips.
+  swipe_pct 60 42 400
+  sleep 1
+done
+[ "$found" = 1 ] || fail "the customer's invoice is not in the list"
 wait_id numberText || fail "the customer's invoice details not shown"
 # At large text on a small phone the fixed buttons fill most of the screen, so scroll the details
 # above them in small steps until the button shows.

@@ -55,6 +55,9 @@
 
         <TextView
             android:id="@+id/emptyText"
+            android:drawablePadding="@dimen/space_medium"
+            android:textColor="@color/text_secondary"
+            app:drawableTopCompat="@drawable/ic_empty_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"
@@ -69,26 +72,37 @@
         android:id="@+id/customerActions"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
+        android:background="@drawable/bg_bottom_bar"
+        android:baselineAligned="false"
+        android:orientation="horizontal"
         android:paddingStart="@dimen/screen_padding"
-        android:paddingTop="@dimen/space_small"
+        android:paddingTop="@dimen/bottom_bar_padding"
         android:paddingEnd="@dimen/screen_padding"
-        android:paddingBottom="@dimen/space_medium"
+        android:paddingBottom="@dimen/bottom_bar_padding"
         android:visibility="gone">
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/walkInButton"
             style="@style/Widget.ChotoDokan.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:maxLines="3"
+            android:paddingStart="@dimen/space_small"
+            android:paddingEnd="@dimen/space_small"
+            android:layout_marginEnd="@dimen/space_small"
             android:text="@string/pick_walk_in_button" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/newCustomerButton"
             style="@style/Widget.ChotoDokan.Button.Outlined"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/space_small"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:maxLines="3"
+            android:paddingStart="@dimen/space_small"
+            android:paddingEnd="@dimen/space_small"
+            android:layout_marginStart="@dimen/space_small"
             android:text="@string/customer_new_button" />
     </LinearLayout>
 </LinearLayout>
