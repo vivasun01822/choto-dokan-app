@@ -372,6 +372,33 @@ adb shell input keyevent 4
 sleep 1
 wait_id homeRoot || fail "Back did not return to home from the report"
 
+log "Invoice list date filter (A21)"
+# The ৳২৪০ sale is today's: আজ shows it with the total, গতকাল has nothing and offers সব,
+# and তারিখ বাছুন (first of the month to today, OK twice) shows it again.
+tap_id "$PKG:id/invoiceListFragment"
+wait_id invoiceRow || fail "today's invoice not listed"
+wait_text_part "১টি ইনভয়েস · বিক্রি ৳২৪০" || fail "today's count and total not shown over the list"
+screenshot 13a-invoice-filter-today
+print_screenshot 13a-invoice-filter-today
+tap_in_row filterYesterday filterScroll
+wait_id showAllButton || fail "empty গতকাল did not offer all invoices"
+wait_text_part "০টি ইনভয়েস" || fail "empty গতকাল total not shown"
+tap_id "$PKG:id/showAllButton"
+wait_id invoiceRow || fail "সব ইনভয়েস দেখুন did not show the invoice"
+tap_in_row filterCustom filterScroll
+wait_dialog_ok "first-day picker"
+wait_dialog_ok "last-day picker"
+wait_id invoiceStartButton || fail "date buttons not shown for তারিখ বাছুন"
+wait_id invoiceRow || fail "invoice not listed for the picked dates"
+wait_text_part "বিক্রি ৳২৪০" || fail "picked dates' total not shown"
+screenshot 13b-invoice-filter-custom
+print_screenshot 13b-invoice-filter-custom
+tap_in_row filterToday filterScroll
+wait_id invoiceRow || fail "invoice not listed after going back to আজ"
+has_id invoiceStartButton && fail "date buttons still shown after going back to আজ"
+tap_id "$PKG:id/homeFragment"
+wait_id homeRoot || fail "home not shown"
+
 log "Cancel the invoice"
 tap_id "$PKG:id/invoiceListFragment"
 wait_id invoiceRow || fail "invoice not listed"

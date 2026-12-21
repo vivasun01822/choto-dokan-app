@@ -430,6 +430,38 @@ guides_off() {
   fail "no tip shown on the first visit to home after installing"
 }
 
+# tap_in_row <id> <row id>: taps a chip in a row that slides sideways (the ইনভয়েস date filter,
+# A21), swiping the row left, then right, at its own height until the chip is on screen.
+tap_in_row() {
+  local i bounds y from to
+  for i in 1 2 3 4 5 6 7 8; do
+    has_id "$1" && { tap_id "$PKG:id/$1"; return 0; }
+    bounds=$(grep -o "resource-id=\"$PKG:id/$2\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" "$OUT/ui.xml" \
+      | head -1 | grep -o 'bounds="[^"]*"' | grep -o '[0-9]\+' | tr '\n' ' ') || true
+    [ -n "$bounds" ] || fail "row $2 not found on screen"
+    set -- "$1" "$2" $bounds
+    y=$(( ($4 + $6) / 2 ))
+    if [ "$i" -le 4 ]; then from=85; to=15; else from=15; to=85; fi
+    adb shell input swipe $(( SCREEN_W * from / 100 )) "$y" $(( SCREEN_W * to / 100 )) "$y" 300
+    sleep 1
+  done
+  tap_id "$PKG:id/$1"
+}
+
+# wait_dialog_ok: waits for a system dialog (the date picker) and presses its OK button.
+wait_dialog_ok() {
+  local i
+  for i in $(seq 1 10); do
+    dump_ui
+    if grep -q 'resource-id="android:id/button1"' "$OUT/ui.xml"; then
+      tap_id "android:id/button1"
+      return 0
+    fi
+    sleep 1
+  done
+  fail "${1:-dialog} not shown"
+}
+
 # Android's own "allow?" window for a permission (API 26: packageinstaller, newer: permissioncontroller).
 # Taps its Allow button; when it cannot be found on screen, grants the permission with pm instead.
 allow_permission() {

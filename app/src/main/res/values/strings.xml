@@ -255,10 +255,30 @@
     <string name="invoice_filter_today">আজ</string>
     <string name="invoice_filter_month">এই মাস</string>
     <string name="invoice_filter_all">সব</string>
+    <!-- Date filter on the invoice list (A21) -->
+    <string name="invoice_filter_yesterday">গতকাল</string>
+    <string name="invoice_filter_week">৭ দিন</string>
+    <string name="invoice_filter_last_month">গত মাস</string>
+    <string name="invoice_filter_custom">তারিখ বাছুন</string>
+    <!-- %1$s: day, "০১/১২/২০২৬" -->
+    <string name="invoice_start_button">শুরু: %1$s</string>
+    <!-- %1$s: day, "২১/১২/২০২৬" -->
+    <string name="invoice_end_button">শেষ: %1$s</string>
+    <!-- %1$s: day -->
+    <string name="invoice_range_one_day">%1$s তারিখের ইনভয়েস</string>
+    <!-- %1$s: first day, %2$s: last day -->
+    <string name="invoice_range_days">%1$s থেকে %2$s পর্যন্ত</string>
+    <string name="invoice_range_all">সব ইনভয়েস</string>
+    <!-- %1$s: count with Bengali digits, %2$s: sales after discount -->
+    <string name="invoice_summary">%1$sটি ইনভয়েস · বিক্রি %2$s</string>
+    <!-- %1$s: count with Bengali digits -->
+    <string name="invoice_summary_cancelled">বাতিল %1$sটি, বিক্রিতে ধরা হয়নি</string>
+    <string name="invoice_show_all_button">সব ইনভয়েস দেখুন</string>
+    <string name="invoice_list_empty_range">এই তারিখগুলোতে কোনো ইনভয়েস নেই।</string>
     <string name="invoice_new_button">নতুন ইনভয়েস</string>
     <string name="invoice_list_empty">এখনো কোনো ইনভয়েস নেই। নিচের বোতাম চাপুন।</string>
-    <string name="invoice_list_empty_today">আজ কোনো ইনভয়েস হয়নি। আগের ইনভয়েস দেখতে উপরে "সব" চাপুন।</string>
-    <string name="invoice_list_empty_month">এই মাসে কোনো ইনভয়েস হয়নি। আগের ইনভয়েস দেখতে উপরে "সব" চাপুন।</string>
+    <string name="invoice_list_empty_today">আজ কোনো ইনভয়েস হয়নি।</string>
+    <string name="invoice_list_empty_month">এই মাসে কোনো ইনভয়েস হয়নি।</string>
     <!-- %1$s: total -->
     <string name="invoice_row_total">মোট %1$s</string>
 
@@ -634,7 +654,7 @@
     <string name="guide_payment_note">চাইলে একটা নোট লিখে রাখুন, যেমন বিকাশে দিলেন।</string>
 
     <string name="guide_invoices_new">নতুন ইনভয়েস তৈরি করতে এখানে চাপুন।</string>
-    <string name="guide_invoices_filter">আজকের, এই মাসের বা সব ইনভয়েস দেখতে এখানে বাছুন।</string>
+    <string name="guide_invoices_filter">আজ, গতকাল, ৭ দিন, এই মাস বা নিজের বাছা তারিখের ইনভয়েস দেখতে এখানে বাছুন। পাশে সরিয়ে আরও দেখুন।</string>
     <string name="guide_invoices_list">ইনভয়েসে চাপলে বিস্তারিত দেখবেন, PDF পাঠাতে বা বাতিল করতে পারবেন।</string>
 
     <string name="guide_new_invoice_customer">কাস্টমার বাছাই করুন। বাকি রাখতে হলে কাস্টমার লাগবে। নাম ছাড়া বিক্রিতে সাধারণ ক্রেতা বাছুন।</string>

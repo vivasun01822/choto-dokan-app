@@ -176,7 +176,9 @@ If you go back before creating the invoice, the app asks whether to discard it.
 
 ### Find an invoice
 
-The "ইনভয়েস" tab lists invoices with the filters "আজ" (today), "এই মাস" (this month) and "সব" (all).
+The "ইনভয়েস" tab lists invoices by date: "আজ" (today), "গতকাল" (yesterday), "৭ দিন" (the last 7 days), "এই মাস"
+(this month), "গত মাস" (last month), "সব" (all) or "তারিখ বাছুন" (pick the first and the last day). Slide the row
+of buttons sideways to see them all. The card above the list shows how many invoices and how much was sold on those days.
 Tap an invoice to open "ইনভয়েস বিস্তারিত" (details): date, customer, lines, totals, payments made later,
 and the buttons to share, print, take a payment or cancel.
 
