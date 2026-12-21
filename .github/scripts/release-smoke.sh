@@ -19,8 +19,9 @@ log "Install the release APK"
 adb install -r "$APK"
 adb logcat -c || true
 # INTERNET is allowed only for the Drive auto backup (ADR-19; the APK's list is checked in the build job).
-# Nothing that reads the owner's camera, microphone, files, contacts, accounts or location.
-if adb shell dumpsys package "$PKG" | grep -E "android.permission.(CAMERA|RECORD_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|GET_ACCOUNTS|READ_CONTACTS|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION)"; then
+# Nothing that reads the owner's camera, microphone, files, accounts or location, and nothing that
+# changes contacts. READ_CONTACTS is allowed only to look up a customer's WhatsApp account (ADR-21).
+if adb shell dumpsys package "$PKG" | grep -E "android.permission.(CAMERA|RECORD_AUDIO|READ_EXTERNAL_STORAGE|WRITE_EXTERNAL_STORAGE|READ_MEDIA_IMAGES|GET_ACCOUNTS|WRITE_CONTACTS|ACCESS_FINE_LOCATION|ACCESS_COARSE_LOCATION)"; then
   fail "a permission the app must not ask for is present"
 fi
 adb shell dumpsys package "$PKG" | grep -E "versionName|versionCode" | head -2

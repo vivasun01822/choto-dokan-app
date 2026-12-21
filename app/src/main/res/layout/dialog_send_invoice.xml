@@ -39,6 +39,15 @@
         android:layout_marginTop="@dimen/space_small"
         android:text="@string/send_sms_button" />
 
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/contactsButton"
+        style="@style/Widget.ChotoDokan.Button.Outlined"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:text="@string/send_contacts_button"
+        android:visibility="gone" />
+
     <TextView
         android:id="@+id/sendNoteText"
         android:layout_width="match_parent"

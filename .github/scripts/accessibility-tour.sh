@@ -217,12 +217,9 @@ for _ in 1 2 3 4 5 6 7 8; do
   sleep 1
 done
 tap_id "$PKG:id/sendCustomerButton"
-if wait_id smsButton; then
-  check_page send-choices
-  back
-else
-  echo "no messages app on this emulator; send choices not shown"
-fi
+wait_id sendNoteText || fail "send list not shown"
+check_page send-choices
+back
 start_app
 wait_id homeRoot || fail "home not shown"
 tap_id "$PKG:id/invoiceListFragment"
