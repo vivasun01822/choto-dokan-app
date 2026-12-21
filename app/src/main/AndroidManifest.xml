@@ -11,6 +11,13 @@
     <uses-permission android:name="android.permission.INTERNET" />
 
     <!--
+      READ_CONTACTS (ADR-21, owner's request 2026-12-21) is asked for only when the owner sends an
+      invoice to a customer by WhatsApp, after the app explains why, and only to see whether
+      WhatsApp lists an account for that number. The app never writes, keeps or sends contacts.
+    -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+
+    <!--
       Android 11+ hides other apps unless the app says what it looks for. "বলে লিখুন" (ADR-11)
       checks that a speech recogniser exists before opening it. "কাস্টমারের নম্বরে পাঠান" (ADR-20)
       offers WhatsApp, WhatsApp Business and the messages app only when the phone has them.

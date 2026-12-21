@@ -24,6 +24,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+        android:textColor="@color/text_secondary"
         android:textStyle="bold"
         tools:text="ইনভয়েস ২০২৬-০০০১ · ১৬/১২/২০২৬" />
 
@@ -43,8 +44,14 @@
 
     <TextView
         android:id="@+id/invoiceStatus"
-        android:layout_width="match_parent"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:background="@drawable/bg_badge_danger"
+        android:paddingStart="12dp"
+        android:paddingTop="2dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="2dp"
         android:text="@string/invoice_status_cancelled"
         android:textAppearance="@style/TextAppearance.ChotoDokan.Error"
         android:textStyle="bold"

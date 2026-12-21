@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.chotodokan.app.R
 import com.chotodokan.app.data.local.GuidePreferences
+import com.chotodokan.app.data.local.MemorySendPreferences
+import com.chotodokan.app.data.local.SendPreferences
 import com.chotodokan.app.data.local.SettingsStore
 import com.chotodokan.app.data.local.ShopInfo
 import com.chotodokan.app.data.local.ShopInfoStore
@@ -37,6 +39,8 @@ data class SettingsUiState(
     val versionText: String = "",
     /** ধাপে ধাপে টিপ is on (A20). */
     val guideOn: Boolean = true,
+    /** "SMS-এ হিসাব পাঠানো" is on (ADR-20); off by default. */
+    val smsOn: Boolean = false,
 )
 
 sealed interface SettingsEvent {
@@ -62,6 +66,7 @@ class SettingsViewModel(
     private val guide: GuidePreferences,
     appVersion: AppVersion,
     private val savedState: SavedStateHandle,
+    private val send: SendPreferences = MemorySendPreferences(),
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(
@@ -75,6 +80,7 @@ class SettingsViewModel(
     init {
         // The switch follows the setting, also when a tip's own "টিপ আর দেখাবেন না" turns it off.
         viewModelScope.launch { guide.enabled.collect { on -> _uiState.update { it.copy(guideOn = on) } } }
+        viewModelScope.launch { send.smsEnabled.collect { on -> _uiState.update { it.copy(smsOn = on) } } }
         // Once per screen: after a rotation or process death the fields keep what was typed.
         if (savedState.get<Boolean>(KEY_LOADED) != true) {
             savedState[KEY_LOADED] = true
@@ -133,6 +139,13 @@ class SettingsViewModel(
         if (on == guide.enabled.value) return
         guide.setEnabled(on)
         _events.trySend(SettingsEvent.ShowMessage(if (on) R.string.settings_guide_on else R.string.settings_guide_off))
+    }
+
+    /** The "SMS-এ হিসাব পাঠানো" switch (ADR-20): whether the send list on an invoice offers SMS. */
+    fun onSmsSwitched(on: Boolean) {
+        if (on == send.smsEnabled.value) return
+        send.setSmsEnabled(on)
+        _events.trySend(SettingsEvent.ShowMessage(if (on) R.string.settings_send_sms_on else R.string.settings_send_sms_off))
     }
 
     fun onVoiceSettingsClicked() {

@@ -40,6 +40,9 @@
 
         <TextView
             android:id="@+id/emptyText"
+            android:drawablePadding="@dimen/space_medium"
+            android:textColor="@color/text_secondary"
+            app:drawableTopCompat="@drawable/ic_empty_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_gravity="center"

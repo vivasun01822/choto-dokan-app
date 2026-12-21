@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A small pill for "বাতিল" on a list row: pale red with red words (never colour alone). -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/error_container" />
+    <corners android:radius="999dp" />
+</shape>

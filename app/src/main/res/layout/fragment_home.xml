@@ -119,6 +119,7 @@
                         android:id="@+id/chartCustomBox"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
+                        android:animateLayoutChanges="true"
                         android:orientation="vertical"
                         android:visibility="gone">
 
@@ -194,6 +195,9 @@
                     android:id="@+id/todaySalesLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:drawablePadding="@dimen/space_small"
+                    android:gravity="center_vertical"
+                    app:drawableStartCompat="@drawable/ic_stat_sales"
                     android:text="@string/home_today_sales_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
@@ -228,6 +232,9 @@
                     android:id="@+id/todayProfitLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:drawablePadding="@dimen/space_small"
+                    android:gravity="center_vertical"
+                    app:drawableStartCompat="@drawable/ic_stat_profit"
                     android:text="@string/home_today_profit_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 
@@ -255,6 +262,9 @@
                     android:id="@+id/totalDueLabel"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
+                    android:drawablePadding="@dimen/space_small"
+                    android:gravity="center_vertical"
+                    app:drawableStartCompat="@drawable/ic_stat_due"
                     android:text="@string/home_total_due_label"
                     android:textAppearance="@style/TextAppearance.ChotoDokan.Body" />
 

@@ -45,6 +45,7 @@ class SettingsViewModelTest {
     private val settings = SettingsStore(context, dispatcher)
     private val shop = FakeShopStore()
     private val guide = FakeGuide()
+    private val send = com.chotodokan.app.data.local.MemorySendPreferences()
     private val events = mutableListOf<SettingsEvent>()
 
     @Before
@@ -65,7 +66,7 @@ class SettingsViewModelTest {
     ): SettingsViewModel {
         val viewModel = ViewModelProvider(
             store,
-            viewModelFactory { SettingsViewModel(settings, shop, guide, version, handle) },
+            viewModelFactory { SettingsViewModel(settings, shop, guide, version, handle, send) },
         )[SettingsViewModel::class.java]
         collectors.launch { viewModel.events.collect { events.add(it) } }
         return viewModel
@@ -218,6 +219,27 @@ class SettingsViewModelTest {
 
         assertEquals(listOf<SettingsEvent>(SettingsEvent.LoggedOut), events)
         assertFalse(settings.isLoggedIn())
+    }
+
+    @Test
+    fun smsSwitch_isOffByDefault_andTurnsSmsSendingOnAndOff() {
+        val viewModel = viewModel()
+        assertFalse(viewModel.uiState.value.smsOn)
+        events.clear()
+
+        viewModel.onSmsSwitched(true)
+        assertTrue(send.smsEnabled.value)
+        assertTrue(viewModel.uiState.value.smsOn)
+        viewModel.onSmsSwitched(true)   // same value: nothing more
+        viewModel.onSmsSwitched(false)
+        assertFalse(send.smsEnabled.value)
+        assertEquals(
+            listOf<SettingsEvent>(
+                SettingsEvent.ShowMessage(R.string.settings_send_sms_on),
+                SettingsEvent.ShowMessage(R.string.settings_send_sms_off),
+            ),
+            events,
+        )
     }
 
     @Test
