@@ -385,9 +385,10 @@ class InvoiceFlowTest {
 
         val activity = launch()
         activity.openInvoicesTab()
+        // আজ is empty too and offers সব as well, so wait for গতকাল's own message.
         activity.click(R.id.filterYesterday)
-        waitUntil { activity.findViewById<View>(R.id.showAllButton).visibility == View.VISIBLE }
-        assertEquals(context.getString(R.string.invoice_list_empty_range), activity.text(R.id.emptyText))
+        waitUntil { activity.text(R.id.emptyText) == context.getString(R.string.invoice_list_empty_range) }
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.showAllButton).visibility)
         assertEquals(summary("০", "৳০"), activity.text(R.id.summaryText))
 
         activity.click(R.id.showAllButton)
