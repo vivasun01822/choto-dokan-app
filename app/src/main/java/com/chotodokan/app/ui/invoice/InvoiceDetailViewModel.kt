@@ -16,6 +16,11 @@ import com.chotodokan.app.pdf.PdfError
 import com.chotodokan.app.pdf.PdfResult
 import com.chotodokan.app.domain.share.WhatsAppNumber
 import com.chotodokan.app.share.SendApp
+import com.chotodokan.app.share.WhatsAppAccountChecker
+import com.chotodokan.app.share.WhatsAppAccountStatus
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
@@ -110,6 +115,9 @@ class InvoiceDetailViewModel(
     /** The SMS text for an invoice ([com.chotodokan.app.share.InvoiceSmsText] with the saved shop and PDF choices). */
     private val smsText: (InvoiceDetail) -> String,
     savedState: SavedStateHandle,
+    /** Looks up the customer's WhatsApp account in the phone's contacts (ADR-21). */
+    private val whatsAppAccount: WhatsAppAccountChecker = WhatsAppAccountChecker { _, _ -> WhatsAppAccountStatus.NOT_ALLOWED },
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : ViewModel() {
 
@@ -167,6 +175,17 @@ class InvoiceDetailViewModel(
                 withPdf { result -> InvoiceDetailEvent.SendWhatsApp(app, result.file, result.title, WhatsAppNumber.jid(number)) }
             }
         }
+    }
+
+    /**
+     * What the phone's contacts say about the customer's WhatsApp account (ADR-21), or null when
+     * the number cannot be on WhatsApp. Reads the contacts off the main thread.
+     */
+    suspend fun lookUpWhatsApp(): WhatsAppAccountStatus? {
+        val content = uiState.value.content ?: return null
+        val phone = content.sendPhone ?: return null
+        val number = content.whatsAppNumber ?: return null
+        return withContext(ioDispatcher) { whatsAppAccount.check(phone, WhatsAppNumber.jid(number)) }
     }
 
     /** Makes the PDF, then sends the event [ready] gives. A tap while a PDF is being made is ignored. */

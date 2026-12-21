@@ -361,11 +361,23 @@
     <string name="send_whatsapp_button">WhatsApp-এ PDF পাঠান</string>
     <string name="send_whatsapp_business_button">WhatsApp Business-এ PDF পাঠান</string>
     <string name="send_sms_button">SMS-এ হিসাব পাঠান</string>
-    <string name="send_note_whatsapp">WhatsApp খুললে কাস্টমারের চ্যাটে PDF বসানো থাকবে, দেখে নিয়ে পাঠানোর বোতাম চাপুন। SMS-এ PDF যায় না, শুধু মোট, জমা আর বাকি লেখা যায়।</string>
-    <string name="send_note_no_whatsapp">এই ফোনে WhatsApp নেই, তাই PDF সরাসরি পাঠানো যাবে না। SMS-এ মোট, জমা আর বাকি লেখা যায়। PDF অন্য অ্যাপে পাঠাতে "PDF শেয়ার করুন" চাপুন।</string>
-    <string name="send_note_number_not_whatsapp">এই নম্বরে WhatsApp পাঠানো যায় না (মোবাইল নম্বর যেমন ০১৭১১২২৩৩৪৪ হতে হবে)। SMS-এ মোট, জমা আর বাকি লেখা যায়।</string>
+    <string name="send_note_whatsapp">WhatsApp খুললে কাস্টমারের চ্যাটে PDF বসানো থাকবে, দেখে নিয়ে পাঠানোর বোতাম চাপুন।</string>
+    <string name="send_note_no_whatsapp">এই ফোনে WhatsApp নেই, তাই WhatsApp-এ পাঠানো যাবে না।</string>
+    <string name="send_note_number_not_whatsapp">এই নম্বরে WhatsApp নেই: এটি মোবাইল নম্বর নয় (মোবাইল নম্বর যেমন ০১৭১১২২৩৩৪৪)।</string>
+    <string name="send_note_has_account">এই নম্বরে WhatsApp আছে।</string>
+    <string name="send_note_no_account">ফোনের কন্টাক্ট অনুযায়ী এই নম্বরে WhatsApp অ্যাকাউন্ট নেই। নম্বরটি এইমাত্র সেভ করে থাকলে তবু WhatsApp-এ চেষ্টা করতে পারেন।</string>
+    <string name="send_note_not_in_contacts">নম্বরটি ফোনের কন্টাক্টে সেভ করা নেই, তাই WhatsApp আছে কি না দেখা যায়নি। কন্টাক্টে সেভ করলে পরের বার দেখা যাবে।</string>
+    <string name="send_note_contacts_not_allowed">কন্টাক্ট দেখার অনুমতি নেই, তাই এই নম্বরে WhatsApp আছে কি না দেখা যায়নি।</string>
+    <string name="send_contacts_button">কন্টাক্ট দেখার অনুমতি দিন</string>
+    <string name="send_contacts_title">WhatsApp আছে কি না দেখবেন?</string>
+    <string name="send_contacts_message">কাস্টমারের নম্বরে WhatsApp আছে কি না জানতে অ্যাপ ফোনের কন্টাক্ট দেখবে। শুধু দেখা হয়: কিছু বদলানো, রাখা বা পাঠানো হয় না। নম্বরটি কন্টাক্টে সেভ করা থাকলেই দেখা যায়।</string>
+    <string name="send_contacts_allow">অনুমতি দিন</string>
+    <string name="send_contacts_later">এখন না</string>
+    <string name="send_contacts_blocked">কন্টাক্টের অনুমতি বন্ধ আছে। যে পাতা খুলছে সেখানে অনুমতি (Permissions) থেকে কন্টাক্ট চালু করুন।</string>
+    <string name="send_toast_no_whatsapp">এই নম্বরে WhatsApp অ্যাকাউন্ট নেই</string>
+    <string name="send_note_sms">SMS-এ PDF যায় না, শুধু মোট, জমা আর বাকি যায়।</string>
+    <string name="send_note_share">PDF অন্যভাবে পাঠাতে "PDF শেয়ার করুন" চাপুন।</string>
     <string name="send_dialog_close">বন্ধ করুন</string>
-    <string name="send_error_no_app">এই ফোনে WhatsApp বা SMS পাঠানোর অ্যাপ নেই। "PDF শেয়ার করুন" দিয়ে অন্য অ্যাপে পাঠাতে পারেন।</string>
     <string name="send_error_open_failed">অ্যাপটি খোলা যায়নি, আবার চেষ্টা করুন</string>
     <string name="send_sms_cancelled">এই ইনভয়েস বাতিল করা হয়েছে।</string>
     <!-- Text inside the PDF -->
@@ -668,6 +680,12 @@
     <string name="settings_guide_heading">ধাপে ধাপে টিপ</string>
     <string name="settings_guide_hint">চালু থাকলে প্রতিটি পাতায় প্রথমবার ঢুকলে কোথায় কী করতে হয় তা ধাপে ধাপে দেখাবে।</string>
     <string name="settings_guide_switch">টিপ দেখান</string>
+    <!-- কাস্টমারকে পাঠানো (ADR-20) -->
+    <string name="settings_send_heading">কাস্টমারকে ইনভয়েস পাঠানো</string>
+    <string name="settings_send_hint">ইনভয়েসের "কাস্টমারের নম্বরে পাঠান" WhatsApp-এ PDF পাঠায়। SMS-এ PDF যায় না, শুধু মোট, জমা আর বাকি যায়; চাইলে এখানে চালু করুন।</string>
+    <string name="settings_send_sms_switch">SMS-এ হিসাব পাঠানো</string>
+    <string name="settings_send_sms_on">SMS-এ পাঠানো চালু হয়েছে</string>
+    <string name="settings_send_sms_off">SMS-এ পাঠানো বন্ধ হয়েছে</string>
     <string name="settings_guide_on">টিপ চালু হয়েছে। প্রতিটি পাতায় আবার প্রথম থেকে দেখাবে।</string>
     <string name="settings_guide_off">টিপ বন্ধ হয়েছে।</string>
 </resources>

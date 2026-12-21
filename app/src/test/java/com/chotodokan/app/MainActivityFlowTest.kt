@@ -156,6 +156,7 @@ class MainActivityFlowTest {
             Manifest.permission.WAKE_LOCK,
             Manifest.permission.RECEIVE_BOOT_COMPLETED,
             Manifest.permission.FOREGROUND_SERVICE,
+            Manifest.permission.READ_CONTACTS, // ADR-21: only to look up a customer's WhatsApp account
             "${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
         )
         assertEquals(emptyList<String>(), requested.filterNot { it in allowed })

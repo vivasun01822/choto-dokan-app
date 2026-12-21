@@ -1,6 +1,13 @@
 package com.chotodokan.app.ui.invoice
 
 import android.content.ActivityNotFoundException
+import android.Manifest
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import com.chotodokan.app.share.SendChoices
 import android.content.ClipData
 import android.content.Intent
 import android.os.Bundle
@@ -27,6 +34,8 @@ import com.chotodokan.app.pdf.InvoicePrintAdapter
 import com.chotodokan.app.share.CustomerSend
 import com.chotodokan.app.share.InvoiceSmsText
 import com.chotodokan.app.share.SendApp
+import com.chotodokan.app.share.SendChoiceRules
+import com.chotodokan.app.share.SendNote
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.chotodokan.app.ui.common.appContainer
 import com.chotodokan.app.ui.common.savedStateViewModelFactory
@@ -52,6 +61,7 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
                         .build(detail, settings.shopInfo(), settings.pdfSettings())
                 },
                 savedState = handle,
+                whatsAppAccount = appContainer.whatsAppAccountChecker,
             )
         }
     }
@@ -72,7 +82,7 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
 
         b.shareButton.setOnClickListener { viewModel.onPdfRequested(PdfPurpose.SHARE) }
         b.printButton.setOnClickListener { viewModel.onPdfRequested(PdfPurpose.PRINT) }
-        b.sendCustomerButton.setOnClickListener { showSendChoices() }
+        b.sendCustomerButton.setOnClickListener { onSendClicked() }
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -92,30 +102,87 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
         }
     }
 
+    /** Answer to Android's own "allow contacts?" question; the send list opens either way. */
+    private val contactsPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (!granted && openSettingsIfBlocked && !shouldShowRequestPermissionRationale(Manifest.permission.READ_CONTACTS)) {
+            // Turned down for good earlier: only the phone's app settings can allow it now.
+            showMessage(R.string.send_contacts_blocked)
+            openAppSettings()
+        } else {
+            showSendChoices()
+        }
+        openSettingsIfBlocked = false
+    }
+    private var openSettingsIfBlocked = false
+
     /**
-     * The ways this phone can send to the customer's number (ADR-20). WhatsApp needs a full
-     * mobile number; without one, or without WhatsApp, a note says why only SMS is offered.
+     * "কাস্টমারের নম্বরে পাঠান" (ADR-20, ADR-21). The first time WhatsApp could be used, the app
+     * says why it would like to read the contacts and asks once; the send list opens either way.
+     */
+    private fun onSendClicked() {
+        val content = viewModel.uiState.value.content ?: return
+        val phone = content.sendPhone ?: return
+        val canUseWhatsApp = content.whatsAppNumber != null &&
+            CustomerSend.installed(requireContext().packageManager, phone).any { it != SendApp.SMS }
+        val send = appContainer.sendSettings
+        if (canUseWhatsApp && !contactsAllowed() && !send.contactsAsked) {
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.send_contacts_title)
+                .setMessage(R.string.send_contacts_message)
+                .setPositiveButton(R.string.send_contacts_allow) { _, _ ->
+                    send.setContactsAsked()
+                    contactsPermission.launch(Manifest.permission.READ_CONTACTS)
+                }
+                .setNegativeButton(R.string.send_contacts_later) { _, _ ->
+                    send.setContactsAsked()
+                    showSendChoices()
+                }
+                .show()
+            return
+        }
+        showSendChoices()
+    }
+
+    private fun contactsAllowed(): Boolean =
+        ContextCompat.checkSelfPermission(requireContext(), Manifest.permission.READ_CONTACTS) == PackageManager.PERMISSION_GRANTED
+
+    private fun openAppSettings() {
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", requireContext().packageName, null))
+        try {
+            startActivity(intent)
+        } catch (e: ActivityNotFoundException) {
+            // Nothing more to offer; the message above already says where to look.
+        }
+    }
+
+    /**
+     * The ways this phone can send to the customer's number (ADR-20), from [SendChoiceRules]:
+     * WhatsApp when the phone has it and the number is a mobile number, SMS only when the owner
+     * turned it on in সেটিংস. The list always opens, so its note can say why WhatsApp is missing
+     * and what the contacts say about the number's WhatsApp account (ADR-21).
      */
     private fun showSendChoices() {
         val content = viewModel.uiState.value.content ?: return
         val phone = content.sendPhone ?: return
         val installed = CustomerSend.installed(requireContext().packageManager, phone)
-        val hasWhatsApp = installed.any { it != SendApp.SMS }
-        val choices = installed.filter { it == SendApp.SMS || content.whatsAppNumber != null }
-        if (choices.isEmpty()) {
-            showMessage(R.string.send_error_no_app)
-            return
+        val canUseWhatsApp = content.whatsAppNumber != null && installed.any { it != SendApp.SMS }
+        viewLifecycleOwner.lifecycleScope.launch {
+            val account = if (canUseWhatsApp) viewModel.lookUpWhatsApp() else null
+            val choices = SendChoiceRules.choose(
+                installed = installed,
+                whatsAppNumber = content.whatsAppNumber,
+                smsEnabled = appContainer.sendSettings.smsEnabled.value,
+                account = account,
+            )
+            if (binding == null) return@launch
+            showSendList(content.sendPhoneText, choices)
         }
+    }
 
+    private fun showSendList(phoneText: String?, choices: SendChoices) {
         val dialogBinding = DialogSendInvoiceBinding.inflate(LayoutInflater.from(requireContext()))
-        dialogBinding.sendNumberText.text = getString(R.string.send_dialog_number, content.sendPhoneText)
-        dialogBinding.sendNoteText.setText(
-            when {
-                !hasWhatsApp -> R.string.send_note_no_whatsapp
-                content.whatsAppNumber == null -> R.string.send_note_number_not_whatsapp
-                else -> R.string.send_note_whatsapp
-            },
-        )
+        dialogBinding.sendNumberText.text = getString(R.string.send_dialog_number, phoneText)
+        dialogBinding.sendNoteText.text = choices.notes.joinToString(" ") { getString(noteText(it)) }
         val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle(R.string.send_dialog_title)
             .setView(dialogBinding.root)
@@ -127,13 +194,34 @@ class InvoiceDetailFragment : Fragment(R.layout.fragment_invoice_detail) {
             SendApp.SMS to dialogBinding.smsButton,
         )
         for ((app, button) in buttons) {
-            button.isVisible = app in choices
+            button.isVisible = app in choices.apps
             button.setOnClickListener {
                 dialog.dismiss()
                 viewModel.onSendToCustomer(app)
             }
         }
+        dialogBinding.contactsButton.isVisible = choices.askContacts
+        dialogBinding.contactsButton.setOnClickListener {
+            dialog.dismiss()
+            appContainer.sendSettings.setContactsAsked()
+            openSettingsIfBlocked = true
+            contactsPermission.launch(Manifest.permission.READ_CONTACTS)
+        }
         dialog.show()
+        // The same kind of short message as "ইনভয়েস তৈরি হয়েছে", so it is seen at once.
+        if (choices.noWhatsAppMessage) showMessage(R.string.send_toast_no_whatsapp)
+    }
+
+    private fun noteText(note: SendNote): Int = when (note) {
+        SendNote.HAS_ACCOUNT -> R.string.send_note_has_account
+        SendNote.NO_ACCOUNT -> R.string.send_note_no_account
+        SendNote.WHATSAPP_READY -> R.string.send_note_whatsapp
+        SendNote.NOT_IN_CONTACTS -> R.string.send_note_not_in_contacts
+        SendNote.CONTACTS_NOT_ALLOWED -> R.string.send_note_contacts_not_allowed
+        SendNote.NO_WHATSAPP_APP -> R.string.send_note_no_whatsapp
+        SendNote.NOT_A_MOBILE_NUMBER -> R.string.send_note_number_not_whatsapp
+        SendNote.SMS_TEXT_ONLY -> R.string.send_note_sms
+        SendNote.USE_SHARE -> R.string.send_note_share
     }
 
     /** WhatsApp opens the customer's chat with the PDF attached; the owner presses Send there. */
