@@ -9,12 +9,13 @@ flowchart TD
     P[পণ্য]
     I[ইনভয়েস]
     C[কাস্টমার]
+    S[সেটিংস]
   end
   H --> NI[নতুন ইনভয়েস]
   H --> R[রিপোর্ট]
   H --> K[হিসাব - ক্যালকুলেটর]
   H --> B[ব্যাকআপ ও রিস্টোর]
-  H --> S[সেটিংস]
+  H --> S
   K --> KH[হিসাবের ইতিহাস]
   P --> PF[পণ্য যোগ / সম্পাদনা]
   PF --> V[বলে লিখুন - ভয়েস]
@@ -37,7 +38,7 @@ flowchart TD
 
 - Since A20, হোম has a "বিক্রির গ্রাফ" card between "নতুন ইনভয়েস" and আজকের বিক্রি: chips "৭ দিন" (default), "এই মাস" and "তারিখ বাছুন" (with "শুরু: …" and "শেষ: …" date buttons, as on রিপোর্ট), the picked bar's date and sales (the newest at first), a bar graph (tap a bar to pick it), and the period's total ("এই সময়ে কোনো বিক্রি নেই।" when there were none). Up to 31 days give a bar a day, up to 26 weeks a bar a week, longer a bar a month. The graph is a custom view drawn to the card's width; its height is kept to a share of the screen.
 - ধাপে ধাপে টিপ (A20): while the tips are on (default), the first visit to a screen darkens it and points, one view at a time, at what to do there, in a card with "টিপ ১ / ৬", the tip, "পরের টিপ" (last: "বুঝেছি") and "টিপ আর দেখাবেন না". Every screen after login has tips (`ui/guide/GuideTours.kt`). সেটিংস has the switch "টিপ দেখান" under "ধাপে ধাপে টিপ".
-- Bottom navigation has exactly four tabs, each with icon **and** text: হোম, পণ্য, ইনভয়েস, কাস্টমার.
+- Bottom navigation has exactly five tabs, each with icon **and** text: হোম, পণ্য, ইনভয়েস, কাস্টমার, সেটিংস (সেটিংস since A22; before that it was only a button on হোম). The সেটিংস tile on হোম stays and opens the same tab. Back from any tab other than হোম returns to হোম. ইনভয়েস PDF, opened from সেটিংস, is a secondary screen (tabs hidden) and Back returns to the সেটিংস tab.
 - Secondary screens open full-screen with a labelled back button ("← ফিরে যান") in the toolbar; system back works everywhere.
 - Login is shown only when not logged in; after login it is removed from the back stack.
 - Since M8, হোম shows "নতুন ইনভয়েস" on top, then the cards আজকের বিক্রি (with "আজ ৩টি ইনভয়েস"), আজকের লাভ (আজকের লোকসান in red when below zero) and মোট বাকি ("কাস্টমারদের কাছে পাওনা"), then "রিপোর্ট", "হিসাব" (since M9), "ব্যাকআপ" (since M10) and "সেটিংস"; the page scrolls on small screens and the numbers update while it is open. সেটিংস held only "লগ আউট" (with confirmation) until M11; since M11 it shows the shop details (দোকানের নাম, ঠিকানা, মোবাইল নম্বর, with "দোকানের তথ্য সংরক্ষণ করুন"), a button "ইনভয়েস PDF সাজান" to its own ইনভয়েস PDF page (paper size A4 or A5, the customer's mobile number and the জমা ও বাকি lines on or off, the closing line, "নমুনা দেখুন" for a made-up invoice in the print preview, and "সংরক্ষণ করুন" at the bottom), the note and button for the Bengali offline speech pack, the version and app information, and "লগ আউট" at the bottom; the page scrolls. Since M3 the পণ্য tab works, since M4 the কাস্টমার tab and since M5 the ইনভয়েস tab.
@@ -125,5 +126,6 @@ One design for every screen, set in `themes.xml`, `colors.xml` and a few drawabl
 - **রিপোর্ট table:** the name and the amount each get a share of the width, so a big amount can no longer squeeze the name into a narrow column.
 - **Dialogs:** white, and long answers ("হ্যাঁ, লগ আউট করুন") wrap instead of being cut.
 - **Small touches (2026-12-21):** a small picture beside আজকের বিক্রি, আজকের লাভ and মোট বাকি; a picture above the empty-list text; "বাতিল" on an invoice row as a pale red pill (still in words); phone numbers and invoice dates in grey so names and amounts stand out; the picked-dates buttons on হোম open and close smoothly.
+- **সেটিংস as a tab (A22, 2026-12-21):** a gear in the bottom bar opens সেটিংস with the tabs still shown and no "← ফিরে যান"; each card's heading has a small teal picture (shop, page, bulb, speech bubble, microphone, i) and "লগ আউট" a door picture beside its words. Nothing on the page works differently.
 - **Sizes:** every rule in 4.3 still holds (text ≥ 18sp, touch ≥ 56dp, words on every button, text grows with the phone's text size). On wide screens (≥ 600dp, ≥ 840dp: tablets, a phone turned sideways) the side margin grows (`values-w600dp`, `values-w840dp`) so forms and lists don't stretch edge to edge.
 - **Checked on:** the CI large-text tour (480×800 phone at 1.3× text, API 26 and 35) with every page's picture; a manual run with `shots_in_log` prints the pictures into the log.

@@ -118,6 +118,16 @@ screenshot 03c-settings-after-restart
 adb shell input keyevent 4
 wait_id homeRoot || fail "home not shown after leaving settings"
 
+log "সেটিংস tab (A22): the fifth bottom tab opens সেটিংস with the tabs still shown; Back returns to হোম"
+tap_id "$PKG:id/settingsFragment"
+wait_id shopNameInput || fail "settings tab did not open settings"
+expect_texts "Rahman Plastic"
+has_id bottomNav || fail "tabs not shown on the settings tab"
+has_id backButton && fail "back button shown on the settings tab"
+screenshot 03d-settings-tab
+adb shell input keyevent 4
+wait_id homeRoot || fail "home not shown after leaving the settings tab"
+
 log "Add a product"
 # ASCII text only: adb input cannot type Bengali. Prices are shown with Bengali digits.
 tap_id "$PKG:id/productListFragment"

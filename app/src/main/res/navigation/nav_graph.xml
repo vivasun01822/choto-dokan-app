@@ -23,9 +23,6 @@
         android:label="@string/title_home"
         tools:layout="@layout/fragment_home">
         <action
-            android:id="@+id/action_home_to_settings"
-            app:destination="@id/settingsFragment" />
-        <action
             android:id="@+id/action_home_to_report"
             app:destination="@id/reportFragment" />
         <action

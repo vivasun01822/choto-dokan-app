@@ -31,6 +31,7 @@
     <string name="tab_products">পণ্য</string>
     <string name="tab_invoices">ইনভয়েস</string>
     <string name="tab_customers">কাস্টমার</string>
+    <string name="tab_settings">সেটিংস</string>
 
     <!-- Common -->
     <string name="button_back">← ফিরে যান</string>
@@ -625,7 +626,7 @@
     <string name="guide_home_new_invoice">কিছু বিক্রি করলে এখানে চাপুন। কাস্টমার আর পণ্য বেছে ইনভয়েস তৈরি করুন।</string>
     <string name="guide_home_week">বিক্রির গ্রাফ: ৭ দিন, এই মাস বা নিজের বাছা তারিখের বিক্রি দেখুন। কোনো দিনের উপর চাপলে সেই দিনের বিক্রি উপরে দেখাবে।</string>
     <string name="guide_home_today">আজকের বিক্রি, আজকের লাভ আর কাস্টমারদের কাছে মোট বাকি এখানে দেখবেন।</string>
-    <string name="guide_home_tabs">নিচের ঘরগুলো দিয়ে পণ্য, ইনভয়েস আর কাস্টমারের পাতায় যান। হোম চাপলে এই পাতায় ফিরবেন।</string>
+    <string name="guide_home_tabs">নিচের ঘরগুলো দিয়ে পণ্য, ইনভয়েস, কাস্টমার আর সেটিংসের পাতায় যান। হোম চাপলে এই পাতায় ফিরবেন।</string>
     <string name="guide_home_backup">মাঝে মাঝে ব্যাকআপ নিন, যাতে ফোন হারালে বা নষ্ট হলেও হিসাব থাকে।</string>
     <string name="guide_home_settings">দোকানের তথ্য, ইনভয়েস PDF আর এই টিপ চালু বা বন্ধ করা যায় সেটিংসে।</string>
 

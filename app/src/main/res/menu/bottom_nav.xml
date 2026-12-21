@@ -17,4 +17,8 @@
         android:id="@+id/customerListFragment"
         android:icon="@drawable/ic_nav_customers"
         android:title="@string/tab_customers" />
+    <item
+        android:id="@+id/settingsFragment"
+        android:icon="@drawable/ic_settings"
+        android:title="@string/tab_settings" />
 </menu>
