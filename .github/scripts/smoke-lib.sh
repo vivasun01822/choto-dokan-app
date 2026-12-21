@@ -434,18 +434,22 @@ allow_permission() {
   adb shell pm grant "$PKG" android.permission.READ_CONTACTS
 }
 
-# Saves a contact with a name and a mobile number on the phone and prints its raw contact id.
+# Saves a contact with a name and a mobile number on the phone (no account: the phone's own
+# contacts) and puts its raw contact id in ADDED_CONTACT. Each step's answer goes into the log.
 add_contact() {
-  local name="$1" number="$2" id
-  adb shell content insert --uri content://com.android.contacts/raw_contacts \
-    --bind account_type:n: --bind account_name:n: >/dev/null || fail "could not add a contact"
-  id=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id \
-    | tr -d '\r' | grep -oE "_id=[0-9]+" | tail -1 | cut -d= -f2)
-  [ -n "$id" ] || fail "could not find the new contact"
-  adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:"$id" \
-    --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:"$name" >/dev/null || fail "could not name the contact"
-  adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:"$id" \
-    --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:"$number" --bind data2:i:2 >/dev/null \
-    || fail "could not give the contact its number"
-  echo "$id"
+  local name="$1" number="$2" out
+  out=$(adb shell content insert --uri content://com.android.contacts/raw_contacts --bind starred:i:0 2>&1) \
+    || { echo "$out"; fail "could not add a contact"; }
+  echo "raw contact insert: ${out:-ok}"
+  ADDED_CONTACT=$(adb shell content query --uri content://com.android.contacts/raw_contacts --projection _id \
+    | tr -d '\r' | grep -oE "_id=[0-9]+" | tail -1 | cut -d= -f2 || true)
+  [ -n "$ADDED_CONTACT" ] || fail "could not find the new contact"
+  out=$(adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:"$ADDED_CONTACT" \
+    --bind mimetype:s:vnd.android.cursor.item/name --bind data1:s:"$name" 2>&1) \
+    || { echo "$out"; fail "could not name the contact"; }
+  out=$(adb shell content insert --uri content://com.android.contacts/data --bind raw_contact_id:i:"$ADDED_CONTACT" \
+    --bind mimetype:s:vnd.android.cursor.item/phone_v2 --bind data1:s:"$number" --bind data2:i:2 2>&1) \
+    || { echo "$out"; fail "could not give the contact its number"; }
+  adb shell content query --uri content://com.android.contacts/data --projection raw_contact_id:mimetype:data1 \
+    --where "raw_contact_id=$ADDED_CONTACT" | tr -d '\r' || true
 }

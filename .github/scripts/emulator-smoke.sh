@@ -245,7 +245,8 @@ if [ -n "$FAKE_WHATSAPP_APK" ]; then
   sleep 1
   wait_id numberText || fail "closing the send list did not return to the invoice details"
   # Rahim saved in the phone's contacts, without WhatsApp: the message says there is no account.
-  RAHIM_CONTACT="$(add_contact Rahim 01711000000)"
+  add_contact Rahim 01711000000
+  RAHIM_CONTACT="$ADDED_CONTACT"
   echo "contact for Rahim: raw id $RAHIM_CONTACT"
   tap_id "$PKG:id/sendCustomerButton"
   wait_text_part "ফোনের কন্টাক্ট অনুযায়ী এই নম্বরে WhatsApp অ্যাকাউন্ট নেই" || fail "send list does not say the number has no WhatsApp"
