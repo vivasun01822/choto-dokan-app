@@ -185,6 +185,14 @@ log "ইনভয়েস: list, details, cancel screen, new invoice, pickers"
 tap_id "$PKG:id/invoiceListFragment"
 wait_id newInvoiceButton || fail "invoice list not shown"
 tour invoices
+# A21: তারিখ বাছুন asks for two days (OK, OK), then shows the two date buttons over the list.
+tap_in_row filterCustom filterScroll
+wait_dialog_ok "first-day picker"
+wait_dialog_ok "last-day picker"
+wait_id invoiceStartButton || fail "date buttons not shown for তারিখ বাছুন"
+tour invoices-custom
+tap_in_row filterToday filterScroll
+wait_id newInvoiceButton || fail "invoice list not shown"
 tap_id "$PKG:id/invoiceRow"
 wait_id numberText || fail "invoice details not shown"
 tour invoice-detail

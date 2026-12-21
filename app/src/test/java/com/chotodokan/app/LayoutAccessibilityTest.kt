@@ -197,6 +197,8 @@ class LayoutAccessibilityTest {
             "fragment_report/startDateButton",
             "fragment_home/chartStartButton",
             "fragment_home/chartEndButton",
+            "fragment_invoice_list/invoiceStartButton",
+            "fragment_invoice_list/invoiceEndButton",
             "fragment_report/endDateButton",
             "item_invoice_line/quantityButton",
             "item_unit_chip/root",

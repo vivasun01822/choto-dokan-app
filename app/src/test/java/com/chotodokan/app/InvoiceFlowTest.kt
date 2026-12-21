@@ -1,5 +1,6 @@
 package com.chotodokan.app
 
+import android.app.DatePickerDialog
 import android.content.Context
 import android.content.DialogInterface
 import android.os.Looper
@@ -300,6 +301,110 @@ class InvoiceFlowTest {
 
         activity.click(R.id.filterToday)
         waitUntil { activity.rows(R.id.invoiceList).size == 1 }
+    }
+
+    @Test
+    fun filters_yesterdayWeekCustom_withLiveTotals() {
+        val zone = ZoneId.systemDefault()
+        val today = LocalDate.now(zone)
+        fun noon(day: LocalDate) = day.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+        val tenDaysAgo = today.minusDays(10)
+        sale(null, price = 1_000, paid = 1_000)
+        val cancelled = sale(null, price = 5_000, paid = 5_000)
+        runBlocking { container.invoiceRepository.cancelInvoice(cancelled).value() }
+        sale(null, price = 2_000, paid = 2_000, date = noon(today.minusDays(1)))
+        sale(null, price = 4_000, paid = 4_000, date = noon(today.minusDays(5)))
+        sale(null, price = 8_000, paid = 8_000, date = noon(tenDaysAgo))
+
+        val activity = launch()
+        activity.openInvoicesTab()
+        // আজ: the cancelled invoice is listed but left out of the sales total.
+        waitUntil { activity.rows(R.id.invoiceList).size == 2 }
+        assertEquals(summary("১", "৳১০"), activity.text(R.id.summaryText))
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.cancelledText).visibility)
+        assertEquals(context.getString(R.string.invoice_summary_cancelled, "১"), activity.text(R.id.cancelledText))
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.customBox).visibility)
+
+        activity.click(R.id.filterYesterday)
+        waitUntil { activity.rows(R.id.invoiceList).size == 1 }
+        assertEquals(summary("১", "৳২০"), activity.text(R.id.summaryText))
+        assertEquals(
+            context.getString(R.string.invoice_range_one_day, com.chotodokan.app.domain.BanglaDates.day(today.minusDays(1))),
+            activity.text(R.id.rangeText),
+        )
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.cancelledText).visibility)
+
+        activity.click(R.id.filterWeek)
+        waitUntil { activity.rows(R.id.invoiceList).size == 4 }
+        assertEquals(summary("৩", "৳৭০"), activity.text(R.id.summaryText))
+
+        activity.click(R.id.filterAll)
+        waitUntil { activity.rows(R.id.invoiceList).size == 5 }
+        assertEquals(summary("৪", "৳১৫০"), activity.text(R.id.summaryText))
+        assertEquals(context.getString(R.string.invoice_range_all), activity.text(R.id.rangeText))
+
+        // তারিখ বাছুন asks for the first day, then the last.
+        activity.click(R.id.filterCustom)
+        activity.answerDatePicker(tenDaysAgo)
+        activity.answerDatePicker(tenDaysAgo)
+        waitUntil { activity.rows(R.id.invoiceList).size == 1 }
+        assertEquals(summary("১", "৳৮০"), activity.text(R.id.summaryText))
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.customBox).visibility)
+        val day = com.chotodokan.app.domain.BanglaDates.day(tenDaysAgo)
+        assertEquals(context.getString(R.string.invoice_start_button, day), activity.text(R.id.invoiceStartButton))
+        assertEquals(context.getString(R.string.invoice_end_button, day), activity.text(R.id.invoiceEndButton))
+
+        // Moving the last day on to today brings in everything from ten days ago.
+        activity.click(R.id.invoiceEndButton)
+        activity.answerDatePicker(today)
+        waitUntil { activity.rows(R.id.invoiceList).size == 5 }
+        assertEquals(summary("৪", "৳১৫০"), activity.text(R.id.summaryText))
+    }
+
+    @Test
+    fun lastMonth_showsOnlyTheMonthBefore() {
+        val zone = ZoneId.systemDefault()
+        val firstOfLastMonth = LocalDate.now(zone).withDayOfMonth(1).minusMonths(1)
+        fun noon(day: LocalDate) = day.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+        sale(null, price = 1_000, paid = 1_000, date = noon(firstOfLastMonth))
+        sale(null, price = 2_000, paid = 2_000, date = noon(firstOfLastMonth.plusMonths(1).minusDays(1)))
+        sale(null, price = 4_000, paid = 4_000, date = noon(firstOfLastMonth.minusDays(1)))
+
+        val activity = launch()
+        activity.openInvoicesTab()
+        activity.click(R.id.filterLastMonth)
+        waitUntil { activity.rows(R.id.invoiceList).size == 2 }
+        assertEquals(summary("২", "৳৩০"), activity.text(R.id.summaryText))
+    }
+
+    @Test
+    fun emptyFilter_offersAllInvoices() {
+        val zone = ZoneId.systemDefault()
+        val lastYear = LocalDate.now(zone).minusYears(1).atStartOfDay(zone).toInstant().toEpochMilli()
+        sale(null, price = 1_000, paid = 1_000, date = lastYear)
+
+        val activity = launch()
+        activity.openInvoicesTab()
+        activity.click(R.id.filterYesterday)
+        waitUntil { activity.findViewById<View>(R.id.showAllButton).visibility == View.VISIBLE }
+        assertEquals(context.getString(R.string.invoice_list_empty_range), activity.text(R.id.emptyText))
+        assertEquals(summary("০", "৳০"), activity.text(R.id.summaryText))
+
+        activity.click(R.id.showAllButton)
+        waitUntil { activity.rows(R.id.invoiceList).size == 1 }
+        assertEquals(R.id.filterAll, activity.findViewById<com.google.android.material.chip.ChipGroup>(R.id.filterGroup).checkedChipId)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.emptyBox).visibility)
+    }
+
+    private fun summary(count: String, sales: String) = context.getString(R.string.invoice_summary, count, sales)
+
+    private fun MainActivity.answerDatePicker(day: LocalDate) {
+        idle()
+        val dialog = ShadowDialog.getLatestDialog() as DatePickerDialog
+        assertTrue(dialog.isShowing)
+        dialog.updateDate(day.year, day.monthValue - 1, day.dayOfMonth)
+        dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick()
+        idle()
     }
 
     @Test
