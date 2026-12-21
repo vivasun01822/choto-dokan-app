@@ -387,7 +387,7 @@ class InvoiceFlowTest {
         activity.openInvoicesTab()
         // আজ is empty too and offers সব as well, so wait for গতকাল's own message.
         activity.click(R.id.filterYesterday)
-        waitUntil { activity.text(R.id.emptyText) == context.getString(R.string.invoice_list_empty_range) }
+        waitUntil { activity.headerText(R.id.emptyText) == context.getString(R.string.invoice_list_empty_range) }
         assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.showAllButton).visibility)
         assertEquals(summary("০", "৳০"), activity.text(R.id.summaryText))
 
@@ -395,6 +395,12 @@ class InvoiceFlowTest {
         waitUntil { activity.rows(R.id.invoiceList).size == 1 }
         assertEquals(R.id.filterAll, activity.findViewById<com.google.android.material.chip.ChipGroup>(R.id.filterGroup).checkedChipId)
         assertEquals(View.GONE, activity.findViewById<View>(R.id.emptyBox).visibility)
+    }
+
+    /** A text in the list's header item, once the list has laid it out; null before that. */
+    private fun MainActivity.headerText(id: Int): String? {
+        rows(R.id.invoiceList)
+        return findViewById<TextView>(id)?.text?.toString()
     }
 
     private fun summary(count: String, sales: String) = context.getString(R.string.invoice_summary, count, sales)
@@ -419,8 +425,8 @@ class InvoiceFlowTest {
     fun emptyToday_explainsHowToSeeOlderInvoices() {
         val activity = launch()
         activity.openInvoicesTab()
-        waitUntil { activity.findViewById<View>(R.id.emptyText).visibility == View.VISIBLE }
-        assertEquals(context.getString(R.string.invoice_list_empty_today), activity.text(R.id.emptyText))
+        waitUntil { activity.headerText(R.id.emptyText) == context.getString(R.string.invoice_list_empty_today) }
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.emptyText).visibility)
     }
 
     @Test
@@ -517,7 +523,7 @@ class InvoiceFlowTest {
         findViewById<BottomNavigationView>(R.id.bottomNav).selectedItemId = R.id.invoiceListFragment
         idle()
         assertEquals(R.id.invoiceListFragment, destination())
-        waitUntil { findViewById<View>(R.id.emptyText).visibility == View.VISIBLE || rows(R.id.invoiceList).isNotEmpty() }
+        waitUntil { rows(R.id.invoiceList).isNotEmpty() || findViewById<View>(R.id.emptyText)?.visibility == View.VISIBLE }
     }
 
     private fun MainActivity.navController(): NavController =
@@ -538,7 +544,7 @@ class InvoiceFlowTest {
             View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY),
         )
         list.layout(0, 0, 1080, 4000)
-        return (0 until list.childCount).map { list.getChildAt(it) }
+        return (0 until list.childCount).map { list.getChildAt(it) }.filter { it.id != R.id.invoiceListHeader }
     }
 
     private fun MainActivity.input(id: Int, text: String) {

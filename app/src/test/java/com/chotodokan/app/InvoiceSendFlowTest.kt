@@ -306,7 +306,7 @@ class InvoiceSendFlowTest {
             View.MeasureSpec.makeMeasureSpec(4000, View.MeasureSpec.EXACTLY),
         )
         list.layout(0, 0, 1080, 4000)
-        return (0 until list.childCount).map { list.getChildAt(it) }
+        return (0 until list.childCount).map { list.getChildAt(it) }.filter { it.id != R.id.invoiceListHeader }
     }
 
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()

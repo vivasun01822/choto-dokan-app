@@ -1,16 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ইনভয়েস tab: date filter chips in one row that slides sideways (A21), the two date buttons
-  for তারিখ বাছুন, a live count and sales total for the days shown, invoice rows and
-  "নতুন ইনভয়েস" at the bottom within thumb reach.
+  ইনভয়েস tab: date filter chips in one row that slides sideways (A21), then the list, which
+  starts with item_invoice_list_header (date buttons, count and total, empty message) and
+  scrolls it away with the rows; "নতুন ইনভয়েস" at the bottom within thumb reach.
 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/invoiceListRoot"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:animateLayoutChanges="true"
     android:orientation="vertical">
 
     <HorizontalScrollView
@@ -91,125 +89,16 @@
         </com.google.android.material.chip.ChipGroup>
     </HorizontalScrollView>
 
-    <!-- তারিখ বাছুন: the first and last day side by side, each with the system date picker. -->
-    <LinearLayout
-        android:id="@+id/customBox"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:baselineAligned="false"
-        android:orientation="horizontal"
-        android:paddingStart="@dimen/screen_padding"
-        android:paddingEnd="@dimen/screen_padding"
-        android:visibility="gone"
-        tools:visibility="visible">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/invoiceStartButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginEnd="@dimen/tile_gap_half"
-            android:layout_weight="1"
-            tools:text="শুরু\n০১/১২/২০২৬" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/invoiceEndButton"
-            style="@style/Widget.ChotoDokan.Button.Outlined"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/tile_gap_half"
-            android:layout_weight="1"
-            tools:text="শেষ\n২১/১২/২০২৬" />
-    </LinearLayout>
-
-    <!-- The days shown and what was sold on them; follows every change of the filter. -->
-    <com.google.android.material.card.MaterialCardView
-        android:id="@+id/summaryCard"
-        style="@style/Widget.ChotoDokan.Card.Accent"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/screen_padding"
-        android:layout_marginTop="@dimen/space_small"
-        android:layout_marginEnd="@dimen/screen_padding">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingStart="@dimen/space_medium"
-            android:paddingTop="@dimen/space_small"
-            android:paddingEnd="@dimen/space_medium"
-            android:paddingBottom="@dimen/space_small">
-
-            <TextView
-                android:id="@+id/summaryText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
-                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
-                tools:text="৫টি ইনভয়েস · বিক্রি ৳১২,৫০০" />
-
-            <TextView
-                android:id="@+id/rangeText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
-                tools:text="০১/১২/২০২৬ থেকে ২১/১২/২০২৬ পর্যন্ত" />
-
-            <TextView
-                android:id="@+id/cancelledText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
-                android:visibility="gone"
-                tools:text="বাতিল ১টি, বিক্রিতে ধরা হয়নি"
-                tools:visibility="visible" />
-        </LinearLayout>
-    </com.google.android.material.card.MaterialCardView>
-
-    <FrameLayout
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/invoiceList"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/invoiceList"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:clipToPadding="false"
-            android:paddingTop="@dimen/space_small"
-            android:paddingBottom="@dimen/space_small"
-            android:scrollbars="vertical"
-            app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
-
-        <LinearLayout
-            android:id="@+id/emptyBox"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:padding="@dimen/screen_padding"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/emptyText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:accessibilityLiveRegion="polite"
-                android:gravity="center"
-                android:textAppearance="@style/TextAppearance.ChotoDokan.Title" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/showAllButton"
-                style="@style/Widget.ChotoDokan.Button.Outlined"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_small"
-                android:text="@string/invoice_show_all_button"
-                android:visibility="gone" />
-        </LinearLayout>
-    </FrameLayout>
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingTop="@dimen/space_small"
+        android:paddingBottom="@dimen/space_small"
+        android:scrollbars="vertical"
+        app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager" />
 
     <LinearLayout
         android:layout_width="match_parent"

@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Top of the ইনভয়েস list (A21), scrolling away with the rows so a small phone keeps room for
+  them: the শুরু and শেষ buttons for তারিখ বাছুন, the count and sales total of the days shown,
+  and, for an empty list, what is missing and "সব ইনভয়েস দেখুন".
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/invoiceListHeader"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingStart="@dimen/screen_padding"
+    android:paddingEnd="@dimen/screen_padding">
+
+    <!-- তারিখ বাছুন: the first and last day, each with the system date picker. -->
+    <LinearLayout
+        android:id="@+id/customBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/invoiceStartButton"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="শুরু: ০১/১২/২০২৬" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/invoiceEndButton"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            tools:text="শেষ: ২১/১২/২০২৬" />
+    </LinearLayout>
+
+    <!-- The days shown and what was sold on them; follows every change of the filter. -->
+    <com.google.android.material.card.MaterialCardView
+        android:id="@+id/summaryCard"
+        style="@style/Widget.ChotoDokan.Card.Accent"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="@dimen/space_small"
+        android:layout_marginBottom="@dimen/row_gap">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="@dimen/space_medium"
+            android:paddingTop="@dimen/space_small"
+            android:paddingEnd="@dimen/space_medium"
+            android:paddingBottom="@dimen/space_small">
+
+            <TextView
+                android:id="@+id/summaryText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
+                tools:text="৫টি ইনভয়েস · বিক্রি ৳১২,৫০০" />
+
+            <TextView
+                android:id="@+id/rangeText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                tools:text="০১/১২/২০২৬ থেকে ২১/১২/২০২৬ পর্যন্ত" />
+
+            <TextView
+                android:id="@+id/cancelledText"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textAppearance="@style/TextAppearance.ChotoDokan.Body"
+                android:visibility="gone"
+                tools:text="বাতিল ১টি, বিক্রিতে ধরা হয়নি"
+                tools:visibility="visible" />
+        </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+
+    <LinearLayout
+        android:id="@+id/emptyBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingTop="@dimen/space_large"
+        android:paddingBottom="@dimen/space_large"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/emptyText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:accessibilityLiveRegion="polite"
+            android:gravity="center"
+            android:textAppearance="@style/TextAppearance.ChotoDokan.Title" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/showAllButton"
+            style="@style/Widget.ChotoDokan.Button.Outlined"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="@dimen/space_small"
+            android:text="@string/invoice_show_all_button"
+            android:visibility="gone" />
+    </LinearLayout>
+</LinearLayout>
