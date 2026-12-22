@@ -11,6 +11,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
+import com.chotodokan.app.MainActivity
 import com.chotodokan.app.R
 import com.chotodokan.app.databinding.FragmentHomeBinding
 import com.chotodokan.app.domain.report.ChartPeriod
@@ -46,8 +47,9 @@ class HomeFragment : Fragment(R.layout.fragment_home) {
         binding.backupButton.setOnClickListener {
             findNavController().navigate(R.id.action_home_to_backup)
         }
+        // সেটিংস is a bottom tab since A22; the tile opens that tab, as tapping it would.
         binding.settingsButton.setOnClickListener {
-            findNavController().navigate(R.id.action_home_to_settings)
+            (activity as? MainActivity)?.openTab(R.id.settingsFragment)
         }
         binding.chartView.onBarSelected = viewModel::onBarSelected
         binding.chartPeriodGroup.setOnCheckedStateChangeListener { _, checked ->

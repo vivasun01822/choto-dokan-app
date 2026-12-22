@@ -76,7 +76,7 @@ The home screen ("হোম") shows today's figures and the main actions.
 Buttons: "নতুন ইনভয়েস" (new invoice), "রিপোর্ট" (report), "হিসাব" (calculator), "ব্যাকআপ" (backup)
 and "সেটিংস" (settings).
 
-The tabs at the bottom open "হোম", "পণ্য" (products), "ইনভয়েস" (invoices) and "কাস্টমার" (customers).
+The tabs at the bottom open "হোম", "পণ্য" (products), "ইনভয়েস" (invoices), "কাস্টমার" (customers) and "সেটিংস" (settings).
 
 Cancelled invoices are never counted in sales, profit or dues.
 
@@ -299,7 +299,7 @@ switch back again the same way.
 
 ## 11. Settings {#settings}
 
-Open "সেটিংস" from the home screen.
+Open "সেটিংস" from the bar at the bottom of the screen (the gear), or from its tile on the home screen.
 
 ### Shop details ("দোকানের তথ্য")
 

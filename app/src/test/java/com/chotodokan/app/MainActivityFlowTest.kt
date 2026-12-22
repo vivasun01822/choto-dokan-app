@@ -82,22 +82,65 @@ class MainActivityFlowTest {
     }
 
     @Test
-    fun bottomTabs_switchBetweenTheFourSections() {
+    fun bottomTabs_switchBetweenTheFiveSections() {
         setLoggedIn()
         val activity = launch()
         val nav = activity.bottomNav()
 
-        assertEquals(4, nav.menu.size())
+        assertEquals(5, nav.menu.size())
         for (tab in listOf(
             R.id.productListFragment,
             R.id.invoiceListFragment,
             R.id.customerListFragment,
+            R.id.settingsFragment,
             R.id.homeFragment,
         )) {
             nav.selectedItemId = tab
             idle()
             assertEquals(tab, activity.navController().currentDestination?.id)
         }
+    }
+
+    /** A22: সেটিংস has its own tab, labelled in words, and Back from it returns to হোম. */
+    @Test
+    fun settingsTab_opensSettingsWithTheTabsShown_andBackReturnsHome() {
+        setLoggedIn()
+        val activity = launch()
+        val item = activity.bottomNav().menu.findItem(R.id.settingsFragment)
+        assertEquals("সেটিংস", item.title.toString())
+
+        activity.bottomNav().selectedItemId = R.id.settingsFragment
+        idle()
+        assertEquals(R.id.settingsFragment, activity.navController().currentDestination?.id)
+        assertEquals(View.VISIBLE, activity.bottomNav().visibility)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.backButton).visibility)
+        assertEquals("সেটিংস", activity.findViewById<TextView>(R.id.toolbarTitle).text.toString())
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertEquals(R.id.homeFragment, activity.navController().currentDestination?.id)
+        assertEquals(R.id.homeFragment, activity.bottomNav().selectedItemId)
+    }
+
+    /** A22: the ইনভয়েস PDF page opened from the সেটিংস tab is a secondary screen; Back returns to the tab. */
+    @Test
+    fun pdfSettingsFromTheSettingsTab_hidesTheTabs_andBackReturnsToTheTab() {
+        setLoggedIn()
+        val activity = launch()
+        activity.bottomNav().selectedItemId = R.id.settingsFragment
+        idle()
+
+        activity.findViewById<View>(R.id.pdfSettingsButton).performClick()
+        idle()
+        assertEquals(R.id.pdfSettingsFragment, activity.navController().currentDestination?.id)
+        assertEquals(View.GONE, activity.bottomNav().visibility)
+        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.backButton).visibility)
+
+        activity.onBackPressedDispatcher.onBackPressed()
+        idle()
+        assertEquals(R.id.settingsFragment, activity.navController().currentDestination?.id)
+        assertEquals(View.VISIBLE, activity.bottomNav().visibility)
+        assertEquals(R.id.settingsFragment, activity.bottomNav().selectedItemId)
     }
 
     @Test
@@ -109,7 +152,10 @@ class MainActivityFlowTest {
         activity.findViewById<View>(R.id.settingsButton).performClick()
         idle()
         assertEquals(R.id.settingsFragment, activity.navController().currentDestination?.id)
-        assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.backButton).visibility)
+        // সেটিংস is a tab (A22): the tabs stay, with সেটিংস marked, and no "← ফিরে যান".
+        assertEquals(View.VISIBLE, activity.bottomNav().visibility)
+        assertEquals(R.id.settingsFragment, activity.bottomNav().selectedItemId)
+        assertEquals(View.GONE, activity.findViewById<View>(R.id.backButton).visibility)
 
         activity.findViewById<View>(R.id.logoutButton).performClick()
         idle()

@@ -54,6 +54,11 @@ expect_texts "Rahman Plastic" "০১৭১১২২৩৩৪৪" "সংস্�
 screenshot r02-settings
 adb shell input keyevent 4
 wait_id homeRoot || fail "home not shown after leaving settings"
+tap_id "$PKG:id/settingsFragment"
+wait_id shopNameInput || fail "settings tab did not open settings"
+has_id bottomNav || fail "tabs not shown on the settings tab"
+adb shell input keyevent 4
+wait_id homeRoot || fail "home not shown after leaving the settings tab"
 
 log "Add a product"
 tap_id "$PKG:id/productListFragment"

@@ -12,7 +12,8 @@ import com.chotodokan.app.ui.guide.GuideController
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 
 /**
- * Single activity (ADR-01). Opens on হোম when a session exists, otherwise on the login screen. The four tabs live in the bottom navigation.
+ * Single activity (ADR-01). Opens on হোম when a session exists, otherwise on the login screen. The five tabs live in the bottom
+ * navigation: হোম, পণ্য, ইনভয়েস, কাস্টমার and, since A22, সেটিংস.
  */
 class MainActivity : AppCompatActivity() {
 
@@ -26,6 +27,7 @@ class MainActivity : AppCompatActivity() {
         R.id.productListFragment,
         R.id.invoiceListFragment,
         R.id.customerListFragment,
+        R.id.settingsFragment,
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -53,6 +55,14 @@ class MainActivity : AppCompatActivity() {
         // Same path as the system back key, so a screen can ask first (নতুন ইনভয়েস with unsaved lines).
         binding.backButton.setOnClickListener { onBackPressedDispatcher.onBackPressed() }
         observeDestinations(navController)
+    }
+
+    /**
+     * Opens one of the bottom tabs the same way a tap on it does (হোম's সেটিংস tile uses this), so the
+     * tab is marked and Back from it returns to হোম.
+     */
+    fun openTab(tabId: Int) {
+        binding.bottomNav.selectedItemId = tabId
     }
 
     private fun showRestoreNotice(notice: RestoreNotice?) {

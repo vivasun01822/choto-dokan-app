@@ -254,6 +254,13 @@
         <item name="android:textColor">@color/text_secondary</item>
     </style>
 
+    <!-- A card's heading on সেটিংস (A22): a teal picture before the words, the words still the label. -->
+    <style name="Widget.ChotoDokan.SectionHeading" parent="">
+        <item name="android:drawablePadding">@dimen/space_small</item>
+        <item name="drawableTint">@color/brand_primary</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+
     <style name="Widget.ChotoDokan.BottomNav" parent="Widget.Material3.BottomNavigationView">
         <item name="itemTextAppearanceActive">@style/TextAppearance.ChotoDokan.NavLabel</item>
         <item name="itemTextAppearanceInactive">@style/TextAppearance.ChotoDokan.NavLabel</item>

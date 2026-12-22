@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- সেটিংস (M11): দোকানের তথ্য for the invoice PDF header, a button to the ইনভয়েস PDF page, the offline voice note, the app's
-     version, and লগ আউট (M1). One scrolling page; each section is a white card that starts with a heading. -->
+     version, and লগ আউট (M1). One scrolling page; each section is a white card that starts with a heading and its picture.
+     Since A22 it is the fifth tab of the bottom navigation (also opened from হোম's সেটিংস tile). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -28,6 +29,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
+                style="@style/Widget.ChotoDokan.SectionHeading"
+                app:drawableStartCompat="@drawable/ic_store"
                 android:text="@string/settings_shop_heading"
                 android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
                 tools:targetApi="28" />
@@ -128,6 +131,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
+                style="@style/Widget.ChotoDokan.SectionHeading"
+                app:drawableStartCompat="@drawable/ic_document"
                 android:text="@string/settings_pdf_heading"
                 android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
                 tools:targetApi="28" />
@@ -162,6 +167,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
+                style="@style/Widget.ChotoDokan.SectionHeading"
+                app:drawableStartCompat="@drawable/ic_tips"
                 android:text="@string/settings_guide_heading"
                 android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
                 tools:targetApi="28" />
@@ -199,6 +206,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
+                style="@style/Widget.ChotoDokan.SectionHeading"
+                app:drawableStartCompat="@drawable/ic_message"
                 android:text="@string/settings_send_heading"
                 android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
                 tools:targetApi="28" />
@@ -235,6 +244,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
+                style="@style/Widget.ChotoDokan.SectionHeading"
+                app:drawableStartCompat="@drawable/ic_mic"
                 android:text="@string/settings_voice_heading"
                 android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
                 tools:targetApi="28" />
@@ -269,6 +280,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:accessibilityHeading="true"
+                style="@style/Widget.ChotoDokan.SectionHeading"
+                app:drawableStartCompat="@drawable/ic_info"
                 android:text="@string/settings_about_heading"
                 android:textAppearance="@style/TextAppearance.ChotoDokan.Title"
                 tools:targetApi="28" />
@@ -314,6 +327,8 @@
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/logoutButton"
                 style="@style/Widget.ChotoDokan.Button.Outlined"
+                app:icon="@drawable/ic_logout"
+                app:iconGravity="textStart"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/space_medium"
