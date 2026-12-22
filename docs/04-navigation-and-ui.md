@@ -73,7 +73,7 @@ flowchart TD
 | ইনভয়েস PDF | কাগজের মাপ (A4 / A5); কাস্টমারের মোবাইল নম্বর and জমা ও বাকির হিসাব on or off; নিচে শেষের লেখা; নমুনা দেখুন (M11) | সংরক্ষণ করুন |
 
 ## 4.3 UI rules
-- Body text ≥ 18sp, list titles ≥ 20sp, headings/amounts ≥ 24sp. Respect system font scale; layouts tested at 1.3×.
+- Body text ≥ 18sp, list titles ≥ 20sp, headings/amounts ≥ 24sp. Respect system font scale; layouts tested at 1.3×. One exception: the words under the bottom tabs are 15sp (each sits under its picture), asked for by the owner on 2026-12-22 because five tabs at 18sp looked crowded (A22).
 - Touch targets ≥ 56dp high; primary buttons full-width, 64dp high.
 - Every button has text. Icons only accompany text.
 - One primary action per screen, placed at the bottom within thumb reach.
@@ -126,6 +126,6 @@ One design for every screen, set in `themes.xml`, `colors.xml` and a few drawabl
 - **রিপোর্ট table:** the name and the amount each get a share of the width, so a big amount can no longer squeeze the name into a narrow column.
 - **Dialogs:** white, and long answers ("হ্যাঁ, লগ আউট করুন") wrap instead of being cut.
 - **Small touches (2026-12-21):** a small picture beside আজকের বিক্রি, আজকের লাভ and মোট বাকি; a picture above the empty-list text; "বাতিল" on an invoice row as a pale red pill (still in words); phone numbers and invoice dates in grey so names and amounts stand out; the picked-dates buttons on হোম open and close smoothly.
-- **সেটিংস as a tab (A22, 2026-12-21):** a gear in the bottom bar opens সেটিংস with the tabs still shown and no "← ফিরে যান"; each card's heading has a small teal picture (shop, page, bulb, speech bubble, microphone, i) and "লগ আউট" a door picture beside its words. Nothing on the page works differently.
-- **Sizes:** every rule in 4.3 still holds (text ≥ 18sp, touch ≥ 56dp, words on every button, text grows with the phone's text size). On wide screens (≥ 600dp, ≥ 840dp: tablets, a phone turned sideways) the side margin grows (`values-w600dp`, `values-w840dp`) so forms and lists don't stretch edge to edge.
+- **সেটিংস as a tab (A22, 2026-12-21):** a gear in the bottom bar opens সেটিংস with the tabs still shown and no "← ফিরে যান"; each card's heading has a small teal picture (shop, page, bulb, speech bubble, microphone, i) and "লগ আউট" a door picture beside its words. Nothing on the page works differently. The tab words are 15sp, the pictures 24dp and the bar 72dp high (owner, 2026-12-22: less crowded).
+- **Sizes:** every rule in 4.3 still holds (text ≥ 18sp except the bottom tab words, touch ≥ 56dp, words on every button, text grows with the phone's text size). On wide screens (≥ 600dp, ≥ 840dp: tablets, a phone turned sideways) the side margin grows (`values-w600dp`, `values-w840dp`) so forms and lists don't stretch edge to edge.
 - **Checked on:** the CI large-text tour (480×800 phone at 1.3× text, API 26 and 35) with every page's picture; a manual run with `shots_in_log` prints the pictures into the log.
