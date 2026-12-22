@@ -3,7 +3,156 @@
 
 @import "{{ site.theme }}";
 
+/* Choto Dokan docs site: the app's teal, Bengali-friendly type, readable tables. */
+
+$brand: #00695c;
+$brand-dark: #004d40;
+$brand-soft: #d7eeea;
+$ink: #1f2328;
+$muted: #59636e;
+$line: #d0d7de;
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", "Noto Sans Bengali",
+    Helvetica, Arial, sans-serif;
+  color: $ink;
+  background: #fff;
+}
+
+:lang(bn), .bn, .brand-bn {
+  font-family: "Noto Sans Bengali", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+/* Header */
+.site-header {
+  background: $brand;
+  color: #fff;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+.site-header-inner, .site-footer-inner {
+  max-width: 1012px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff !important;
+  text-decoration: none !important;
+  font-size: 20px;
+  font-weight: 700;
+}
+.brand-mark { width: 28px; height: 28px; fill: currentColor; }
+.brand-en { font-weight: 400; opacity: 0.8; font-size: 16px; }
+.site-nav { display: flex; flex-wrap: wrap; gap: 4px; }
+.site-nav a {
+  color: #fff;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 15px;
+  text-decoration: none;
+}
+.site-nav a:hover { background: rgba(255, 255, 255, 0.15); text-decoration: none; }
+.site-nav a[aria-current="page"] { background: #fff; color: $brand-dark; font-weight: 600; }
+
+/* Page body */
+.page-body {
+  max-width: 880px;
+  font-size: 17px;
+  line-height: 1.7;
+}
+.markdown-body a { color: $brand; }
+.markdown-body h1 {
+  font-size: 2.1em;
+  border-bottom: none;
+  color: $brand-dark;
+}
+.markdown-body h2 {
+  margin-top: 2.2em;
+  padding-bottom: 0.3em;
+  border-bottom: 2px solid $brand-soft;
+  color: $brand-dark;
+}
+.markdown-body h3 { margin-top: 1.6em; }
+.markdown-body hr { height: 2px; background: $brand-soft; }
+.markdown-body blockquote { border-left-color: $brand; color: $muted; }
+
+/* Tables: rounded, striped, scroll sideways on phones instead of squashing. */
+.markdown-body table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid $line;
+  border-radius: 8px;
+}
+.markdown-body table th, .markdown-body table td { border: none; border-bottom: 1px solid $line; padding: 8px 14px; }
+.markdown-body table tr:last-child td { border-bottom: none; }
+.markdown-body table th { background: $brand-soft; color: $brand-dark; text-align: left; }
+.markdown-body table tr:nth-child(2n) { background: #f6f8fa; }
+
+.markdown-body pre { border-radius: 8px; }
+.markdown-body code { border-radius: 4px; }
+
+/* Home page */
+.hero {
+  background: linear-gradient(135deg, $brand 0%, $brand-dark 100%);
+  color: #fff;
+  border-radius: 16px;
+  padding: 32px 28px;
+  margin-bottom: 32px;
+}
+.markdown-body .hero h1 { color: #fff; margin: 0 0 8px; font-size: 2.2em; }
+.hero p { margin: 0 0 8px; opacity: 0.95; }
+.hero .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.hero .hero-tags span {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 4px 12px;
+  font-size: 14px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin: 24px 0;
+}
+.markdown-body a.card {
+  display: block;
+  border: 1px solid $line;
+  border-radius: 12px;
+  padding: 20px;
+  color: $ink;
+  text-decoration: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.markdown-body a.card:hover { border-color: $brand; box-shadow: 0 4px 14px rgba(0, 105, 92, 0.15); text-decoration: none; }
+.card-title { display: block; font-size: 19px; font-weight: 700; color: $brand-dark; margin-bottom: 6px; }
+.card-text { display: block; color: $muted; font-size: 15px; line-height: 1.5; }
+.card-featured { background: $brand-soft; border-color: $brand !important; }
+
+/* Footer */
+.site-footer { border-top: 1px solid $line; color: $muted; font-size: 14px; margin-top: 48px; }
+.site-footer a { color: $brand; }
+
 /* Number the Bangla guide's steps with Bangla digits (১, ২, ৩). */
 .bn ol {
   list-style-type: bengali;
+}
+
+@media (max-width: 600px) {
+  .page-body { font-size: 16px; }
+  .brand-en { display: none; }
+  .hero { padding: 24px 18px; }
+  .markdown-body .hero h1 { font-size: 1.7em; }
 }
