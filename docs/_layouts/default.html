@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: site.lang | default: "en" }}">
+  <head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#00695c">
+{% seo %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap">
+    <link rel="stylesheet" href="{{ "/assets/css/style.css?v=" | append: site.github.build_revision | relative_url }}">
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <a class="brand" href="{{ "/" | relative_url }}">
+          <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16l1.5 5a3 3 0 0 1-5.5 1.7A3 3 0 0 1 12 12a3 3 0 0 1-4-1.3A3 3 0 0 1 2.5 9L4 4zm1 9.6V20h5v-4h4v4h5v-6.4a4.9 4.9 0 0 1-3-.8 4.9 4.9 0 0 1-4 .9 4.9 4.9 0 0 1-4-.9 4.9 4.9 0 0 1-3 .8z"/></svg>
+          <span class="brand-bn">ছোট দোকান</span><span class="brand-en">Choto Dokan</span>
+        </a>
+        <nav class="site-nav" aria-label="Site">
+          {% assign here = page.url %}
+          <a href="{{ "/full-app-guide.html" | relative_url }}"{% if here == "/full-app-guide.html" %} aria-current="page"{% endif %}>Full guide</a>
+          <a href="{{ "/en/" | relative_url }}"{% if here == "/en/" %} aria-current="page"{% endif %}>English</a>
+          <a href="{{ "/bn/" | relative_url }}" lang="bn"{% if here == "/bn/" %} aria-current="page"{% endif %}>বাংলা</a>
+          <a href="https://github.com/vivasun01822/choto-dokan-app">GitHub</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container-lg px-3 my-5 markdown-body page-body">
+      {{ content }}
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer-inner">
+        <span>ছোট দোকান · Choto Dokan, an offline-first Android app for a small shop.</span>
+        <a href="https://github.com/vivasun01822/choto-dokan-app">Source on GitHub</a>
+      </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/anchor-js/4.1.0/anchor.min.js" integrity="sha256-lZaRhKri35AyJSypXXs4o6OPFTbTmUoltBbDCbdzegg=" crossorigin="anonymous"></script>
+    <script>anchors.add(".page-body h2, .page-body h3");</script>
+  </body>
+</html>

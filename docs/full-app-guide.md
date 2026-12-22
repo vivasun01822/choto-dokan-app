@@ -1,33 +1,39 @@
+---
+title: Full app guide
+description: Every screen, setting and backup in Choto Dokan, plus how the app is built.
+lang: en
+---
+
 # ছোট দোকান (Choto Dokan): full app guide
 
 One document for the whole app: what it is, every screen and how to use it, settings, backups,
 sending invoices, installing, and how the code is built. It describes the app as it is on `main`
-on 22 December 2026 (after pull requests 17 and 18). Changes that are still waiting in pull
-request 19 are listed separately in [section 15](#15-waiting-in-pull-request-19-not-merged-yet).
+on 22 December 2026, after pull request 19 (সেটিংস in the bottom bar).
 
 The app's screens are in Bengali. Each button and screen is named here by its Bengali label in
 quotes, exactly as it shows on the phone, with the English meaning beside it.
 
 ## Contents
 
-1. [What the app is and who it's for](#1-what-the-app-is-and-who-its-for)
-2. [Install and update the APK](#2-install-and-update-the-apk)
-3. [Log in and first-time setup](#3-log-in-and-first-time-setup)
-4. [Home screen ("হোম")](#4-home-screen-হোম)
-5. [Products ("পণ্য")](#5-products-পণ্য)
-6. [Customers and dues ("কাস্টমার")](#6-customers-and-dues-কাস্টমার)
-7. [Invoices ("ইনভয়েস")](#7-invoices-ইনভয়েস)
-8. [Invoice PDF, printing and sending to the customer](#8-invoice-pdf-printing-and-sending-to-the-customer)
-9. [Report ("রিপোর্ট")](#9-report-রিপোর্ট)
-10. [Calculator ("হিসাব")](#10-calculator-হিসাব)
-11. [Backup and restore ("ব্যাকআপ")](#11-backup-and-restore-ব্যাকআপ)
-12. [Settings ("সেটিংস")](#12-settings-সেটিংস)
-13. [Privacy, permissions and internet use](#13-privacy-permissions-and-internet-use)
-14. [Good to know](#14-good-to-know)
-15. [Waiting in pull request 19 (not merged yet)](#15-waiting-in-pull-request-19-not-merged-yet)
-16. [Technical guide](#16-technical-guide)
+1. [What the app is and who it's for](#what-it-is)
+2. [Install and update the APK](#install)
+3. [Log in and first-time setup](#login)
+4. [Home screen ("হোম")](#home)
+5. [Products ("পণ্য")](#products)
+6. [Customers and dues ("কাস্টমার")](#customers)
+7. [Invoices ("ইনভয়েস")](#invoices)
+8. [Invoice PDF, printing and sending to the customer](#pdf)
+9. [Report ("রিপোর্ট")](#report)
+10. [Calculator ("হিসাব")](#calculator)
+11. [Backup and restore ("ব্যাকআপ")](#backup)
+12. [Settings ("সেটিংস")](#settings)
+13. [Privacy, permissions and internet use](#privacy)
+14. [Good to know](#good-to-know)
+15. [Technical guide](#technical)
 
 ---
+
+<a id="what-it-is"></a>
 
 ## 1. What the app is and who it's for
 
@@ -57,6 +63,8 @@ What it does, in short:
 | Backup | Backup file, restore, undo a restore, automatic daily and monthly backup to Google Drive |
 | Help | Step-by-step tips on each screen the first time it opens |
 
+<a id="install"></a>
+
 ## 2. Install and update the APK
 
 The app is not on the Play Store. It is given as an APK file.
@@ -79,14 +87,16 @@ The app is not on the Play Store. It is given as an APK file.
 **Where APKs come from.** The repository has no GitHub releases yet. Each push builds a debug
 APK and a test-signed release APK on GitHub Actions (artifacts `app-debug` and `app-release`).
 A real release is built and signed by hand with the owner's own key, following
-[08-release-checklist.md](08-release-checklist.md).
+[08-release-checklist.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/08-release-checklist.md).
+
+<a id="login"></a>
 
 ## 3. Log in and first-time setup
 
 **Login ("লগইন").** Enter "ইউজারনেম" (username) and "পাসওয়ার্ড" (password), then tap
 "লগইন করুন". The eye button shows or hides the password. The app stays logged in until you tap
 "লগ আউট" in "সেটিংস". This version has one fixed login that cannot be changed inside the app;
-whoever builds the APK sets it (see the README's Login section).
+whoever builds the APK sets it (see the [README](https://github.com/vivasun01822/choto-dokan-app/blob/main/README.md#login)).
 
 **First-time setup.** Do these once, in "সেটিংস":
 
@@ -95,7 +105,7 @@ whoever builds the APK sets it (see the README's Login section).
 2. "ইনভয়েস PDF সাজান": paper size and what the PDF shows.
 3. Optional: turn on "SMS-এ হিসাব পাঠানো" if you want to send invoice totals by SMS.
 4. Optional: in "ব্যাকআপ" → "Google Drive-এ অটো ব্যাকআপ", turn on the automatic Drive backup
-   (needs a one-time Google setup, see [11.4](#114-automatic-google-drive-backup)).
+   (needs a one-time Google setup, see [11.4](#drive-backup)).
 
 Then add your products and regular customers.
 
@@ -104,10 +114,12 @@ screen opens it dims and points at one thing at a time with a short tip. "পর
 next tip, "বুঝেছি" closes the last one, Back closes that screen's tips, and
 "টিপ আর দেখাবেন না" turns tips off everywhere. They can be turned on again in "সেটিংস".
 
+<a id="home"></a>
+
 ## 4. Home screen ("হোম")
 
-The bottom bar has four tabs: "হোম", "পণ্য" (products), "ইনভয়েস" (invoices) and "কাস্টমার"
-(customers).
+The bottom bar has five tabs: "হোম", "পণ্য" (products), "ইনভয়েস" (invoices), "কাস্টমার"
+(customers) and "সেটিংস" (settings, the gear). Back on any other tab returns to "হোম".
 
 On "হোম":
 
@@ -121,6 +133,8 @@ On "হোম":
 | Tiles | "রিপোর্ট" (report), "হিসাব" (calculator), "ব্যাকআপ" (backup), "সেটিংস" (settings) |
 
 Cancelled invoices never count in sales, profit or dues.
+
+<a id="products"></a>
 
 ## 5. Products ("পণ্য")
 
@@ -146,11 +160,13 @@ price, the cost price (when "কেনা", "ক্রয়" or "খরচ" is 
 heard are shown under the button. Check the fields, fix anything, then tap "সংরক্ষণ করুন";
 nothing is saved before that. Voice uses the phone's Google voice typing: it uses the internet
 when there is a connection, or the Bengali offline pack when there is none (see
-[12.5](#125-voice-বলে-লেখা-ভয়েস)). If voice is not available, type the fields.
+[12.5](#voice-settings)). If voice is not available, type the fields.
 
 **Remove and bring back.** Open the product and tap "তালিকা থেকে সরান". It leaves the list but
 stays on old invoices. "সরানো পণ্য দেখুন" lists removed products; open one and tap
 "আবার তালিকায় আনুন".
+
+<a id="customers"></a>
 
 ## 6. Customers and dues ("কাস্টমার")
 
@@ -174,6 +190,8 @@ payments are kept); "সরানো কাস্টমার দেখুন" b
 3. Tap "জমা সংরক্ষণ করুন".
 
 You cannot take more than the customer owes; the screen shows the most you can take.
+
+<a id="invoices"></a>
 
 ## 7. Invoices ("ইনভয়েস")
 
@@ -220,6 +238,8 @@ and nor do payments made for it. If money was paid, the screen shows how much to
 ("কাস্টমারকে ফেরত দিতে হবে"). A cancelled invoice cannot be made active again. Invoices are
 never deleted.
 
+<a id="pdf"></a>
+
 ## 8. Invoice PDF, printing and sending to the customer
 
 ### 8.1 Share and print
@@ -232,7 +252,9 @@ On "ইনভয়েস বিস্তারিত":
 The PDF has the shop details, the invoice number and date, the customer, a table of products
 (serial, product, quantity, price, total), the totals and the closing line. A cancelled invoice's
 PDF is marked "বাতিল". Long invoices run onto more pages, numbered like "পৃষ্ঠা ১ / ২". The look
-is set in "সেটিংস" → "ইনভয়েস PDF সাজান" ([12.2](#122-invoice-pdf-ইনভয়েস-pdf-সাজান)).
+is set in "সেটিংস" → "ইনভয়েস PDF সাজান" ([12.2](#pdf-settings)).
+
+<a id="send-to-customer"></a>
 
 ### 8.2 Send to the customer's number ("কাস্টমারের নম্বরে পাঠান")
 
@@ -268,6 +290,8 @@ has listed an account for that number; it changes, keeps and sends nothing. Then
   WhatsApp keeps its contact list up to date. A brand-new contact may not show yet.
 - For any other way to send the PDF, use "PDF শেয়ার করুন".
 
+<a id="report"></a>
+
 ## 9. Report ("রিপোর্ট")
 
 Tap "রিপোর্ট" on "হোম" and choose "আজ" (today, the default), "এই মাস" (this month) or
@@ -285,12 +309,16 @@ Tap "রিপোর্ট" on "হোম" and choose "আজ" (today, the defau
 
 Cancelled invoices are left out, and a note says how many.
 
+<a id="calculator"></a>
+
 ## 10. Calculator ("হিসাব")
 
 Tap "হিসাব" on "হোম" for a calculator with Bengali digits. Keys ০ to ৯, ০০, ".", +, −, ×, ÷ and =.
 "মুছুন" clears everything; "⌫ কাটুন" removes the last digit or sign. × and ÷ come before + and −
 (২ + ৩ × ৪ = ১৪). Answers are rounded to 2 decimals. Each answer is saved with the time;
 "হিসাবের ইতিহাস" lists them, newest first, and "সব মুছুন" clears that history only.
+
+<a id="backup"></a>
 
 ## 11. Backup and restore ("ব্যাকআপ")
 
@@ -328,6 +356,8 @@ restored, open "ব্যাকআপ" and tap "আগের তথ্য ফি
 and asks first. Only the latest copy is kept; bringing it back is itself a restore, so you can
 switch back again.
 
+<a id="drive-backup"></a>
+
 ### 11.4 Automatic Google Drive backup
 
 "ব্যাকআপ" → "Google Drive-এ অটো ব্যাকআপ". Off until turned on.
@@ -357,15 +387,18 @@ switch back again.
 - **One-time Google setup is needed** before it can be turned on: the app's package name and
   signing key must be registered in Google Cloud. The steps are on the phone at the bottom of the
   auto backup screen (with this APK's own SHA-1 and a copy button) and in
-  [09-google-drive-setup.md](09-google-drive-setup.md). Until then the screen says
+  [09-google-drive-setup.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/09-google-drive-setup.md). Until then the screen says
   "এই অ্যাপের জন্য Google Drive সংযোগ এখনো তৈরি হয়নি …".
 - While the Google Cloud app is in "Testing", only listed test users can sign in and Google may
   ask again about every 7 days; publishing it ("Publish app") stops that.
 - A release build signed with a different key needs its own Android client in Google Cloud.
 
+<a id="settings"></a>
+
 ## 12. Settings ("সেটিংস")
 
-On `main`, "সেটিংস" opens from its tile on "হোম" (pull request 19 adds it to the bottom bar).
+Open "সেটিংস" from the gear tab in the bottom bar, or from its tile on "হোম". Each card on the
+screen has a small picture beside its heading.
 
 ### 12.1 Shop details ("দোকানের তথ্য")
 
@@ -377,6 +410,8 @@ On `main`, "সেটিংস" opens from its tile on "হোম" (pull request
 
 Tap "দোকানের তথ্য সংরক্ষণ করুন". Leaving without saving drops the changes. Changes apply to PDFs
 made after saving.
+
+<a id="pdf-settings"></a>
 
 ### 12.2 Invoice PDF ("ইনভয়েস PDF সাজান")
 
@@ -393,11 +428,13 @@ included in backups.
 ### 12.3 Sending invoices ("কাস্টমারকে ইনভয়েস পাঠানো")
 
 "SMS-এ হিসাব পাঠানো" switch, off by default. On adds "SMS-এ হিসাব পাঠান" to the send dialog
-([8.2](#82-send-to-the-customers-number-কাস্টমারের-নম্বরে-পাঠান)). WhatsApp needs no setting.
+([8.2](#send-to-customer)). WhatsApp needs no setting.
 
 ### 12.4 Tips ("ধাপে ধাপে টিপ")
 
 "টিপ দেখান" switch. Turning it on again shows every screen's tips once more.
+
+<a id="voice-settings"></a>
 
 ### 12.5 Voice ("বলে লেখা (ভয়েস)")
 
@@ -410,6 +447,8 @@ opens the phone's language settings. Menu names differ a little between phones.
 
 "অ্যাপের তথ্য" shows the version (for example "সংস্করণ: ১.০ (১)") and the Bengali font credit.
 "লগ আউট" logs out after you confirm. Log out before giving the phone to someone else.
+
+<a id="privacy"></a>
 
 ## 13. Privacy, permissions and internet use
 
@@ -424,6 +463,8 @@ opens the phone's language settings. Menu names differ a little between phones.
   unless you use the Drive auto backup or save a backup file there yourself.
 - Everything else works offline and sends nothing anywhere.
 
+<a id="good-to-know"></a>
+
 ## 14. Good to know
 
 - **Money and numbers.** Amounts take up to 2 decimals; quantities are whole numbers; mobile
@@ -435,24 +476,13 @@ opens the phone's language settings. Menu names differ a little between phones.
 - **Dates** follow the phone's clock. Keep the phone's date and time correct.
 - **Large text.** Screens work with the phone's font size raised.
 
-## 15. Waiting in pull request 19 (not merged yet)
-
-[Pull request 19](https://github.com/vivasun01822/choto-dokan-app/pull/19) ("সেটিংস in the
-bottom bar") is open and **not merged**, so none of this is in `main` or in APKs built from it:
-
-- "সেটিংস" becomes the fifth tab in the bottom bar (gear picture). On it the tabs stay and Back
-  returns to "হোম", like the other tabs. The "হোম" tile still opens it.
-- Each card heading on "সেটিংস" gets a small picture, and "লগ আউট" a door picture.
-- Smaller tab labels so five tabs fit on small phones.
-- Nothing works differently: same fields, switches, PDF page, tips, SMS setting and log out.
-
-Sections 4 and 12 will need a one-line update once it is merged.
-
 ---
 
-## 16. Technical guide
+<a id="technical"></a>
 
-### 16.1 Stack
+## 15. Technical guide
+
+### 15.1 Stack
 
 | | |
 |---|---|
@@ -466,9 +496,9 @@ Sections 4 and 12 will need a one-line update once it is merged.
 | Version | 1.0 (versionCode 1) |
 
 The decisions behind these are recorded as ADR-01 to ADR-21 in
-[02-architecture.md](02-architecture.md). [CLAUDE.md](../CLAUDE.md) lists the engineering rules.
+[02-architecture.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/02-architecture.md). [CLAUDE.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/CLAUDE.md) lists the engineering rules.
 
-### 16.2 Architecture
+### 15.2 Architecture
 
 ```
 Fragment (XML View)  →  ViewModel (StateFlow<UiState> + one-off events)
@@ -490,11 +520,11 @@ Fragment (XML View)  →  ViewModel (StateFlow<UiState> + one-off events)
 - Sending to the customer builds an Android intent for WhatsApp, WhatsApp Business or the SMS
   app (`share/`); the app never sends anything itself.
 
-### 16.3 Data model
+### 15.3 Data model
 
 Room database `choto_dokan.db`, **version 1**, schema exported to
 `app/schemas/com.chotodokan.app.data.db.AppDatabase/1.json`. Full details in
-[03-database-schema.md](03-database-schema.md).
+[03-database-schema.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/03-database-schema.md).
 
 | Table | Main columns | Notes |
 |---|---|---|
@@ -526,9 +556,9 @@ date. Destructive migration is never used.
 **Backup file format** (`.zip`): `manifest.json` (format name and version, app and database
 version, time, counts, shop details, PDF choices), `database/choto_dokan.db` and
 `product_images/*.jpg`. Reading rules, limits and the restore steps are in
-[07-backup-restore.md](07-backup-restore.md).
+[07-backup-restore.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/07-backup-restore.md).
 
-### 16.4 Build and test
+### 15.4 Build and test
 
 Needs JDK 17 and the Android SDK (platform 35).
 
@@ -540,13 +570,13 @@ Needs JDK 17 and the Android SDK (platform 35).
 ```
 
 The release key goes in `keystore.properties` (not committed) or the `CHOTO_DOKAN_KEYSTORE…`
-environment variables; see [08-release-checklist.md](08-release-checklist.md). Keep that key
+environment variables; see [08-release-checklist.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/08-release-checklist.md). Keep that key
 safe: Android only installs updates signed with the same key.
 
 The login is a username and a SHA-256 password hash in
 `app/src/main/java/com/chotodokan/app/domain/auth/AuthCredentials.kt`. To set the owner's real
 password, change the hash there and the test password in `MainActivityFlowTest` and the emulator
-scripts (see the README).
+scripts (see the [README](https://github.com/vivasun01822/choto-dokan-app/blob/main/README.md#login)).
 
 **Tests:** about 80 Kotlin test files under `app/src/test`, including flow tests for every area
 (`InvoiceFlowTest`, `BackupFlowTest`, `DriveBackupFlowTest`, `InvoiceSendFlowTest`,
@@ -563,7 +593,7 @@ scripts (see the README).
 
 APKs, test reports and screenshots are uploaded as workflow artifacts.
 
-### 16.5 Repository layout
+### 15.5 Repository layout
 
 ```
 choto-dokan-app/
@@ -594,6 +624,8 @@ choto-dokan-app/
 ├── docs/
 │   ├── 01 … 09 *.md                  Developer documents (requirements to Drive setup)
 │   ├── en/, bn/                      User guide in English and Bangla
+│   ├── index.md                      Website home page
+│   ├── _config.yml, _layouts/, assets/  Website settings, page layout and style
 │   └── full-app-guide.md             This document
 ├── testing/                          Fake recogniser and fake WhatsApp for emulator tests
 ├── third_party/noto-sans-bengali/    Font and its licence (SIL OFL 1.1)
@@ -603,24 +635,26 @@ choto-dokan-app/
 └── README.md
 ```
 
-### 16.6 Developer documents
+### 15.6 Developer documents
 
 | File | About |
 |---|---|
-| [01-requirements.md](01-requirements.md) | What the owner asked for, and the decisions on open questions (A1 to A22) |
-| [02-architecture.md](02-architecture.md) | ADR-01 to ADR-21, allowed dependencies, package layout |
-| [03-database-schema.md](03-database-schema.md) | Tables, columns, indexes, queries |
-| [04-navigation-and-ui.md](04-navigation-and-ui.md) | Screens, navigation and UI rules |
-| [05-milestones.md](05-milestones.md) | Milestones 0 to 11 and their acceptance criteria |
-| [06-android-risks.md](06-android-risks.md) | Android version risks |
-| [07-backup-restore.md](07-backup-restore.md) | Backup format, restore steps, Drive auto backup |
-| [08-release-checklist.md](08-release-checklist.md) | Signing key and release steps |
-| [09-google-drive-setup.md](09-google-drive-setup.md) | One-time Google Cloud setup for Drive |
+| [01-requirements.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/01-requirements.md) | What the owner asked for, and the decisions on open questions (A1 to A22) |
+| [02-architecture.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/02-architecture.md) | ADR-01 to ADR-21, allowed dependencies, package layout |
+| [03-database-schema.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/03-database-schema.md) | Tables, columns, indexes, queries |
+| [04-navigation-and-ui.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/04-navigation-and-ui.md) | Screens, navigation and UI rules |
+| [05-milestones.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/05-milestones.md) | Milestones 0 to 11 and their acceptance criteria |
+| [06-android-risks.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/06-android-risks.md) | Android version risks |
+| [07-backup-restore.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/07-backup-restore.md) | Backup format, restore steps, Drive auto backup |
+| [08-release-checklist.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/08-release-checklist.md) | Signing key and release steps |
+| [09-google-drive-setup.md](https://github.com/vivasun01822/choto-dokan-app/blob/main/docs/09-google-drive-setup.md) | One-time Google Cloud setup for Drive |
 
-### 16.7 Known gaps
+### 15.7 Known gaps
 
 - The README's status section still lists only milestones 0 to 4, and the English and Bangla user
   guides (`docs/en`, `docs/bn`) still say the app has no internet permission and don't cover the
   Drive auto backup. This guide is up to date on both.
 - No GitHub release has been made yet; APKs come from CI artifacts or a hand-signed build.
-- GitHub Pages is not turned on, so `docs/_config.yml` has no effect yet.
+- The `docs/` folder is a GitHub Pages website (Jekyll, Primer theme with the app's own layout in
+  `docs/_layouts/default.html` and colours in `docs/assets/css/style.scss`). It goes live once
+  Pages is turned on for `main` and `/docs` in the repository's settings.

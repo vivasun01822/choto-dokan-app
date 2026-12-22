@@ -14,3 +14,13 @@ exclude:
   - 07-backup-restore.md
   - 08-release-checklist.md
   - 09-google-drive-setup.md
+
+plugins:
+  - jekyll-seo-tag
+
+# Every page uses the site layout (_layouts/default.html).
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
